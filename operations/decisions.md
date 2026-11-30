@@ -140,3 +140,63 @@
 - 第一版：在组队计算器提供分享链接，由用户主动分享。分享页默认 `noindex`，只展示结构化的队伍成员、对战规则和属性覆盖，暂不开自由外链。
 - 验证指标：去重后的分享链接创建人数、被他人打开的链接占比。先看分享功能是否有真实需求。
 - 搜索入口：以一个核心关键词或一组同义搜索词对应一个编辑页。先验证真实搜索需求，并检查现有页面是否已覆盖该意图；已有页面优先补充。经作者同意与审核，在对应页面引用一个或多个去重后的用户队伍，配上编辑分析和适用规则。只有编辑页具备开放索引、加入 sitemap 和获取站内入口的资格，用户分享页持续默认 `noindex`。同一套队伍或细微变体不创建新的搜索入口。
+
+
+---
+
+## 2026-11-30｜REVIEW-20261130-FAIRY｜11 月 11 日改版复盘（证据受限，保持现状）
+
+**状态：已完成可取得证据的复盘；前窗数据缺失，不能判定改版成败；标题候选未执行。** 本次只追加本文件，不修改线上页面、SEO 标题、H1、描述或应用代码。
+
+### 统计口径与读取结果
+
+- 读取日期：2026-11-30（UTC+08:00）。已连接 GSC 资源：`https://www.typematchup.org/`；`searchconsole` 连接器；搜索类型精确筛选 `web`；`include_fresh_data=false`。
+- 前窗 **2026-10-28—2026-11-10**、后窗 **2026-11-12—2026-11-25**，均含首尾，共 14 天；排除 11 月 11 日。未擅自缩短或平移窗口。
+- 页面口径：`page == https://www.typematchup.org/types/fairy`，全部国家、全部设备；查询口径额外精确筛选 `query == fairy type weakness`，不是包含匹配，也不是全站该词。
+- 返回字段：`page, search_type, [query], impressions, clicks, ctr, position`。CTR 下表以 clicks ÷ impressions 计算百分比，避免连接器返回小数四位的舍入损失；排名直接使用返回值。
+- **前窗两次请求均被服务套餐拦截**，原始错误核心：`No data returned: your trial includes the last 30 days of data history, and this request asks for older data.` 这是连接服务历史权限限制，不是 GSC 的 16 个月历史已不存在；未返回数据不等于零。
+- 直读 GSC 的本地浏览器备用通道调用失败：`Unknown tool({"name":"browser.js"})`。未取得可用的 GSC 登录会话，未伪造前窗读数；此前日志的 10-14—11-10 共 28 天基线不替代本次 14 天前窗。
+
+| 口径 | 窗口 | 曝光 | 点击 | CTR（计算） | GSC 平均排名 |
+|---|---|---:|---:|---:|---:|
+| Fairy 精确页面，全部国家/设备 | 10-28—11-10 | 未取得 | 未取得 | 未取得 | 未取得 |
+| Fairy 精确页面，全部国家/设备 | 11-12—11-25 | 21,641 | 6 | 0.0277% | 8.5031 |
+| 同页精确查询 `fairy type weakness`，全部国家/设备 | 10-28—11-10 | 未取得 | 未取得 | 未取得 | 未取得 |
+| 同页精确查询 `fairy type weakness`，全部国家/设备 | 11-12—11-25 | 2,487 | 1 | 0.0402% | 8.9079 |
+
+连接器后窗原始聚合行（ctr 为比例）：页面 `{"impressions":21641,"clicks":6,"ctr":0.0003,"position":8.5031}`；同页精确查询 `{"query":"fairy type weakness","impressions":2487,"clicks":1,"ctr":0.0004,"position":8.9079}`。两次状态均为 `done`，`total_rows=1`。
+
+### Google US 设备补充（真实 GSC，仍不是 SERP 标题证据）
+
+另读后窗的 `country + device` 维度，从返回的 `country=United States` 行提取；其他筛选与上表一致。前窗仍不可取得，因此下表不能证明美国设备排名“相近”或改善。
+
+| 口径 | 美国设备 | 曝光 | 点击 | CTR | 平均排名 |
+|---|---|---:|---:|---:|---:|
+| Fairy 页面 | DESKTOP | 1,072 | 0 | 0% | 11.3386 |
+| Fairy 页面 | MOBILE | 2,161 | 0 | 0% | 9.3850 |
+| Fairy 页面 | TABLET | 19 | 0 | 0% | 9.0000 |
+| 同页精确查询 `fairy type weakness` | DESKTOP | 66 | 0 | 0% | 11.1515 |
+| 同页精确查询 `fairy type weakness` | MOBILE | 182 | 0 | 0% | 10.1099 |
+| 同页精确查询 `fairy type weakness` | TABLET | 2 | 0 | 0% | 9.0000 |
+
+### Google 实际展示核查与线上 metadata 的区别
+
+- 2026-11-30 在云端桌面 Chrome 实际打开查询 `fairy type weakness`，指定 `gl=us&hl=en&pws=0`；[实际访问的 Google 查询 URL](https://www.google.com/search?q=fairy+type+weakness&gl=us&hl=en&pws=0&sei=ksoMa7qNEoiuptQP-cSjgAg)。仅指定美国地区参数，**没有独立验证美国出口 IP 或精确地点**，不视为完整固定地点的美国 SERP 审计。
+- 当前已读取的第一页结果中未找到 TypeMatchup，故本站桌面实际展示标题与摘要均标 **无法验证**。未看到不等于未收录，也不能据此断言该词排名不存在。没有以 site: 限定查询冒充原查询展示。
+- 本次工具未提供可验证的手机 UA/设备模拟控制，因此**美国手机实际展示标题：无法验证；实际摘要：无法验证**。GSC MOBILE 数字不能代替手机 SERP 抓取。
+- 此次桌面观察中 AI Overview 已直接回答 Poison、Steel 和 2×，并出现其他网站结果。它只能说明当次 SERP 有直接答案；没有历史对照，不能据此断言低点击由 AI Overview 导致。
+- [线上页面](https://www.typematchup.org/types/fairy)已直接用浏览器 DOM 读取：Title 与 H1 均为 `Pokemon Fairy Weakness: What Beats Fairy Types?`；meta description 为 `Fairy Pokémon are weak to Poison and Steel (2×), resist Fighting, Bug and Dark, and are immune to Dragon. Explore 18-type matchups, dual types and FAQs.`。**这是当前页面 metadata，不是 Google 所选标题或摘要**；不能称 Google 摘要未回答弱点。
+
+### 重要归因干扰：后窗还包含 11 月 12 日第二次 Fairy 改版
+
+- [PR #35](https://github.com/lincyang720/type-chart-calculator/pull/35) 的[合并提交 7555941](https://github.com/lincyang720/type-chart-calculator/commit/7555941926a5c038dbd5f07e675d4c106db2bb22)时间为 **2026-11-12 01:22:26 UTC / 09:22:26 UTC+08**。本次读取 commit diff，确认其为 Fairy 单独设置上述新 Title、Description、H1、首段、18 属性矩阵和 FAQ；它晚于 11-11 改版且落入后窗。
+- [11-13 部署记录提交 d9b70ad](https://github.com/lincyang720/type-chart-calculator/commit/d9b70ad5ffdd2cbb46f2c3c5428515b48f85c438)记录该 Fairy 提交 Vercel production status success 于 11-13 获确认；该文档当时仍标线上人工核验待做。**这里只引用已有部署记录，不冒充本次重新读取 Vercel 的历史部署时间。**
+- 因而即使补齐前窗，也只能先比较两窗整体变化，不能把后窗表现单独归因于 11-11，或当作只改标题的实验。GSC 日期按服务返回日界使用，不把本地提交时间等同于 GSC 数据日期。
+
+### 决策与下一步
+
+1. **保持线上页面和 SEO 标题现状。** 后窗点击和 CTR 很低，但缺少等长前窗，无法计算曝光/点击/CTR/排名差值；不宣称改版有效、无效或排名相近。
+2. **暂不触发 Poison & Steel 标题测试。** 用户给定的三项条件中，目前仅确认后窗低点击；“前后排名相近”尚无数据，“Google 摘要没有直接回答弱点”尚未验证，且当前 meta description 已直接回答弱点。
+3. **条件式候选，未实施：** 若补齐相同 14 天前窗并确认美国相同设备排名相近、点击仍低，而且原查询下实际展示摘要仍未直接回答 Poison / Steel，再建议只测试 SEO Title：`Fairy Type Weakness: Poison & Steel | Pokémon`。保持现有 H1、description、正文和工具不变，避免同时更改多个变量。
+4. 如后续实施，需修改当前 Fairy 的专用 metadata 分支；不能只改 `lib/typePageCopy.json` 后误以为线上 Fairy Title 已改变。PR #35 已使 Fairy Title/H1 在路由中单独处理，11-12 日志里“共用 copy.title”的实现判断已不适用于当前 Fairy 分支。
+5. 缺失证据明确为：**10-28—11-10 的同口径 GSC 页面与精确查询数据（含美国设备拆分），以及固定美国地区的手机/桌面本站实际标题和摘要。** 可由有完整历史权限的 GSC 访问或精确筛选导出补齐；不得从旧 28 天数据折半估算。
