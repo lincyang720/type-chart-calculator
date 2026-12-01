@@ -19,7 +19,8 @@
     "check:pokemon-descriptions": "node scripts/check-pokemon-descriptions.mjs",
     "check:nature-chart": "node scripts/check-nature-chart.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "test:move-coverage": "playwright test tests/browser/move-coverage.spec.ts"
   },
   "keywords": [],
   "author": "",
@@ -41,6 +42,7 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "1.15.1"
+    "@opennextjs/cloudflare": "1.15.1",
+    "@playwright/test": "1.65.1"
   }
 }
