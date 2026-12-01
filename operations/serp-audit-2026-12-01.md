@@ -20,10 +20,10 @@
 | pokemon team weakness calculator | [Marriland](<https://marriland.com/tools/team-builder/>) | [Team Type Calculator](<http://jakerodelius.com/web/pokemon-calc/index.html>) | [My Pokémon Team](<https://mypokemonteam.com/>) | 未观察到 |
 | pokemon team type calculator | [Team Type Calculator](<http://jakerodelius.com/web/pokemon-calc/index.html>) | [Marriland](<https://marriland.com/tools/team-builder/>) | [PKMN.help · 队伍防守](<https://www.pkmn.help/defense/team/>) | 未观察到 |
 | fighting type weakness | [Pokémon DB · Fighting](<https://pokemondb.net/type/fighting>) | [Bulbapedia · Fighting](<https://bulbapedia.bulbagarden.net/wiki/Fighting_(type)>) | [RankedBoost · Fighting](<https://rankedboost.com/pokemon/type/fighting/weakness/>) | 出现 |
-| what is fighting type weak to | 待核 | 待核 | 待核 | 待核 |
-| normal type weakness | 待核 | 待核 | 待核 | 待核 |
-| water type weakness | 待核 | 待核 | 待核 | 待核 |
-| psychic weakness | 待核 | 待核 | 待核 | 待核 |
+| what is fighting type weak to | [Pokémon DB · Fighting](<https://pokemondb.net/type/fighting>) | [Bulbapedia · Fighting](<https://bulbapedia.bulbagarden.net/wiki/Fighting_(type)>) | [Reddit · GO 图表](<https://www.reddit.com/r/pokemongo/comments/18vhbf9/weakness_chart_for_pokemon/>) | 出现 |
+| normal type weakness | [Pokémon DB · Normal](<https://pokemondb.net/type/normal>) | [Reddit · GO 图表](<https://www.reddit.com/r/pokemongo/comments/18vhbf9/weakness_chart_for_pokemon/>) | [PokéStop · Normal](<https://pokestop.io/type/normal/weakness>) | 出现 |
+| water type weakness | [Pokémon DB · 完整属性表](<https://pokemondb.net/type>) | [PokéStop · Water](<https://pokestop.io/type/water/weakness>) | [Bulbapedia · Water](<https://bulbapedia.bulbagarden.net/wiki/Water_(type)>) | 出现 |
+| psychic weakness | [Pokémon DB · Psychic](<https://pokemondb.net/type/psychic>) | [Reddit · 弱点成因讨论](<https://www.reddit.com/r/pokemon/comments/1ha15hd/psychic_weaknesses/>) | [Sideshow · 攻防解释](<https://www.sideshow.com/blog/psychic-type-pokemon-weaknesses-and-strengths-explained>) | 出现 |
 
 ## 竞品落地页和可执行差距
 
@@ -36,6 +36,12 @@
 **Grass。** Pokémon Database 的 H1 为 *Grass (type)*，用攻防表和双属性表组织资料；PokéStop 的 H1 是 *What Beats Grass?*，下行列出五种有效属性、2× 区块及指向各属性的内链；Reddit 的提问者已知道 Fire，想知道其余选择。本站同样给出完整 2× 答案，随后有计算器、反制物种和例外，答案之前多了一段物种导语。可评估将现有 Quick answer 提前，但目前未取得手机实时布局的直接对照，四个桌面查询均有 AI 概览。首批不重写页面。[PokéStop](https://pokestop.io/type/grass/weakness) · [Pokémon Database](https://pokemondb.net/type/grass) · [玩家问题](https://www.reddit.com/r/PokemonSwordAndShield/comments/1510y37/best_pokemon_type_against_grass_type/) · [本站](https://www.typematchup.org/types/grass)
 
 **Fighting。** 核心词的实际结果包括攻防分类数据库、属性百科和以 *Fighting Type Weakness* 为 H1 的弱点专页。本站已有 Quick answer、计算器、反制物种及双属性交叉入口。本期关键词曝光 6 → 1,694，平均排名 8.3 → 8.53，点击始终为 0；可确认获得了更多展示，尚无足够证据确定下一项页面改动。[Pokémon Database](https://pokemondb.net/type/fighting) · [RankedBoost](https://rankedboost.com/pokemon/type/fighting/weakness/) · [本站](https://www.typematchup.org/types/fighting)
+
+**Fighting 长尾与 Normal。** 本次桌面样本中，两词的本站页面均排在第 4。Fighting 页的 Google 摘要已给出 Flying、Psychic、Fairy 和 2×，该长尾的第三名则是 GO 玩家图表。Normal 的第三名以问句作 H1，第一句就回答 Fighting，再分别解释 2× 弱点与对 Ghost 的免疫。本站 Normal 已有 Quick answer、物种和双属性例外。本期 Normal 的 GSC 均排 7.5 → 6.32、点击 0 → 1，先保留核心词和现有页面。[Normal 竞品](https://pokestop.io/type/normal/weakness) · [本站 Normal](https://www.typematchup.org/types/normal)
+
+**Water。** 第一名承接完整属性表需求，第二名直接回答 Electric 和 Grass 并提供对应属性内链，第三名是 Water 属性百科。本站专页本次未见于前六条常规结果；现有内容已覆盖纯水弱点和双属性例外。查询曝光 57 → 1,051、点击两窗均为 0。保留已有专页，不复制通用图表页。[完整属性表](https://pokemondb.net/type) · [PokéStop](https://pokestop.io/type/water/weakness) · [本站](https://www.typematchup.org/types/water)
+
+**Psychic。** 本站在本次样本排第 5。前三分别满足查属性数据、讨论为何怕 Bug/Ghost/Dark、阅读攻防解释三种需求。Reddit 原帖将成因表述为玩家的个人理解。既有 Psychic 实验仍在观察，且本期 3,237 次曝光未获得点击；这组结果不足以支持再改标题或把玩家推测写入工具页。[玩家原帖](https://www.reddit.com/r/pokemon/comments/1ha15hd/psychic_weaknesses/) · [Sideshow 解释页](https://www.sideshow.com/blog/psychic-type-pokemon-weaknesses-and-strengths-explained) · [本站](https://www.typematchup.org/types/psychic)
 
 **外链证据。** 尚未取得同一索引、同一日期下每个竞争 URL 的外部引荐域和反链数据。本次仅把页面上可见的站内导航计为内链，不据域名品牌、未加载的指标或链接数量推断排名原因。外链投递和收入归因均未启动。
 

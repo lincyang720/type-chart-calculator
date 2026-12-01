@@ -208,3 +208,5 @@
 **决策为仅提交 1 页待审提案。** 三个 coverage 查询在资源级获得 1,438 次曝光、32 次点击，实际首位页面支持招式组合进攻覆盖；本站主要提供六成员防守分析。建议评审在现有 `/type-coverage-calculator` 增加招式组合模式，保留核心词与原防守入口。Bug 和 Grass 继续观察，队伍弱点优先由 `/pokemon/team-calculator` 承接。Steel/Fairy 的 combo 路径已经 308 到 types 路径。仅登记诊断，不登记已运行实验。上线提交、生产验收、后窗和回退决定均待后续批准及实际发生后追加。
 
 [完整诊断、验收及复盘口径](top3-growth-2026-12-01.md) · [逐词 SERP 及竞争页](serp-audit-2026-12-01.md) · [前 100 原始口径与差值](2026-12-01-us-top100.csv) · [逐词逐页设备明细](2026-12-01-us-query-page-device.csv) · [前后窗页面与设备](2026-12-01-us-page-device-comparison.csv)
+
+**同日补核。** 已逐词记录 20 个候选词的美国地区参数桌面前三，共 60 个名次。最后核对的四词均有 AI Overview。本站在 Fighting 长尾、Normal 主词和 Psychic 短词上分别为当次第 4、4 和 5；Water 主词未见于前六条。Google 在 Fighting 长尾页显示无法确定位置，纽约参数只代表请求地点。四个词继续由既有属性页承接，首批待审提案仍为覆盖计算器 1 页。[逐词核验](serp-audit-2026-12-01.md)
