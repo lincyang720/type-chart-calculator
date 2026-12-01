@@ -1,0 +1,70 @@
+import { expect, test } from '@playwright/test';
+import attackChart from '../../data/typeChart.json';
+
+const path = '/type-coverage-calculator';
+
+test('groups each defender once by the best of the selected moves', async ({ page }) => {
+  await page.goto(path);
+  await expect(page).toHaveTitle('Pokemon Type Coverage Calculator — Team Weakness Checker');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pokemon Type Coverage Calculator');
+  await page.getByRole('radio', { name: 'Offensive move coverage' }).check();
+
+  const move = (name: string) => page.getByRole('checkbox', { name, exact: true });
+  const group = (name: string) => page.getByRole('region', { name, exact: true });
+  await expect(move('Normal')).not.toBeChecked();
+  await expect(group('Neutral')).toHaveCount(0);
+  await move('Normal').check();
+  await expect(group('No effect').getByRole('listitem')).toHaveText(['Ghost']);
+  await expect(group('Resisted').getByRole('listitem')).toHaveText(['Rock', 'Steel']);
+  await move('Dark').check();
+  await expect(group('Super effective').getByRole('listitem')).toHaveText(['Psychic', 'Ghost']);
+  await expect(group('No effect').getByRole('listitem')).toHaveCount(0);
+  await move('Fire').check();
+  await move('Water').check();
+  await expect(move('Grass')).toBeDisabled();
+  // All four result lists together must partition the 18 single-type defenders.
+  const names = await group('Super effective').or(group('Neutral')).or(group('Resisted')).or(group('No effect'))
+    .getByRole('listitem').allTextContents();
+  expect(names.map(name => name.toLowerCase()).sort()).toEqual(Object.keys(attackChart).sort());
+
+  await move('Water').uncheck();
+  await expect(move('Grass')).toBeEnabled();
+  await move('Fire').uncheck();
+  await move('Dark').uncheck();
+  await move('Normal').uncheck();
+  await expect(group('Super effective')).toHaveCount(0);
+});
+
+test('preserves both modes and round-trips an existing defensive team share link', async ({ page }) => {
+  await page.goto(path + '?type1=water&type2=ground');
+  const defense = page.getByRole('radio', { name: 'Defensive team coverage' });
+  const offense = page.getByRole('radio', { name: 'Offensive move coverage' });
+  await expect(defense).toBeChecked();
+  await expect(page.getByLabel('Member 1 primary type')).toHaveValue('water');
+  await expect(page.getByLabel('Member 1 secondary type')).toHaveValue('ground');
+  await page.getByLabel('Member 1 Pokémon name').fill('Charizard');
+  await expect(page.getByLabel('Member 1 primary type')).toHaveValue('fire');
+  await page.getByLabel('Member 4 Pokémon name').fill('Pikachu');
+  await page.getByLabel('Member 5 Pokémon name').fill('Gengar');
+  await page.getByLabel('Member 6 Pokémon name').fill('Dragonite');
+  const baseline = await page.getByRole('table').innerText();
+
+  await offense.check();
+  await page.getByRole('checkbox', { name: 'Dark', exact: true }).check();
+  await defense.check();
+  await expect(page.getByRole('table')).toHaveText(baseline, { useInnerText: true });
+  await expect(page.getByLabel('Member 1 Pokémon name')).toHaveValue('Charizard');
+  await offense.check();
+  await expect(page.getByRole('checkbox', { name: 'Dark', exact: true })).toBeChecked();
+  await defense.check();
+
+  await page.getByRole('button', { name: 'Copy team link' }).click();
+  const shared = new URL(await page.getByRole('textbox', { name: 'Team share link' }).inputValue());
+  expect(shared.pathname).toBe('/pokemon/team-calculator');
+  expect(shared.hash).toContain('klefki');
+  await page.goto(shared.href);
+  await expect(page.getByLabel('Member 1 Pokémon name')).toHaveValue('Charizard');
+  await expect(page.getByLabel('Member 3 Pokémon name')).toHaveValue('Klefki');
+  await expect(page.getByLabel('Member 6 Pokémon name')).toHaveValue('Dragonite');
+  await expect(page.getByRole('table')).toHaveText(baseline, { useInnerText: true });
+});

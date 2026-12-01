@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import TeamTypeCalculator from '@/components/TeamTypeCalculator';
+import TypeCoverageCalculator from '@/components/TypeCoverageCalculator';
 import ToolNetwork from '@/components/ToolNetwork';
 import JsonLd from '@/components/SEO/JsonLd';
 
 const faqs = [
-  ['What does this Pokémon type coverage calculator check?', 'It counts how many team members are weak, resistant, or immune to each attacking type and highlights weaknesses without a defensive answer.'],
+  ['What does this Pokémon type coverage calculator check?', 'Check shared weaknesses, resistances, and immunities across your team, or check the matchups covered by your attacking moves.'],
   ['Can I enter six Pokémon?', 'Yes. Enter the current defensive typing for up to six team members. Use the exact regional or alternate form that will enter battle.'],
-  ['Does this calculate offensive move coverage?', 'This version focuses on defensive team coverage: safe switches, shared weaknesses, resistances, and immunities. Move coverage, stats, abilities, and format legality require separate checks.'],
+  ['Does this calculate offensive move coverage?', 'Yes. Select Offensive move coverage and choose up to four move types. Each of the 18 single-type defenders is grouped by the highest type multiplier among your selected moves.'],
   ['Do abilities and Tera types change the result?', 'Yes. Enter a transformed defensive type when planning a Tera state, and review ability-specific immunities separately because this chart uses standard type relationships.'],
 ];
 
@@ -50,12 +50,12 @@ export default function Page() {
       <header className="mx-auto mb-8 max-w-4xl text-center">
         <h1 className="text-3xl font-bold sm:text-5xl">Pokemon Type Coverage Calculator</h1>
         <p className="mt-4 text-lg text-gray-700">
-          Build a six-member defensive type profile and find repeated weaknesses, safe switches, and uncovered threats.
+          Find weaknesses across a team of up to six, or check which opponents your moves can hit super effectively.
         </p>
       </header>
 
       <div className="mx-auto max-w-5xl">
-        <TeamTypeCalculator />
+        <TypeCoverageCalculator />
       </div>
 
       <article className="prose mx-auto mt-12 max-w-4xl">
@@ -63,9 +63,7 @@ export default function Page() {
         <p>
           Pokemon type coverage describes how well a team handles the 18 attacking types. Defensive coverage asks which
           attacks threaten several members and whether another teammate resists or ignores those attacks. Offensive
-          coverage asks which opponents your moves can hit super effectively. This calculator focuses on the defensive
-          side: it reveals repeated weaknesses, available resistances, immunities, and threats for which the team has no
-          type-based safe switch.
+          coverage asks which opponents your moves can hit super effectively. For example, Normal moves deal no damage to a pure Ghost defender. Adding a Dark move gives you a 2× hit.
         </p>
 
         <h2>How to Use This Type Coverage Calculator</h2>
