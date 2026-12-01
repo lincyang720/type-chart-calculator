@@ -218,3 +218,11 @@
 依据为上述三条美国 Web 查询在 www 资源级的 1,438 次曝光、32 次点击、0 个查询均排进入前三，以及三个查询首位竞品的招式组合功能。桌面与窄屏 Chromium 共 4 项测试通过，验证 Normal 对 Ghost 为 0×、加 Dark 后为 2×、选项上限、输入保留及六成员防守分享还原。本地生产构建与仓库验证通过。Vercel 的 PR 预览检查返回 “Account is blocked.”。当前阶段为待发布审核。
 
 发布确认后再记录紧邻上线的完整 28 天基线、合并提交、部署日期及生产验收。上线第 7 天检查功能与索引，第 28 天数据完整后按既定口径复盘三个固定词的前三数和点击净增，按设备拆分并参照队伍计算器查询。若确认倍率或防守分享异常，回退该功能提交。
+
+### 2026-12-01 · 招式进攻覆盖已发布并完成生产验收
+
+用户确认发布。[代码 PR #44](https://github.com/lincyang720/type-chart-calculator/pull/44) 于北京时间 22:03 合并，合并提交为 [78b2d72](https://github.com/lincyang720/type-chart-calculator/commit/78b2d72179c9875f731a4ea23eac5fa428674369)，[主分支验证通过](https://github.com/lincyang720/type-chart-calculator/actions/runs/46663054272)。22:04:54 Cloudflare Workers 已向 100% 流量发布版本 `bfd5a34a-96ca-44b4-9aa7-8d3d35722b03`。发布前 Worker 版本为 `3a6a1675-b64f-436f-93e3-99672aae2b71`。
+
+[正式页面](https://www.typematchup.org/type-coverage-calculator) 返回 HTTP 200，canonical 指向原 URL。SEO Title、H1 和描述保留。发布初次访问时，两项浏览器检查未找到模式切换；重开浏览器访问同一正式 URL 后，桌面及手机宽度共 4 项测试全部通过。已核验最高倍率、18 种单属性分组、四种选择上限、两种模式输入保留、六成员防守计算结果及分享链接还原。
+
+上线时从 Windsor/GSC 重新取数，关闭 fresh data，www 资源、美国、Web 的 11-30 尚未返回终版数据。最近可用的完整 28 天为 11-02 至 11-29。按资源级精确查询计，type coverage calculator 为 570 次曝光、19 次点击、均排 5.7053；pokemon type coverage calculator 为 582、10、6.8093；pokemon coverage calculator 为 286、3、8.2587。三词共 1,438 次曝光、32 次点击、0 个均排前三。已安排每周跟踪，12-08 首查功能与索引。首个完整后窗为 12-02 至 12-29，待 GSC 数据完整后按查询、页面、设备复盘。SEO 效果待观察。
