@@ -12,3 +12,4 @@ Allow: /
 Content-Signal: search=yes, ai-input=yes, ai-train=no
 
 Sitemap: https://www.typematchup.org/sitemap.xml
+IndexNow: d7882e00955947b5880f79346e50eefe
