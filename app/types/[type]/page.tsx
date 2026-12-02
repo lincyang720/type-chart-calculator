@@ -55,6 +55,22 @@ const TEAM_BUILDER_ANCHORS: Record<TypeId, string> = {
 const typeChart = typeChartData as TypeChart;
 const defensiveTypeChart = defensiveTypeChartData as DefensiveTypeChart;
 
+// These ten pages lead the title, social title, and H1 with the pure-type 2× weaknesses.
+const ANSWER_FIRST_TYPE_IDS: ReadonlySet<TypeId> = new Set([
+  'ghost', 'dragon', 'poison', 'electric', 'dark', 'fairy', 'psychic', 'flying', 'ice', 'steel',
+]);
+
+function singleTypeHeadings(typeId: TypeId, copy: { title: string; metadataTitle?: string }) {
+  const metadataTitle = copy.metadataTitle
+    ?? (typeId === 'ghost'
+      ? 'Ghost Type Weakness & Ghost Weakness Chart (Gen 9)'
+      : copy.title);
+  if (ANSWER_FIRST_TYPE_IDS.has(typeId)) {
+    return { metadataTitle, socialTitle: metadataTitle, heading: metadataTitle };
+  }
+  return { metadataTitle, socialTitle: copy.title, heading: copy.title };
+}
+
 function getTypeName(typeId: string) {
   return typesData.types.find(typeItem => typeItem.id === typeId)?.name ?? typeId;
 }
@@ -146,13 +162,8 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
   }
 
   const copy = typePageCopy[typeId];
-  const title = typeId === 'poison' ? 'Pokemon Poison Weakness: What Beats Poison Types?' : typeId === 'fairy' ? 'Pokemon Fairy Weakness: What Beats Fairy Types?' : copy.title;
-  const metadataTitle = 'metadataTitle' in copy
-    ? copy.metadataTitle
-    : typeId === 'ghost'
-      ? 'Ghost Type Weakness & Ghost Weakness Chart (Gen 9)'
-      : title;
-  const description = typeId === 'poison' ? 'Poison Pokémon are weak to Ground and Psychic (2× each). Explore 18-type matchups, resistances, dual-type weakness changes and five FAQs.' : typeId === 'fairy' ? 'Fairy Pokémon are weak to Poison and Steel (2×), resist Fighting, Bug and Dark, and are immune to Dragon. Explore 18-type matchups, dual types and FAQs.' : copy.description;
+  const { metadataTitle, socialTitle } = singleTypeHeadings(typeId, copy);
+  const description = copy.description;
   const keywords = `${type.name} type weakness, ${type.name} pokemon, ${type.name} counters, ${type.name} 4x weakness, pokemon type calculator`;
 
   return {
@@ -162,14 +173,14 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
     alternates: { canonical: `/types/${typeId}` },
     openGraph: {
       siteName: 'TypeMatchup',
-      title,
+      title: socialTitle,
       description,
       url: `https://www.typematchup.org/types/${typeId}`,
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: socialTitle,
       description,
     },
   };
@@ -196,6 +207,7 @@ export default async function TypePage({ params }: { params: Promise<{ type: str
   const editorialProfile = getTypeEditorialProfile(typeId);
   const guideModel = getSingleTypeGuide(typeId);
   const copy = typePageCopy[typeId];
+  const { heading } = singleTypeHeadings(typeId, copy);
   const dedicatedFaqs = typeId === 'poison'
     ? POISON_FAQS
     : typeId === 'fairy'
@@ -248,9 +260,9 @@ export default async function TypePage({ params }: { params: Promise<{ type: str
           </Link>
           <div className="flex items-center gap-4 mb-4">
             <TypeBadge typeId={typeId} size="lg" />
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">{typeId === 'poison' ? 'Pokemon Poison Weakness: What Beats Poison Types?' : typeId === 'fairy' ? 'Pokemon Fairy Weakness: What Beats Fairy Types?' : typeId === 'ghost' ? 'What Is Ghost Weak To?' : copy.title}</h1>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">{heading}</h1>
           </div>
-          <p className="text-lg text-gray-700">{typeId === 'poison' ? 'Poison-type Pokémon are weak to Ground and Psychic moves, each dealing 2× damage against a pure Poison defender.' : typeId === 'fairy' ? 'Fairy-type Pokémon are weak to Poison and Steel moves, each dealing 2× damage against a pure Fairy defender.' : copy.intro}</p>
+          <p className="text-lg text-gray-700">{copy.intro}</p>
         </div>
 
         <SingleTypeGuide model={guideModel} />
