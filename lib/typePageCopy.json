@@ -15,9 +15,10 @@
     "intro": "Water is a common safe switch until the second type creates a 4× hole. The species table and calculator show that result before you lock the pick."
   },
   "electric": {
-    "title": "Electric Type Weakness: Dual Typings, Counters & 4×",
-    "description": "Electric type weakness is only the start. Check every tracked Electric Pokémon second type, 4× exceptions, counters, and the live calculator.",
-    "intro": "Electric has a narrow defensive row, and the second type is where teams actually get surprised. Check counters, 4× exceptions, and each Electric species we track."
+    "metadataTitle": "Only Ground Is Electric's Weakness (Pure Type, 2×)",
+    "title": "Only Ground Is Electric's Weakness (Pure Type, 2×)",
+    "description": "Electric Pokémon are weak only to Ground (2×) and have no immunities. They resist Electric, Flying, and Steel. A pure Electric defender is not weak to Steel.",
+    "intro": "Electric-type Pokémon are weak only to Ground moves, which deal 2× damage against a pure Electric defender."
   },
   "grass": {
     "title": "Grass Type Weakness: Species 4× Results & Counters",
@@ -25,9 +26,10 @@
     "intro": "Grass is a specialist, not a blanket answer. Each tracked Grass species below keeps its own weakness list, including the dual typings that reach 4×."
   },
   "ice": {
-    "title": "Ice Type Weakness: Coverage Counters and Dual-Type 4×",
-    "description": "Ice type weakness versus using Ice as coverage: counter Pokémon, every tracked Ice species with 4× results, and a second-type calculator here.",
-    "intro": "Ice moves threaten four types, while an Ice Pokémon is the fragile one. Compare coverage counters with the Ice species that actually take the hit, including 4× cases."
+    "metadataTitle": "Fire, Fighting, Rock and Steel: What Beats Ice Types (2×)",
+    "title": "Fire, Fighting, Rock and Steel: What Beats Ice Types (2×)",
+    "description": "Ice Pokémon are weak to Fire, Fighting, Rock, and Steel (2× each). They resist Ice and have no immunities. Counters and dual-type changes are on this page.",
+    "intro": "Ice-type Pokémon are weak to Fire, Fighting, Rock, and Steel moves, each dealing 2× damage against a pure Ice defender."
   },
   "fighting": {
     "title": "Fighting Type Weakness: Immunity Traps & Counter List",
@@ -35,9 +37,10 @@
     "intro": "Fighting coverage fails in a different way from a resisted hit. The immunity case, the counter Pokémon, and the 4× species are separated on this page."
   },
   "poison": {
-    "title": "Poison Type Weakness: Dual-Type Exceptions & Counters",
-    "description": "Poison type weakness, continued: which dual typings cancel it, which Pokémon take 4×, and counters using the moves stored on each species page.",
-    "intro": "Poison looks simple until a partner type cancels a weakness or stacks a 4× hit. The tables below use this site’s chart on every Poison species we track."
+    "metadataTitle": "Ground and Psychic: What Beats Poison Types (2× Each)",
+    "title": "Ground and Psychic: What Beats Poison Types (2× Each)",
+    "description": "Poison Pokémon are weak to Ground and Psychic (2× each). They resist Grass, Fighting, Poison, Bug, and Fairy. See counters and dual-type changes on this page.",
+    "intro": "Poison-type Pokémon are weak to Ground and Psychic moves, each dealing 2× damage against a pure Poison defender."
   },
   "ground": {
     "title": "Ground Type Weakness: Immunity Cases, 4× & Counters",
@@ -45,16 +48,16 @@
     "intro": "Ground pressure and a Ground Pokémon are different problems. Immunity blanks, 4× dual typings, and counter moves are calculated from the same chart as the calculator."
   },
   "flying": {
-    "metadataTitle": "Flying Type Weakness: 3 Types and 4× Stacks",
-    "title": "Flying Type Weakness: 4× Cases, Counters & Species",
-    "description": "Flying type weakness page covering 4× stacks, immunity exceptions, counter moves, and every Flying species tracked in the TypeMatchup chart.",
-    "intro": "Flying is as much an immunity as a weakness list. The calculator shows what a second type does to that row, including which species fall to 4×."
+    "metadataTitle": "Electric, Ice and Rock: What Beats Flying Types (2×)",
+    "title": "Electric, Ice and Rock: What Beats Flying Types (2×)",
+    "description": "Flying Pokémon are weak to Electric, Ice, and Rock (2× each) and immune to Ground. They resist Grass, Fighting, and Bug. See counters and dual-type changes.",
+    "intro": "Flying-type Pokémon are weak to Electric, Ice, and Rock moves, each dealing 2× damage against a pure Flying defender."
   },
   "psychic": {
-    "metadataTitle": "Psychic Type Weakness: 3 Types, Gen 9 Chart",
-    "title": "Psychic Type Weakness: Counters, Species & 4× Chart",
-    "description": "Psychic type weakness answers past the overview: counter Pokémon, immunities that blank attacks, every tracked species, and the 4× pairs on this page.",
-    "intro": "Psychic offense stops cold against one immunity, and Psychic defenders do not all share a weakness list. Counters, 4× pairs, and every tracked species are on this page."
+    "metadataTitle": "Bug, Ghost and Dark: What Beats Psychic Types (2×)",
+    "title": "Bug, Ghost and Dark: What Beats Psychic Types (2×)",
+    "description": "Psychic Pokémon are weak to Bug, Ghost, and Dark (2× each). They resist Fighting and Psychic and have no immunities. See counters and dual-type changes.",
+    "intro": "Psychic-type Pokémon are weak to Bug, Ghost, and Dark moves, each dealing 2× damage against a pure Psychic defender."
   },
   "bug": {
     "metadataTitle": "Bug Type Weakness: 3 Types in Scarlet & Violet",
@@ -68,30 +71,33 @@
     "intro": "Rock rewards hazard chip and punishes Flying, then asks the Rock Pokémon to survive a long weakness list. 4× species and counter moves are both below."
   },
   "ghost": {
-    "metadataTitle": "Ghost Type Weakness: What Beats Ghost in Gen 9",
-    "title": "Ghost Type Weakness: Counters, 4× Pairs & Calculator",
-    "description": "Ghost-type Pokémon take 2× damage from Ghost and Dark moves. See every counter, each tracked Ghost species' 4× dual-type holes, and the matchup calculator.",
-    "intro": "An overview can name the weaknesses. This page adds counter Pokémon and moves, every Ghost species in our dataset with its real dual-type holes, and a calculator for the second type."
+    "metadataTitle": "Ghost and Dark: What Beats Ghost Types (2× Damage)",
+    "title": "Ghost and Dark: What Beats Ghost Types (2× Damage)",
+    "description": "Ghost Pokémon are weak to Ghost and Dark (2× each) and immune to Normal and Fighting. They resist Poison and Bug. See counters and dual-type changes.",
+    "intro": "Ghost-type Pokémon are weak to Ghost and Dark moves, each dealing 2× damage against a pure Ghost defender."
   },
   "dragon": {
-    "title": "Dragon Type Weakness: Dual-Type 4× List & Counters",
-    "description": "Dragon type weakness tools an overview leaves out: counter Pokémon with moves, every tracked Dragon 4× pairing, and a second-type calculator.",
-    "intro": "Dragon matchups change with the second type. Use the counter list, the 4× species table, and the calculator instead of treating every Dragon as the same defender."
+    "metadataTitle": "Ice, Dragon and Fairy: What Beats Dragon Types (2×)",
+    "title": "Ice, Dragon and Fairy: What Beats Dragon Types (2×)",
+    "description": "Dragon Pokémon are weak to Ice, Dragon, and Fairy (2× each). They resist Fire, Water, Electric, and Grass. See counters and dual-type changes on this page.",
+    "intro": "Dragon-type Pokémon are weak to Ice, Dragon, and Fairy moves, each dealing 2× damage against a pure Dragon defender."
   },
   "dark": {
-    "metadataTitle": "Dark Type Weakness: 3 Types That Beat Dark",
-    "title": "Dark Type Weakness: Counter Pokémon, 4× Pairs & Chart",
-    "description": "Dark type weakness chart with counter Pokémon, 4× dual typings, and a full species list — not just the attacking types named in an overview.",
-    "intro": "The attacking types are the short version. The useful version is which Dark Pokémon take 4×, which partners erase a weakness, and which dataset Pokémon carry the counter move."
+    "metadataTitle": "Fighting, Bug and Fairy: What Beats Dark Types (2×)",
+    "title": "Fighting, Bug and Fairy: What Beats Dark Types (2×)",
+    "description": "Dark Pokémon are weak to Fighting, Bug, and Fairy (2× each) and immune to Psychic. They resist Ghost and Dark. Counters and dual-type changes are on this page.",
+    "intro": "Dark-type Pokémon are weak to Fighting, Bug, and Fairy moves, each dealing 2× damage against a pure Dark defender."
   },
   "steel": {
-    "title": "Steel Type Weakness: Counter List Beyond Resistances",
-    "description": "Steel type weakness guide that goes past the resistance list: counter Pokémon, 4× dual typings, every tracked Steel species, and a calculator.",
-    "intro": "Counting resistances does not answer a Steel switch. The counter list, the 4× dual typings, and the species table show where Steel still loses."
+    "metadataTitle": "Fire, Fighting and Ground: What Beats Steel Types (2×)",
+    "title": "Fire, Fighting and Ground: What Beats Steel Types (2×)",
+    "description": "Steel Pokémon are weak to Fire, Fighting, and Ground (2× each) and immune to Poison. They resist 10 types, including Fairy. Electric moves into Steel are 1×.",
+    "intro": "Steel-type Pokémon are weak to Fire, Fighting, and Ground moves, each dealing 2× damage against a pure Steel defender."
   },
   "fairy": {
-    "title": "Fairy Type Weakness: Dual-Type Chart & Counter List",
-    "description": "Fairy type weakness guide for dual typings that change the result, 4× species, counter Pokémon and moves, plus an interactive type calculator.",
-    "intro": "Fairy’s defensive reputation depends on the partner type. Run a second type in the calculator, then read the counter moves and the species that pick up a 4× weakness."
+    "metadataTitle": "Poison and Steel: What Beats Fairy Types (2× Each)",
+    "title": "Poison and Steel: What Beats Fairy Types (2× Each)",
+    "description": "Fairy Pokémon are weak to Poison and Steel (2× each) and immune to Dragon. They resist Fighting, Bug, and Dark. Counters and dual-type changes are on this page.",
+    "intro": "Fairy-type Pokémon are weak to Poison and Steel moves, each dealing 2× damage against a pure Fairy defender."
   }
 }

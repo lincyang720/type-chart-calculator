@@ -18,15 +18,57 @@ const moveSource = readFileSync('lib/moveTypes.ts', 'utf8');
 const moves = Object.fromEntries([...moveSource.matchAll(/'([^']+)': '([a-z]+)'/g)].map(match => [match[1], match[2]]));
 assert.ok(Object.keys(moves).length > 40, 'Move type map was not parsed');
 
+const answerFirstTypes = ['ghost', 'dragon', 'poison', 'electric', 'dark', 'fairy', 'psychic', 'flying', 'ice', 'steel'];
+const fluff = /beyond the overview|tools an overview|answers past the overview|only the start|past the overview|beyond resistances/i;
+
+function formatTypeList(typeIds) {
+  const labels = typeIds.map(typeId => names[typeId]);
+  if (labels.length === 0) return 'none';
+  if (labels.length === 1) return labels[0];
+  if (labels.length === 2) return `${labels[0]} and ${labels[1]}`;
+  return `${labels.slice(0, -1).join(', ')}, and ${labels[labels.length - 1]}`;
+}
+
+function hasWord(text, word) {
+  return new RegExp(`\\b${word}\\b`).test(text);
+}
+
 const seenTitles = new Set();
 const seenDescriptions = new Set();
 for (const type of types) {
   const row = copy[type];
   assert.ok(row, `Missing copy for ${type}`);
-  assert.ok(row.title.startsWith(`${names[type]} Type Weakness`), `${type} title must lead with the weakness keyword`);
   assert.ok(row.title.length >= 50 && row.title.length <= 60, `${type} title is ${row.title.length} characters: ${row.title}`);
   assert.ok(row.description.length >= 140 && row.description.length <= 160, `${type} description is ${row.description.length} characters`);
-  assert.doesNotMatch(row.description, /weak to/i, `${type} description gives the weakness list away`);
+  if (answerFirstTypes.includes(type)) {
+    assert.equal(row.metadataTitle, row.title, `${type} document title and on-page title differ`);
+    const head = [...row.title].slice(0, 40).join('');
+    for (const weakness of defense[type].weakTo) {
+      assert.ok(hasWord(head, names[weakness]), `${type} title misses ${names[weakness]} in the first 40 characters: ${head}`);
+    }
+    const firstSentence = row.description.match(/^[^.]*\./)?.[0] ?? '';
+    assert.ok(firstSentence.length > 0, `${type} description has no first sentence`);
+    assert.match(firstSentence, /weak/i, `${type} first sentence does not state the weakness`);
+    for (const weakness of defense[type].weakTo) {
+      assert.ok(hasWord(firstSentence, names[weakness]), `${type} first sentence misses weakness ${names[weakness]}`);
+    }
+    for (const immunity of defense[type].immuneTo) {
+      assert.ok(hasWord(firstSentence, names[immunity]), `${type} first sentence misses immunity ${names[immunity]}`);
+    }
+    if (defense[type].immuneTo.length === 0) {
+      assert.doesNotMatch(firstSentence, /immune to/i, `${type} first sentence invents an immunity`);
+    }
+    assert.doesNotMatch(row.title, fluff, `${type} title still has overview fluff`);
+    assert.doesNotMatch(row.description, fluff, `${type} description still has overview fluff`);
+    assert.doesNotMatch(row.description, /4×|4x/i, `${type} description gives a pure type a 4× weakness`);
+    const quickAnswer = type === 'electric'
+      ? 'Electric-type Pokémon are weak only to Ground moves, which deal 2× damage against a pure Electric defender.'
+      : `${names[type]}-type Pokémon are weak to ${formatTypeList(defense[type].weakTo)} moves, each dealing 2× damage against a pure ${names[type]} defender.`;
+    assert.equal(row.intro, quickAnswer, `${type} intro does not match the Quick answer`);
+  } else {
+    assert.ok(row.title.startsWith(`${names[type]} Type Weakness`), `${type} title must lead with the weakness keyword`);
+    assert.doesNotMatch(row.description, /weak to/i, `${type} description gives the weakness list away`);
+  }
   assert.ok(!seenTitles.has(row.title), `Duplicate title: ${row.title}`);
   assert.ok(!seenDescriptions.has(row.description), `Duplicate description for ${type}`);
   seenTitles.add(row.title);
@@ -43,11 +85,17 @@ for (const type of types) {
 }
 
 const priorityMetadataTitles = {
-  ghost: 'Ghost Type Weakness: What Beats Ghost in Gen 9',
-  dark: 'Dark Type Weakness: 3 Types That Beat Dark',
-  psychic: 'Psychic Type Weakness: 3 Types, Gen 9 Chart',
+  ghost: 'Ghost and Dark: What Beats Ghost Types (2× Damage)',
+  dragon: 'Ice, Dragon and Fairy: What Beats Dragon Types (2×)',
+  poison: 'Ground and Psychic: What Beats Poison Types (2× Each)',
+  electric: "Only Ground Is Electric's Weakness (Pure Type, 2×)",
+  dark: 'Fighting, Bug and Fairy: What Beats Dark Types (2×)',
+  fairy: 'Poison and Steel: What Beats Fairy Types (2× Each)',
+  psychic: 'Bug, Ghost and Dark: What Beats Psychic Types (2×)',
   bug: 'Bug Type Weakness: 3 Types in Scarlet & Violet',
-  flying: 'Flying Type Weakness: 3 Types and 4× Stacks',
+  flying: 'Electric, Ice and Rock: What Beats Flying Types (2×)',
+  ice: 'Fire, Fighting, Rock and Steel: What Beats Ice Types (2×)',
+  steel: 'Fire, Fighting and Ground: What Beats Steel Types (2×)',
 };
 for (const [type, expectedTitle] of Object.entries(priorityMetadataTitles)) {
   const metadataTitle = copy[type].metadataTitle;
@@ -103,8 +151,20 @@ assert.equal(dual('dark', 'ghost', 'fairy'), 1);
 const route = readFileSync('app/types/[type]/page.tsx', 'utf8');
 assert.match(route, /canonical: `\/types\/\$\{typeId\}`/);
 assert.match(route, /title: metadataTitle/);
+assert.match(route, /title: socialTitle/);
 assert.match(route, /<SingleTypeGuide/);
 assert.match(route, /buildTypeFaqs\(guideModel\)/);
+assert.doesNotMatch(route, /Pokemon Fairy Weakness: What Beats Fairy Types/);
+assert.doesNotMatch(route, /Pokemon Poison Weakness: What Beats Poison Types/);
+assert.doesNotMatch(route, /What Is Ghost Weak To/);
+assert.match(readFileSync('lib/singleTypeGuide.ts', 'utf8'), /Electric-type Pokémon are weak only to Ground moves, which deal 2× damage against a pure Electric defender/);
+assert.equal(defense.electric.weakTo.length, 1);
+assert.ok(!defense.electric.weakTo.includes('steel'));
+assert.match(copy.electric.description, /not weak to Steel/);
+assert.match(copy.electric.title, /^Only Ground Is Electric's Weakness/);
+assert.match(copy.steel.description, /Electric moves into Steel are 1×/);
+assert.match(copy.steel.description, new RegExp(`resist ${defense.steel.resistsTo.length} types`));
+assert.ok(defense.steel.resistsTo.includes('fairy'));
 
 const priorityTypes = ['ghost', 'dragon', 'poison', 'electric', 'dark', 'fairy', 'psychic', 'flying', 'ice', 'steel'];
 for (const file of ['app/page.tsx', 'app/dual-type-chart/page.tsx', 'app/type-coverage-calculator/page.tsx']) {

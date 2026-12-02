@@ -14,6 +14,9 @@ export { displayType, formatChartMultiplier, formatTypeList };
 export const GHOST_PURE_WEAKNESS_SENTENCE =
   'Ghost-type Pokémon are weak to Ghost and Dark moves, each dealing 2× damage against a pure Ghost defender.';
 
+export const ELECTRIC_PURE_WEAKNESS_SENTENCE =
+  'Electric-type Pokémon are weak only to Ground moves, which deal 2× damage against a pure Electric defender.';
+
 type PokemonRecord = {
   id: string;
   name: string;
@@ -269,7 +272,9 @@ export function getSingleTypeGuide(typeId: TypeId): SingleTypeGuideModel {
 
   const shortAnswer = typeId === 'ghost'
     ? GHOST_PURE_WEAKNESS_SENTENCE
-    : `${typeName}-type Pokémon are weak to ${formatTypeList(defensive.weakTo)} moves, each dealing 2× damage against a pure ${typeName} defender.`;
+    : typeId === 'electric'
+      ? ELECTRIC_PURE_WEAKNESS_SENTENCE
+      : `${typeName}-type Pokémon are weak to ${formatTypeList(defensive.weakTo)} moves, each dealing 2× damage against a pure ${typeName} defender.`;
 
   return {
     typeId,
