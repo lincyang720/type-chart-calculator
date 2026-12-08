@@ -226,3 +226,23 @@
 [正式页面](https://www.typematchup.org/type-coverage-calculator) 返回 HTTP 200，canonical 指向原 URL。SEO Title、H1 和描述保留。发布初次访问时，两项浏览器检查未找到模式切换；重开浏览器访问同一正式 URL 后，桌面及手机宽度共 4 项测试全部通过。已核验最高倍率、18 种单属性分组、四种选择上限、两种模式输入保留、六成员防守计算结果及分享链接还原。
 
 上线时从 Windsor/GSC 重新取数，关闭 fresh data，www 资源、美国、Web 的 11-30 尚未返回终版数据。最近可用的完整 28 天为 11-02 至 11-29。按资源级精确查询计，type coverage calculator 为 570 次曝光、19 次点击、均排 5.7053；pokemon type coverage calculator 为 582、10、6.8093；pokemon coverage calculator 为 286、3、8.2587。三词共 1,438 次曝光、32 次点击、0 个均排前三。已安排每周跟踪，12-08 首查功能与索引。首个完整后窗为 12-02 至 12-29，待 GSC 数据完整后按查询、页面、设备复盘。SEO 效果待观察。
+
+### 2026-12-08 · EXP-20261201-01 首周复核
+
+Google 网址检查确认覆盖计算器已编入索引，Google 选择的规范网址与站点声明一致。Googlebot 智能手机版最近一次抓取成功，控制台显示 12-01 22:14:03。线上 sitemap 列出该网址一次，页面声明 index, follow。[GSC 网址检查](https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&id=G6XUoZuZDCSH3RZ9-0nzpw)
+
+桌面和手机宽度的 4 项生产浏览器测试全部通过。测试覆盖招式进攻倍率、选择四项上限、切换模式保留输入和六成员防守分享还原。[回归用例](../tests/browser/move-coverage.spec.ts)
+
+Windsor/GSC 取 www 资源、美国、Web，关闭 fresh data。12-02 至 12-06 连续五天有终版数据，12-07 尚未返回。取发布前同星期的 11-25 至 11-29 作五日参照（含美国感恩节），下表按资源级精确查询聚合。
+
+| 查询 | 点击 前 → 后 | 曝光 前 → 后 | 均排 前 → 后 |
+| --- | ---: | ---: | ---: |
+| type coverage calculator | 0 → 7 | 136 → 123 | 6.05 → 5.33 |
+| pokemon type coverage calculator | 1 → 6 | 118 → 172 | 6.90 → 6.00 |
+| pokemon coverage calculator | 1 → 3 | 35 → 156 | 8.94 → 6.10 |
+| pokemon team weakness calculator | 1 → 1 | 84 → 114 | 7.89 → 6.49 |
+| pokemon team type calculator | 2 → 2 | 83 → 67 | 6.53 → 7.75 |
+
+三个目标词五天内由 2 次点击增至 16 次（+14），曝光由 289 增至 451，查询均排进入前三的数量均为 0。两个队伍参照词合计仍为 3 次点击。覆盖页承接目标词全部 16 次点击，手机和桌面各 8 次，平板 0 次。两个队伍词的 3 次点击均落在队伍计算器。分页面曝光与资源级曝光的聚合方式不同。[逐词、逐页、逐设备明细](2026-12-08-coverage-page-device.csv)
+
+继续观察。发布前 28 天基准为 32 次点击、0 个前三词。12-02 至 12-29 全窗终版数据齐备后再计算 28 天点击净增。此次等长五日比较包含节日和需求变化，无法单独归因于新增进攻模式。
