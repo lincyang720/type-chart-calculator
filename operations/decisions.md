@@ -231,7 +231,7 @@
 
 Google 网址检查确认覆盖计算器已编入索引，Google 选择的规范网址与站点声明一致。Googlebot 智能手机版最近一次抓取成功，控制台显示 12-01 22:14:03。线上 sitemap 列出该网址一次，页面声明 index, follow。[GSC 网址检查](https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&id=G6XUoZuZDCSH3RZ9-0nzpw)
 
-桌面和手机宽度的 4 项生产浏览器测试全部通过。测试覆盖招式进攻倍率、选择四项上限、切换模式保留输入和六成员防守分享还原。[回归用例](../tests/browser/move-coverage.spec.ts)
+桌面和手机宽度的 4 项生产浏览器测试全部通过。测试覆盖招式进攻倍率、选择四项上限、切换模式保留输入和六成员防守分享还原。[回归用例](https://github.com/lincyang720/type-chart-calculator/blob/78b2d72179c9875f731a4ea23eac5fa428674369/tests/browser/move-coverage.spec.ts)
 
 Windsor/GSC 取 www 资源、美国、Web，关闭 fresh data。12-02 至 12-06 连续五天有终版数据，12-07 尚未返回。取发布前同星期的 11-25 至 11-29 作五日参照（含美国感恩节），下表按资源级精确查询聚合。
 
