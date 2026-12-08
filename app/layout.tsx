@@ -74,6 +74,14 @@ export default function RootLayout({
           src="https://cloud.umami.is/script.js"
           data-website-id="d4d8f75a-f4ae-4af4-b352-b44f7001d99c"
         />
+        <script
+          defer
+          src="https://www.pvuv.ai/f.js"
+          data-site="MXwd43GP"
+          data-api="https://in.pvuv.ai"
+          data-cookieless="always"
+          data-sensors="off"
+        />
       </head>
       <body suppressHydrationWarning>
         <header className="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">
