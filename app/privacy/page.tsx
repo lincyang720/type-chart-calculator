@@ -46,7 +46,7 @@ export default function PrivacyPolicyPage() {
 
         <h2>Analytics, Advertising, and Third Parties</h2>
         <p>
-          TypeMatchup uses Google Analytics and Vercel Analytics to understand aggregate website usage. Google and Vercel
+          TypeMatchup uses PVUV in cookieless mode to measure page visits. We also use Google Analytics and Vercel Analytics to understand aggregate website usage. Google and Vercel
           may process technical and usage data according to their own privacy policies. You can limit analytics through
           browser controls, privacy extensions, or cookie settings available in your region.
         </p>
