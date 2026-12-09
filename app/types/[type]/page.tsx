@@ -119,6 +119,8 @@ export async function generateStaticParams() {
 // Only allow pre-generated paths, return 404 for others
 export const dynamicParams = false;
 
+const typeShareImages = [{ url: '/og-image.png', width: 1200, height: 630 }];
+
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }): Promise<Metadata> {
   const { type: typeParam } = await params;
 
@@ -133,9 +135,11 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
         description: comboWording.description,
         url: `https://www.typematchup.org/types/${typeParam}`,
         type: 'website',
+        images: typeShareImages,
       },
       twitter: {
         card: 'summary_large_image',
+        images: typeShareImages,
         title: comboWording.title,
         description: comboWording.description,
       },
@@ -147,9 +151,15 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
   }
 
   if (typeParam.includes('-')) {
-    return generateDualTypeMetadata({
+    const metadata = await generateDualTypeMetadata({
       params: Promise.resolve({ combo: typeParam }),
     });
+    if (!metadata.openGraph || !metadata.twitter) return metadata;
+    return {
+      ...metadata,
+      openGraph: { ...metadata.openGraph, images: typeShareImages },
+      twitter: { ...metadata.twitter, images: typeShareImages },
+    };
   }
 
   const typeId = typeParam as TypeId;
@@ -177,9 +187,11 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
       description,
       url: `https://www.typematchup.org/types/${typeId}`,
       type: 'website',
+      images: typeShareImages,
     },
     twitter: {
       card: 'summary_large_image',
+      images: typeShareImages,
       title: socialTitle,
       description,
     },
