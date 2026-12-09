@@ -33,9 +33,11 @@ export const metadata: Metadata = {
     description: 'Calculate weaknesses, resistances, and immunities for any single or dual-type combination. Find 4× weaknesses instantly.',
     url: 'https://www.typematchup.org/calculator',
     type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
     title: 'Dual Type Calculator',
     description: 'Calculate weaknesses, resistances, and immunities for any type combination. Find 4× weaknesses instantly.',
   },

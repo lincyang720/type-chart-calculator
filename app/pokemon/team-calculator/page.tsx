@@ -22,6 +22,11 @@ export const metadata: Metadata = {
     description: 'Analyze shared weaknesses, resistances, immunities, and defensive gaps for a six-member Pokemon team.',
     url: 'https://www.typematchup.org/pokemon/team-calculator',
     type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
 };
 

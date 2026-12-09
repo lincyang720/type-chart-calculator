@@ -13,6 +13,11 @@ export const metadata: Metadata = {
     description: 'Expert guides on Pokemon type matchups and competitive strategies',
     url: 'https://www.typematchup.org/blog',
     type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   alternates: {
     canonical: '/blog',

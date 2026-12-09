@@ -19,8 +19,20 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/dual-type-chart' },
-  openGraph: { siteName: 'TypeMatchup', title, description, url: 'https://www.typematchup.org/dual-type-chart', type: 'website' },
-  twitter: { card: 'summary_large_image', title, description },
+  openGraph: {
+    siteName: 'TypeMatchup',
+    title,
+    description,
+    url: 'https://www.typematchup.org/dual-type-chart',
+    type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
 };
 
 export default function Page() {

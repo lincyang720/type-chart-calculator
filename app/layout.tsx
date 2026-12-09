@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
-    images: ['/og-image.png'],
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   robots: {
     index: true,

@@ -13,6 +13,11 @@ export const metadata: Metadata = {
     description: 'Choose six Pokémon and see your team’s weaknesses, resistances, and coverage gaps in a live 18-type matrix.',
     url: 'https://www.typematchup.org/team-builder',
     type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
 };
 
