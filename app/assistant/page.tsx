@@ -1,10 +1,25 @@
 import { Metadata } from 'next';
 import TypeMatchupAssistant from '@/components/TypeMatchupAssistant';
 
+const title = 'Pokémon Type AI Assistant - Weakness and Matchup Answers';
+const description = 'Ask a restricted Pokémon type assistant about weaknesses, resistances, immunities, and type effectiveness using the TypeMatchup data.';
+
 export const metadata: Metadata = {
-  title: 'Pokémon Type AI Assistant - Weakness and Matchup Answers',
-  description: 'Ask a restricted Pokémon type assistant about weaknesses, resistances, immunities, and type effectiveness using the TypeMatchup data.',
+  title,
+  description,
   alternates: { canonical: '/assistant' },
+  openGraph: {
+    siteName: 'TypeMatchup',
+    title,
+    description,
+    url: '/assistant',
+    type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
 };
 
 export default function AssistantPage() {

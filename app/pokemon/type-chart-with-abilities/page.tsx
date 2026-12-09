@@ -16,6 +16,11 @@ export const metadata: Metadata = {
     description: 'See how defensive abilities change Pokemon weaknesses, resistances, and immunities.',
     url: `${SITE_URL}/pokemon/type-chart-with-abilities`,
     type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
 };
 

@@ -12,9 +12,11 @@ export const metadata: Metadata = {
     description: 'Test an attacking type against single or dual-type defenders and calculate the exact type multiplier with optional STAB.',
     url: 'https://www.typematchup.org/battle-simulator',
     type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
     title: 'Pokemon Battle Simulator',
     description: 'Calculate type effectiveness and optional STAB for single or dual-type defenders.',
   },

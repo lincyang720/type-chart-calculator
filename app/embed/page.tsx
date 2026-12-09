@@ -5,7 +5,18 @@ export const metadata: Metadata = {
   title: 'Embed the Free Pokemon Type Calculator',
   description: 'Add a free, lightweight Pokemon type matchup calculator to a guide, fan site, or gaming resource.',
   alternates: { canonical: '/embed' },
-  openGraph: { siteName: 'TypeMatchup', title: 'Embed the Free Pokemon Type Calculator', description: 'A lightweight, free Pokemon type matchup widget for gaming guides and fan sites.', url: 'https://www.typematchup.org/embed', type: 'website' },
+  openGraph: {
+    siteName: 'TypeMatchup',
+    title: 'Embed the Free Pokemon Type Calculator',
+    description: 'A lightweight, free Pokemon type matchup widget for gaming guides and fan sites.',
+    url: 'https://www.typematchup.org/embed',
+    type: 'website',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: [{ url: '/og-image.png', width: 1200, height: 630 }],
+  },
 };
 
 export default function EmbedPage() {
