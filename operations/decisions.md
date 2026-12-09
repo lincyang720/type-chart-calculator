@@ -200,3 +200,49 @@
 3. **条件式候选，未实施：** 若补齐相同 14 天前窗并确认美国相同设备排名相近、点击仍低，而且原查询下实际展示摘要仍未直接回答 Poison / Steel，再建议只测试 SEO Title：`Fairy Type Weakness: Poison & Steel | Pokémon`。保持现有 H1、description、正文和工具不变，避免同时更改多个变量。
 4. 如后续实施，需修改当前 Fairy 的专用 metadata 分支；不能只改 `lib/typePageCopy.json` 后误以为线上 Fairy Title 已改变。PR #35 已使 Fairy Title/H1 在路由中单独处理，11-12 日志里“共用 copy.title”的实现判断已不适用于当前 Fairy 分支。
 5. 缺失证据明确为：**10-28—11-10 的同口径 GSC 页面与精确查询数据（含美国设备拆分），以及固定美国地区的手机/桌面本站实际标题和摘要。** 可由有完整历史权限的 GSC 访问或精确筛选导出补齐；不得从旧 28 天数据折半估算。
+
+## 2026-12-01 · TypeMatchup TOP3 Growth · 美国搜索诊断
+
+已核对既有实验、周报及改版提交。比较同一 www URL 前缀的美国 Web 搜索，前期 10-05 至 11-01，本期 11-02 至 11-29。曝光 393,205 → 406,071，点击 581 → 846（+265）。本期曝光前 100 中选定 20 个增长词，固定这组查询的点击 2 → 53，按 28 天平均排名 ≤3 计，两窗均为 0 个。域名资源未获授权，未合并裸域或其他子域。
+
+**决策为仅提交 1 页待审提案。** 三个 coverage 查询在资源级获得 1,438 次曝光、32 次点击，实际首位页面支持招式组合进攻覆盖；本站主要提供六成员防守分析。建议评审在现有 `/type-coverage-calculator` 增加招式组合模式，保留核心词与原防守入口。Bug 和 Grass 继续观察，队伍弱点优先由 `/pokemon/team-calculator` 承接。Steel/Fairy 的 combo 路径已经 308 到 types 路径。仅登记诊断，不登记已运行实验。上线提交、生产验收、后窗和回退决定均待后续批准及实际发生后追加。
+
+[完整诊断、验收及复盘口径](top3-growth-2026-12-01.md) · [逐词 SERP 及竞争页](serp-audit-2026-12-01.md) · [前 100 原始口径与差值](2026-12-01-us-top100.csv) · [逐词逐页设备明细](2026-12-01-us-query-page-device.csv) · [前后窗页面与设备](2026-12-01-us-page-device-comparison.csv)
+
+**同日补核。** 已逐词记录 20 个候选词的美国地区参数桌面前三，共 60 个名次。最后核对的四词均有 AI Overview。本站在 Fighting 长尾、Normal 主词和 Psychic 短词上分别为当次第 4、4 和 5；Water 主词未见于前六条。Google 在 Fighting 长尾页显示无法确定位置，纽约参数只代表请求地点。四个词继续由既有属性页承接，首批待审提案仍为覆盖计算器 1 页。[逐词核验](serp-audit-2026-12-01.md)
+
+### 2026-12-01 · 招式进攻覆盖已实现，待确认上线
+
+用户批准为既有覆盖计算器增加进攻模式，并要求上线前单独确认。代码已提交到[草稿 PR #44](https://github.com/lincyang720/type-chart-calculator/pull/44)，[实现提交 c5cee20](https://github.com/lincyang720/type-chart-calculator/commit/c5cee206b5045bbbf516a3e895bd41f55b907639)，改动前版本为 c5aa022。页面默认展示六成员防守计算器，保留 SEO Title、H1、description 和分享链接。新增模式从 1–4 种招式中取对每种单属性对手的最高倍率。
+
+依据为上述三条美国 Web 查询在 www 资源级的 1,438 次曝光、32 次点击、0 个查询均排进入前三，以及三个查询首位竞品的招式组合功能。桌面与窄屏 Chromium 共 4 项测试通过，验证 Normal 对 Ghost 为 0×、加 Dark 后为 2×、选项上限、输入保留及六成员防守分享还原。本地生产构建与仓库验证通过。Vercel 的 PR 预览检查返回 “Account is blocked.”。当前阶段为待发布审核。
+
+发布确认后再记录紧邻上线的完整 28 天基线、合并提交、部署日期及生产验收。上线第 7 天检查功能与索引，第 28 天数据完整后按既定口径复盘三个固定词的前三数和点击净增，按设备拆分并参照队伍计算器查询。若确认倍率或防守分享异常，回退该功能提交。
+
+### 2026-12-01 · 招式进攻覆盖已发布并完成生产验收
+
+用户确认发布。[代码 PR #44](https://github.com/lincyang720/type-chart-calculator/pull/44) 于北京时间 22:03 合并，合并提交为 [78b2d72](https://github.com/lincyang720/type-chart-calculator/commit/78b2d72179c9875f731a4ea23eac5fa428674369)，[主分支验证通过](https://github.com/lincyang720/type-chart-calculator/actions/runs/46663054272)。22:04:54 Cloudflare Workers 已向 100% 流量发布版本 `bfd5a34a-96ca-44b4-9aa7-8d3d35722b03`。发布前 Worker 版本为 `3a6a1675-b64f-436f-93e3-99672aae2b71`。
+
+[正式页面](https://www.typematchup.org/type-coverage-calculator) 返回 HTTP 200，canonical 指向原 URL。SEO Title、H1 和描述保留。发布初次访问时，两项浏览器检查未找到模式切换；重开浏览器访问同一正式 URL 后，桌面及手机宽度共 4 项测试全部通过。已核验最高倍率、18 种单属性分组、四种选择上限、两种模式输入保留、六成员防守计算结果及分享链接还原。
+
+上线时从 Windsor/GSC 重新取数，关闭 fresh data，www 资源、美国、Web 的 11-30 尚未返回终版数据。最近可用的完整 28 天为 11-02 至 11-29。按资源级精确查询计，type coverage calculator 为 570 次曝光、19 次点击、均排 5.7053；pokemon type coverage calculator 为 582、10、6.8093；pokemon coverage calculator 为 286、3、8.2587。三词共 1,438 次曝光、32 次点击、0 个均排前三。已安排每周跟踪，12-08 首查功能与索引。首个完整后窗为 12-02 至 12-29，待 GSC 数据完整后按查询、页面、设备复盘。SEO 效果待观察。
+
+### 2026-12-08 · EXP-20261201-01 首周复核
+
+Google 网址检查确认覆盖计算器已编入索引，Google 选择的规范网址与站点声明一致。Googlebot 智能手机版最近一次抓取成功，控制台显示 12-01 22:14:03。线上 sitemap 列出该网址一次，页面声明 index, follow。[GSC 网址检查](https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&id=G6XUoZuZDCSH3RZ9-0nzpw)
+
+桌面和手机宽度的 4 项生产浏览器测试全部通过。测试覆盖招式进攻倍率、选择四项上限、切换模式保留输入和六成员防守分享还原。[回归用例](https://github.com/lincyang720/type-chart-calculator/blob/78b2d72179c9875f731a4ea23eac5fa428674369/tests/browser/move-coverage.spec.ts)
+
+Windsor/GSC 取 www 资源、美国、Web，关闭 fresh data。12-02 至 12-06 连续五天有终版数据，12-07 尚未返回。取发布前同星期的 11-25 至 11-29 作五日参照（含美国感恩节），下表按资源级精确查询聚合。
+
+| 查询 | 点击 前 → 后 | 曝光 前 → 后 | 均排 前 → 后 |
+| --- | ---: | ---: | ---: |
+| type coverage calculator | 0 → 7 | 136 → 123 | 6.05 → 5.33 |
+| pokemon type coverage calculator | 1 → 6 | 118 → 172 | 6.90 → 6.00 |
+| pokemon coverage calculator | 1 → 3 | 35 → 156 | 8.94 → 6.10 |
+| pokemon team weakness calculator | 1 → 1 | 84 → 114 | 7.89 → 6.49 |
+| pokemon team type calculator | 2 → 2 | 83 → 67 | 6.53 → 7.75 |
+
+三个目标词五天内由 2 次点击增至 16 次（+14），曝光由 289 增至 451，查询均排进入前三的数量均为 0。两个队伍参照词合计仍为 3 次点击。覆盖页承接目标词全部 16 次点击，手机和桌面各 8 次，平板 0 次。两个队伍词的 3 次点击均落在队伍计算器。分页面曝光与资源级曝光的聚合方式不同。[逐词、逐页、逐设备明细](2026-12-08-coverage-page-device.csv)
+
+继续观察。发布前 28 天基准为 32 次点击、0 个前三词。12-02 至 12-29 全窗终版数据齐备后再计算 28 天点击净增。此次等长五日比较包含节日和需求变化，无法单独归因于新增进攻模式。
