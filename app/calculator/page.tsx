@@ -70,7 +70,8 @@ export default function CalculatorPage() {
 
         <p className="mt-5 text-center text-gray-700">
           Picking actual Pokémon for a six-member team?{' '}
-          <a href="/team-builder" className="font-semibold text-blue-700 underline">compare the six Pokémon together for shared defensive gaps</a>.
+          <a href="/team-builder" className="font-semibold text-blue-700 underline">compare the six Pokémon together for shared defensive gaps</a>, or run a{' '}
+          <a href="/type-coverage-calculator" className="font-semibold text-blue-700 underline">type coverage calculator check</a> across the whole team.
         </p>
 
         <div className="mt-8">

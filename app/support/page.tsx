@@ -74,7 +74,7 @@ const supportPageSchema = {
       datePublished: publishedDate,
       dateModified: modifiedDate,
       inLanguage: 'en',
-      primaryImageOfPage: `${SITE_URL}/og-image.svg`,
+      primaryImageOfPage: `${SITE_URL}/og-image.png`,
       citation: [pokemonPokedexUrl, githubUrl],
     },
     {

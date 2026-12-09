@@ -61,12 +61,17 @@ export default function Page() {
       <article className="prose mx-auto mt-12 max-w-4xl">
         <h2>What Is Pokemon Type Coverage?</h2>
         <p>
-          Pokemon type coverage describes how well a team handles the 18 attacking types. Defensive coverage asks which
+          A Pokemon type coverage calculator checks how the 18 attacking types line up against a team of up to six
+          members. Type coverage describes how well that team handles those attacks. Defensive coverage asks which
           attacks threaten several members and whether another teammate resists or ignores those attacks. Offensive
           coverage asks which opponents your moves can hit super effectively. For example, Normal moves deal no damage to a pure Ghost defender. Adding a Dark move gives you a 2× hit.
         </p>
 
         <h2>How to Use This Type Coverage Calculator</h2>
+        <p>
+          The type coverage calculator runs in two modes: defensive team coverage and offensive move coverage. Use the
+          steps below for the defensive team check.
+        </p>
         <ol>
           <li>Add up to six team members by selecting each member&apos;s current defensive type or dual typing.</li>
           <li>Review the table to see how many members are weak, resistant, or immune to every attacking type.</li>

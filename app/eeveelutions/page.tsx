@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: url },
   openGraph: { title, description, url, siteName: SITE_NAME, type: 'website' },
-  twitter: { card: 'summary_large_image', title, description, images: ['/og-image.svg'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['/og-image.png'] },
 };
 
 const evolutions = [
