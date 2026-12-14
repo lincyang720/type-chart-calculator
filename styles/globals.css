@@ -516,3 +516,19 @@ html:has(.tm-picker[open]) {overflow:hidden}
 }
 
 @media(max-width:370px){.tm-attack-choice{font-size:12px;gap:3px}.tm-attack-choice .tm-symbol{width:16px;height:16px}}
+
+/* Only the coverage editor follows the roster. The standalone report stays in flow. */
+.tm-defense-summary {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
+  width:100%;min-height:44px;margin-bottom:12px;padding:8px 10px;text-align:left;
+  background:color-mix(in srgb,var(--accent) 10%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:9px;
+  font-size:13px;line-height:1.45;color:var(--text);
+}
+.tm-defense-summary strong,.tm-defense-summary span[aria-live]>span {display:block}
+.tm-defense-summary strong {color:var(--ink);font-size:14px}
+.tm-defense-summary>.underline {color:var(--accent);font-weight:650;text-underline-offset:3px}
+@media (max-width:767px) and (min-height:460px) {
+  .tm-defense-summary {position:sticky;top:6px;z-index:8}
+  .tm-defense-editor .tm-member :is(select,input) {scroll-margin:140px 0 12px}
+}

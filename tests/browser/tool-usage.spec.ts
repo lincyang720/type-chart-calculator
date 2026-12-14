@@ -145,3 +145,27 @@ test('explicit examples do not count as user-created results', async ({ page }) 
   await page.getByRole('button', { name: 'Try an example team' }).click();
   await expect.poll(() => events(page)).toEqual(['moves_sample', 'defense_sample']);
 });
+
+test('defensive summary measures the edited answer separately from the report', async ({ page }) => {
+  await page.goto('/type-coverage-calculator');
+  await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  await page.getByRole('radio', { name: 'Check my team' }).check();
+  const slot = (i: number) => page.getByLabel('Member ' + i + ' primary type');
+  const answer = page.locator('.tm-defense-summary strong');
+  await slot(1).selectOption('fire');
+  await slot(2).selectOption('electric');
+  await expect(answer).toHaveText('2 of 2 weak to Ground');
+  await expect(answer).toBeInViewport();
+  await page.getByRole('radio', { name: 'Check my moves' }).check();
+  await page.waitForTimeout(1150);
+  expect(await events(page)).toEqual(['defense_result', 'defense_refine']);
+  await page.getByRole('radio', { name: 'Check my team' }).check();
+  await expect.poll(() => events(page)).toEqual(['defense_result', 'defense_refine', 'defense_summary_visible']);
+  await slot(3).selectOption('flying');
+  await expect(page.locator('.tm-defense-summary')).not.toContainText('Ground');
+  await page.locator('.tm-defense-summary').click();
+  await expect.poll(() => events(page)).toContain('defense_visible');
+  await page.getByRole('button', { name: 'Clear team' }).click();
+  await expect(answer).toHaveCount(0);
+  expect((await events(page)).filter(e => e === 'defense_summary_visible')).toHaveLength(1);
+});
