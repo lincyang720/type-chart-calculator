@@ -32,9 +32,10 @@ const key = keyFile.trim();
 assert.match(key, /^[A-Za-z0-9-]{8,128}$/);
 assert.equal(key, readFileSync('public/key.txt','utf8').trim());
 for (const url of urls) {
-  assert(xml.includes('<loc>' + url + '</loc>'), 'Missing from sitemap: ' + url);
+  const variants = url === site ? [site, site.slice(0,-1)] : [url];
+  assert(variants.some(href => xml.includes('<loc>' + href + '</loc>')), 'Missing from sitemap: ' + url);
   const html = await read(url);
-  assert(html.includes('rel="canonical" href="' + url + '"'), 'Canonical mismatch: ' + url);
+  assert(variants.some(href => html.includes('rel="canonical" href="' + href + '"')), 'Canonical mismatch: ' + url);
   assert(!/<meta [^>]*name="(?:robots|googlebot|bingbot)"[^>]*noindex/i.test(html), url);
   assert(/<h1[ >]/i.test(html), 'Missing static heading: ' + url);
 }

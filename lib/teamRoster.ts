@@ -1,3 +1,4 @@
+import { blankMoves, lookupAttack, type Moves } from './teamOffense';
 import entries from '@/data/teamRoster.json';
 import type { TypeId } from './types';
 
@@ -39,13 +40,14 @@ export function searchRoster(name: string) {
   return [...matches].slice(0, 12);
 }
 
-export function parseShowdown(text: string): { team: TeamPokemon[]; error: string } {
-  const fail = (error: string) => ({ team: [], error });
+export function parseShowdown(text: string): { team: TeamPokemon[]; sets: Moves; error: string } {
+  const fail = (error: string) => ({ team: [], sets: blankMoves(), error });
   if (!text.trim()) return fail('');
   if (text.length > 16000) return fail('Paste a single team of up to six Pokémon.');
   const blocks = text.trim().replace(/\r\n?/g, '\n').replace(/^=== [^\n]* ===\s*/, '').split(/\n[ \t]*\n+/);
   if (blocks.length > 6) return fail('A team can contain up to six Pokémon.');
   const team: TeamPokemon[] = [];
+  const sets = blankMoves();
   for (const block of blocks) {
     const [header, ...lines] = block.trim().split('\n');
     if (lines.some(line => !/^(- |Ability:|Level:|EVs:|IVs:|Happiness:|Shiny:|Gender:|Tera Type:|Dynamax Level:|Gigantamax:|Pokeball:|Hidden Power:|[a-z]+ Nature\b|$)/i.test(line.trim()))) {
@@ -55,7 +57,10 @@ export function parseShowdown(text: string): { team: TeamPokemon[]; error: strin
     const species = name.match(/\(([^()]+)\)$/)?.[1] ?? name;
     const p = findPokemon(species);
     if (!p) return fail('Unknown Pokémon or form in slot ' + (team.length + 1) + '. Check the name above the moves.');
+    const moves = lines.map(line => line.trim()).filter(line => line.startsWith('- '));
+    if (moves.length > 4) return fail('Slot ' + (team.length + 1) + ' has more than four moves. Check for a missing blank line.');
+    moves.forEach((line, index) => { sets[team.length][index] = lookupAttack(line.slice(2)); });
     team.push(p);
   }
-  return { team, error: '' };
+  return { team, sets, error: '' };
 }

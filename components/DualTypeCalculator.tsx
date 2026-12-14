@@ -148,7 +148,7 @@ export default function DualTypeCalculator() {
           </div>
           <p className="tm-help">Select up to two types. Pick a third to start a new pair.</p>
           <p className="tm-immediate" aria-hidden="true">
-            {biggest ? <><strong>{biggest.factor} weakness</strong> {biggest.types.map(displayType).join(', ')}</> : 'No weaknesses'}
+            <span className="tm-pair-name">{target}</span> {biggest ? <><strong>{biggest.factor} weakness</strong> {biggest.types.map(displayType).join(', ')}</> : 'No weaknesses'}
           </p>
           <div className="tm-type-grid">
             {ALL_TYPES.map(id => (

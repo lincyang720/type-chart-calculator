@@ -106,11 +106,10 @@ export default function Home() {
           <DualTypeCalculator />
         </section>
 
-        <div className="mb-8 text-center">
-          <Link href="/team-builder" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-5 py-2 font-semibold text-blue-800 hover:bg-blue-100">
-            Build a six-Pokémon team and check team weaknesses →
-          </Link>
-        </div>
+        <Link href="/team-builder" className="tm-expedition-link mb-8">
+          <span><strong>Pokémon Team Builder</strong>Build a team or import from Showdown to check weaknesses and try new moves.</span>
+          <span aria-hidden="true">→</span>
+        </Link>
 
         {latestGuides.length > 0 && (
           <section className="mb-12" aria-labelledby="latest-guides">

@@ -5,7 +5,11 @@ import { useToolUsage } from '@/lib/useToolUsage';
 
 import { useMemo, useState, type DragEvent } from 'react';
 import Link from 'next/link';
+import { blankMoves, attackType } from '@/lib/teamOffense';
+import TeamOffense from './TeamOffense';
 import NextTeammate from './NextTeammate';
+import { Upload, X, Search, Sparkles } from 'lucide-react';
+import { TypeSymbol } from './TypeSymbol';
 import TypeBadge from '@/components/TypeBadge';
 import { calculateMultiplier } from '@/lib/typeCalculations';
 import type { TypeId } from '@/lib/types';
@@ -16,6 +20,7 @@ const TYPES: TypeId[] = [
   'normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison',
   'ground', 'flying', 'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy',
 ];
+const EXAMPLE = 'Pikachu @ Light Ball\n- Thunderbolt\n- Volt Switch\n- Quick Attack\n- Protect\n\nGengar\n- Shadow Ball\n- Sludge Bomb\n- Will-O-Wisp\n- Protect';
 const EMPTY_TEAM: (string | null)[] = [null, null, null, null, null, null];
 
 type WeaknessTotals = { weak2: number; weak4: number };
@@ -134,6 +139,8 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   const [search, setSearch] = useState<string[]>(['', '', '', '', '', '']);
   const [focusedSlot, setFocusedSlot] = useState<number | null>(null);
   const [dropSlot, setDropSlot] = useState<number | null>(null);
+  const [sets, setSets] = useState(blankMoves);
+  const [importNumber, setImportNumber] = useState(0);
   const [paste, setPaste] = useState('');
   const parsed = useMemo(() => parseShowdown(paste), [paste]);
   const [importOpen, setImportOpen] = useState(false);
@@ -147,10 +154,17 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   );
 
 
+  function resetMoves(index: number) {
+    setSets(current => current.map((set, i) => i === index ? [null, null, null, null] : set));
+  }
+
   function assign(index: number, id: string) {
     const selected = findPokemon(id);
     if (!selected) return;
-    if (team[index] !== selected.id) usage.edited();
+    if (team[index] !== selected.id) {
+      usage.edited();
+      resetMoves(index);
+    }
     setTeam(current => current.map((oldId, i) => i === index ? selected.id : oldId));
     setSearch(current => current.map((value, i) => i === index ? '' : value));
     setFocusedSlot(null);
@@ -158,6 +172,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
 
   function clear(index: number) {
     usage.edited(filled.length > 1);
+    resetMoves(index);
     setTeam(current => current.map((id, i) => i === index ? null : id));
     setSearch(current => current.map((value, i) => i === index ? '' : value));
   }
@@ -172,14 +187,21 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
 
   function importTeam() {
     if (!parsed.team.length) return;
+    setSets(parsed.sets);
+    setImportNumber(n => n + 1);
+    if (paste !== EXAMPLE && parsed.sets.some(set => set.some(m => m && attackType(m)))) usage.action('attack_import');
     setTeam(EMPTY_TEAM.map((_, i) => parsed.team[i]?.id ?? null));
     setSearch(EMPTY_TEAM.map(() => ''));
     setFocusedSlot(null);
     setPaste('');
     setImportOpen(false);
     showReport();
-    usage.action('import');
-    usage.edited();
+    if (paste !== EXAMPLE) {
+      usage.action('import');
+      usage.edited();
+    } else {
+      usage.edited(false);
+    }
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>, index: number) {
@@ -213,56 +235,66 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
 
   return (
     <div className="space-y-5">
-      <section aria-labelledby="roster-heading" className="rounded-xl border border-blue-200 bg-white p-3 shadow-sm sm:p-5">
+      <section aria-labelledby="roster-heading" className="tm-roster rounded-xl border border-blue-200 bg-white p-3 shadow-sm sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div className="tm-roster-title">
             <h2 id="roster-heading" className="scroll-mt-24 text-xl font-bold text-gray-900">Your team · {filled.length}/6</h2>
-            <p className="text-sm text-gray-600">Search and tap a Pokémon, or drag a search result into a slot on desktop.</p>
+            <div className="tm-party" aria-hidden="true">{members.map((p,i) => <span key={i}>{p && <TypeSymbol id={p.types[0]}/>}</span>)}</div>
+            <p className="text-sm text-gray-600">Search a slot or import your team to see matchups.</p>
           </div>
           {filled.length > 0 && <button type="button" onClick={showReport} className="min-h-11 rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white">
             {filled.length < 6 ? 'Find my next teammate ↓' : 'Check my team ↓'}
           </button>}
-          <button type="button" onClick={() => { usage.edited(false); setTeam([...EMPTY_TEAM]); setSearch(['', '', '', '', '', '']); setFocusedSlot(null); }}
-            className="min-h-11 rounded-lg border border-gray-300 px-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">Clear team</button>
+          {!filled.length && !importOpen && !paste && <button type="button" className="tm-sample" onClick={() => {
+            setPaste(EXAMPLE); setImportOpen(true);
+          }}><Sparkles size={16} aria-hidden="true" />Try example</button>}
+          {filled.length > 0 && <button type="button" onClick={() => { usage.edited(false); setSets(blankMoves()); setTeam([...EMPTY_TEAM]); setSearch(['', '', '', '', '', '']); setFocusedSlot(null); }}
+            className="min-h-11 rounded-lg border border-gray-300 px-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">Clear team</button>}
         </div>
-        <details className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-3" open={importOpen}
+        <details className="tm-import mb-4 rounded-lg border border-gray-200 bg-gray-50 px-3" open={importOpen}
           onToggle={event => setImportOpen(event.currentTarget.open)}>
-          <summary className="cursor-pointer py-3 font-semibold text-blue-700">Import a Pokémon Showdown team</summary>
-          <p id="paste-help" className="mb-2 text-sm text-gray-600">Paste one team export with a blank line between sets. Only species and named forms are used. Items, abilities, Tera types and moves do not change this defensive chart.</p>
+          <summary className="cursor-pointer py-3 font-semibold text-blue-700"><Upload aria-hidden="true" size={16}/>Import a Pokémon Showdown team</summary>
+          <p id="paste-help" className="mb-2 text-sm text-gray-600">Paste one team export with a blank line between sets. Include up to four moves per member. Attacks determine offensive coverage. Species and form determine defense.</p>
           <textarea aria-label="Showdown team export" aria-describedby="paste-help" autoComplete="off" spellCheck={false}
             rows={5} className="w-full border px-3 py-2 font-mono text-sm" placeholder={'Pikachu @ Light Ball\nAbility: Static\n- Thunderbolt\n\nRotom-Wash'}
             value={paste} onChange={e => setPaste(e.target.value)} />
           <div role="status" className="my-2 text-sm font-semibold">
             {parsed.error || parsed.team.map(p => p.name).join(' · ')}
           </div>
+          {parsed.team.length > 0 && <p className="mb-3 text-sm text-gray-600">
+            {parsed.sets.flat().filter(m => m && attackType(m)).length} damaging moves recognized. Review excluded moves in the report.
+          </p>}
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <button type="button" disabled={!parsed.team.length} onClick={importTeam}
               className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50">
               {filled.length ? 'Replace team' : 'Load team'}{parsed.team.length ? ' (' + parsed.team.length + ')' : ''}
             </button>
             <button type="button" className="min-h-11 underline" onClick={() => setPaste('')}>Clear text</button>
+            {importOpen && !paste && <button type="button" className="min-h-11 font-semibold text-blue-700 underline"
+              onClick={() => setPaste(EXAMPLE)}>Try example</button>}
             <span className="text-xs text-gray-600">Parsed in your browser. No upload needed.</span>
           </div>
         </details>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="tm-slot-grid">
           {members.map((member, index) => (
             <div key={index} onDragOver={event => { event.preventDefault(); setDropSlot(index); }}
               onDragLeave={() => setDropSlot(null)} onDrop={event => handleDrop(event, index)}
-              className={'relative min-w-0 rounded-lg border p-3 ' +
+              data-filled={Boolean(member)} data-drag={dropSlot === index}
+              onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusedSlot(null); }}
+              className={'tm-slot relative min-w-0 rounded-lg border p-3 ' +
                 (dropSlot === index ? 'border-blue-600 bg-blue-50 ' : 'border-gray-200 bg-gray-50 ')}>
-              <div className="mb-2 flex min-h-8 items-center justify-between gap-2">
-                <span className="text-sm font-bold text-gray-700">Slot {index + 1}</span>
-                {member && <button type="button" aria-label={'Remove ' + member.name + ' from slot ' + (index + 1)}
-                  onClick={() => clear(index)} className="min-h-9 rounded px-2 text-sm font-medium text-red-700 hover:bg-red-50">Remove</button>}
-              </div>
-              {member && (
-                <div className="mb-2 rounded-md border border-gray-200 bg-white p-2">
-                  <p className="font-semibold text-gray-900">{member.name}</p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {member.types.map(type => <TypeBadge key={type} typeId={type} size="sm" />)}
-                  </div>
+              <label aria-hidden="true" className="tm-slot-scene" htmlFor={`team-builder-search-${index}`}>
+                <span>Slot {index + 1}</span>
+                {member && <span className="tm-slot-name">{member.name}</span>}
+              </label>
+              {member && <>
+                <button type="button" aria-label={'Remove ' + member.name + ' from slot ' + (index + 1)}
+                  onClick={() => clear(index)} className="tm-slot-remove"><X size={16}/></button>
+                <div className="tm-slot-types">
+                  {member.types.map(type => <TypeBadge key={type} typeId={type} size="sm" />)}
                 </div>
-              )}
+              </>}
+              <Search className="tm-slot-search" aria-hidden="true" size={16} />
               <label htmlFor={'team-builder-search-' + index} className="sr-only">Search Pokémon for slot {index + 1}</label>
               <input id={'team-builder-search-' + index} type="search" autoComplete="off"
                 placeholder={member ? 'Replace Pokémon…' : 'Search Pokémon…'}
@@ -282,10 +314,11 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
                 }}
                 className="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-base text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-200" />
               {focusedSlot === index && search[index].trim() !== '' && (
-                <div className="absolute left-3 right-3 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-gray-300 bg-white shadow-lg"
+                <div className="tm-options absolute left-3 right-3 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-gray-300 bg-white shadow-lg"
                   role="listbox" aria-label={'Pokémon choices for slot ' + (index + 1)}>
                   {suggestions.length ? suggestions.map(choice => (
                     <button key={choice.id} type="button" role="option" aria-selected="false" draggable
+                      onMouseDown={event => event.currentTarget.focus({preventScroll:true})}
                       onDragStart={event => event.dataTransfer.setData('text/plain', choice.id)}
                       onClick={() => assign(index, choice.id)}
                       className="flex min-h-11 w-full items-center justify-between gap-2 border-b border-gray-100 px-3 py-2 text-left text-sm text-gray-900 hover:bg-blue-50 focus:bg-blue-50">
@@ -316,6 +349,12 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
                 {' '}{exposed.length ? 'No resistant or immune switch for: ' + exposed.map(row => titleCase(row.attack)).join(', ') + '.' : 'Each current weakness has at least one resistant or immune teammate.'}
               </p>
             </div>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-blue-700">
+              {filled.length < 6 && <a href="#partner-heading">Next teammate ↓</a>}
+              <a href="#defense-grid">Defense matrix ↓</a>
+            </div>
+            <TeamOffense key={importNumber + ':' + team.join(',')} members={members} sets={sets}
+              change={(next, action) => { setSets(next); usage.action(action); }} />
             {filled.length < 6 && <NextTeammate key={team.join(',')} team={filled} pool={candidates} slot={team.indexOf(null) + 1}
               compare={() => usage.action('compare')} add={id => {
                 const index = team.indexOf(null);
@@ -324,7 +363,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
                 usage.action('add_partner');
                 showReport();
               }} />}
-            <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200" tabIndex={0} aria-label="Scroll the team coverage matrix horizontally">
+            <div id="defense-grid" className="mt-4 scroll-mt-4 overflow-x-auto rounded-lg border border-gray-200" tabIndex={0} aria-label="Scroll the team coverage matrix horizontally">
               <table className="w-full min-w-[650px] border-collapse text-center text-xs sm:text-sm">
                 <thead className="bg-gray-100 text-gray-800">
                   <tr>
@@ -414,7 +453,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
           </>
         )}
       </section>
-      <p className="text-xs leading-relaxed text-gray-600">This is a defensive type-only analysis. Moves, abilities, items, forms not included in our local data, Tera types, and battle format rules are not modeled. Use the <Link href="/pokemon/team-calculator" className="text-blue-700 underline">type-based team calculator</Link> for manual combinations.</p>
+      <p className="text-xs leading-relaxed text-gray-600">Defensive results use species typing. Offensive results use the selected attacks. Abilities, items, Terastallization, stats and format rules are not applied. Use the <Link href="/pokemon/team-calculator" className="text-blue-700 underline">type-based team calculator</Link> for manual combinations.</p>
     </div>
   );
 }
