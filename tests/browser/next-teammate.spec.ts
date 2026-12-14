@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { nextTeammates, compareTeammate, teamDefenses } from '../../lib/nextTeammate';
+import { draftTeam, nextTeammates, compareTeammate, teamDefenses } from '../../lib/nextTeammate';
 import { findPokemon } from '../../lib/teamRoster';
 import data from '../../data/pokemon.json';
 
@@ -36,8 +36,10 @@ test.beforeEach(async ({page}) => {
 });
 
 test('compare risks, add a partner and return to edit without losing the original slot', async ({page}) => {
+  await page.getByRole('button',{name:'Browse all Pokémon'}).click();
+  await page.getByLabel('Team slot').selectOption('2');
   await page.getByLabel('Search Pokémon for slot 3').fill('Swampert');
-  await page.getByRole('option', {name:/^Swampert /}).first().click();
+  await page.getByRole('dialog').getByRole('button', {name:/^Swampert /}).first().click();
   await page.getByRole('button',{name:/Find my next/}).click();
   const panel = page.getByRole('region',{name:'Who should I add next?'});
   await expect(panel).toBeInViewport();
@@ -72,4 +74,48 @@ test('import five, use the sixth slot and switch to replacements', async ({page}
   await expect(page.getByText('Team snapshot (6/6)')).toBeVisible();
   await expect(panel).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'Suggested team replacements'})).toBeVisible();
+});
+
+test('auto-fill respects holes, forms and selected slots for each quick pick', () => {
+  for (const name of ['Gengar','Swampert','Charizard','Lucario','Pikachu','Dragonite']) {
+    const slots = [null,member(name),null,null,member('Rotom'),null];
+    const result = draftTeam(slots,pool);
+    expect(result.filter(Boolean)).toHaveLength(6);
+    expect(result[1]?.name).toBe(name);
+    expect(result[4]?.name).toBe('Rotom');
+    expect(result.some(p => p?.name === 'Rotom-Wash')).toBe(false);
+    expect(new Set(result.map(p => p?.id)).size).toBe(6);
+    expect(slots.filter(Boolean)).toHaveLength(2);
+    expect(draftTeam(result,pool)).toEqual(result);
+  }
+});
+
+test('browse and complete a team without typing, cancel and undo safely', async ({page}) => {
+  await page.getByRole('button',{name:'Browse all Pokémon'}).click();
+  const picker = page.getByRole('dialog');
+  await expect(picker.getByRole('searchbox')).not.toBeFocused();
+  await picker.getByLabel('Filter by type').selectOption('water');
+  await picker.getByRole('button',{name:/^Squirtle /}).click();
+  await expect(page.locator('.tm-team-start')).toContainText('Electric (2×)');
+  await page.getByRole('button',{name:'Choose Pokémon for slot 4'}).click();
+  await page.keyboard.press('Escape');
+  await expect(picker).toHaveCount(0);
+  await page.getByRole('button',{name:'Fill 5 open slots'}).click();
+  await expect(page.getByText('Your team · 6/6')).toBeVisible();
+  await page.getByRole('button',{name:'Undo auto-fill'}).click();
+  await expect(page.getByText('Your team · 1/6')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Change Squirtle in slot 1'})).toBeVisible();
+  await page.getByRole('button',{name:'Clear team'}).click();
+  await expect(page.getByRole('button',{name:/^Start with /})).toHaveCount(6);
+});
+
+test('auto-fill retains imported moves and a subsequent roster change invalidates undo', async ({page}) => {
+  await page.getByRole('button',{name:'Try example'}).click();
+  await page.getByRole('button',{name:'Fill 4 open slots'}).click();
+  await expect(page.getByText('69 / 153')).toBeVisible();
+  await page.getByRole('button',{name:'Undo auto-fill'}).click();
+  await expect(page.getByText('69 / 153')).toBeVisible();
+  await page.getByRole('button',{name:'Fill 4 open slots'}).click();
+  await page.getByRole('button',{name:'Remove Gengar from slot 2'}).click();
+  await expect(page.getByRole('button',{name:'Undo auto-fill'})).toHaveCount(0);
 });
