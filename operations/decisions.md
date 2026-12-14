@@ -206,3 +206,9 @@
 - 基线取自 12 月 14 日导出的 www 资源 GSC 网页报告，2026-11-14 至 2026-12-11，全地区与设备。页面数据与站点查询分开记录在本地。以 [Bug](https://www.typematchup.org/types/bug) 作为趋势参考。期间包含 [PR #45](https://github.com/lincyang720/type-chart-calculator/pull/45) 的标题调整，无法隔离上次实验的效果。
 - 只把 Dark 的文档标题改为 Dark Type Weakness Calculator – Counters & 4× Matchups，凸显副属性计算和克制查询。保留原 H1、分享标题、描述、首段、canonical 与正文。上线后核实抓取与实际展示标题，按相同查询、国家、设备和相近排名比较完整 28 天，观察点击和 CTR。排名或点击持续下降时复核并可恢复原文档标题。Google 可重写标题。
 - 工具独立改动只增强已有功能。在队伍弱点中推荐补位属性并列出代价，在进攻模式提示下一个招式属性。保留原文档标题及 URL。记录本次发布对 12 月 1 日进攻模式观察窗的干扰，不将后续变化全部归因于前次更新。
+
+### 发布核验 · 2026-12-14
+
+[PR #50](https://github.com/lincyang720/type-chart-calculator/pull/50) 已合并到 [50f41bc](https://github.com/lincyang720/type-chart-calculator/commit/50f41bcb2ebb2381c5e0060ec0d9587478b8ce6f)。[站点验证](https://github.com/lincyang720/type-chart-calculator/actions/runs/49205915542)和本地 10 项浏览器检查通过。Cloudflare Workers 版本 0835801d 已承接全部流量。线上已核验 Dark 与 Bug 标题、两个计算器、双属性表、canonical、广告脚本和 ads.txt。SEO 效果待观察。
+
+后续制作预览版本时先运行 OpenNext Cloudflare build 和 upload，让 OpenNext 填充静态页面缓存。直接用 Wrangler 上传未填充缓存的构建会导致预生成属性页返回 404。部署前检查预览中的属性页及工具页。
