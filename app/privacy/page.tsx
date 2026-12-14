@@ -23,6 +23,11 @@ export default function PrivacyPolicyPage() {
 
         <h2>Information We Collect</h2>
         <p>
+          TypeMatchup Picks compares favorites in your browser. A card link contains the three selections in its
+          URL fragment. Anyone with the link can read them. Opening a card does not send your choices back to its
+          creator. You can share your own link if you want to show your picks.
+        </p>
+        <p>
           You can use the calculators and read the site without creating an account. Calculator selections and optional team imports are processed in your browser.
           If you choose Save team, the team builder stores the lineup and move selections in local storage on this browser.
           You can remove them in Saved teams or clear browser storage. Copy team link places a snapshot of the lineup

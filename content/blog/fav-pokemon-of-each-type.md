@@ -1,5 +1,5 @@
 ---
-seoUpdated: "2026-12-14T06:54:42Z"
+seoUpdated: "2026-12-14T07:24:31Z"
 slug: fav-pokemon-of-each-type
 title: "Fav Pokémon of Each Type: One Standout Pick for All 18 Types"
 description: "A practical fav Pokémon of each type list with one standout pick for all 18 Pokémon types, dual-type notes, and a simple way to choose your own favorite."
@@ -39,6 +39,10 @@ If you want a quick **fav Pokémon of each type** list, start here: the table be
 | Dark | Umbreon | Dark | Its night-time palette and ring markings make the Dark identity simple and memorable. |
 | Steel | Metagross | Steel / Psychic | Metagross shows the type as engineered power: heavy, precise, and built for calculation. |
 | Fairy | Sylveon | Fairy | Sylveon's ribbons, pastel palette, and charm-based design make Fairy easy to recognize. |
+
+## Which three would you choose?
+
+[Make a favorites card with TypeMatchup Picks](/picks#guide). Choose three from the 18 picks above plus Jigglypuff and Charizard. Send your link to a friend and see which favorites you have in common. No sign-up required.
 
 ## How to choose your own favorite for each type
 

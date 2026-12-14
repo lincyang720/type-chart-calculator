@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-type Tool = 'matchup' | 'team' | 'builder' | 'defense' | 'moves' | 'dual' | 'matrix' | 'water_ground';
-type Action = 'save' | 'restore' | 'draw_filter' | 'random_team' | 'random_fill' | 'shuffle' | 'keep' | 'undo_random' | 'quick_pick' | 'browse_pick' | 'sample' | 'auto_fill' | 'undo_fill' | 'attack_import' | 'try_move' | 'edit_move' | 'undo_move' | 'compare' | 'add_partner' | 'import' | 'print' | 'open_team' | 'open_guide' | 'add_suggestion' | 'share' | 'swap' | 'filter';
+type Tool = 'picks' | 'matchup' | 'team' | 'builder' | 'defense' | 'moves' | 'dual' | 'matrix' | 'water_ground';
+type Action = 'pair_open' | 'guide_open' | 'friend_open' | 'start' | 'card' | 'copied' | 'manual_copy' | 'save' | 'restore' | 'draw_filter' | 'random_team' | 'random_fill' | 'shuffle' | 'keep' | 'undo_random' | 'quick_pick' | 'browse_pick' | 'sample' | 'auto_fill' | 'undo_fill' | 'attack_import' | 'try_move' | 'edit_move' | 'undo_move' | 'compare' | 'add_partner' | 'import' | 'print' | 'open_team' | 'open_guide' | 'add_suggestion' | 'share' | 'swap' | 'filter';
 type Stage = 'result' | 'visible' | 'refine' | Action;
 const destination = 'G-37RP6M77TC';
 const cmpActive = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&
