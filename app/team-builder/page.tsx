@@ -7,7 +7,7 @@ import type { TypeId } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: 'Pokemon Team Builder – Find Your Next Teammate',
-  description: 'Import your Pokémon Showdown team. Find offensive coverage gaps, compare move swaps, check shared weaknesses and choose your next teammate.',
+  description: 'Build a random Pokémon team, keep favorites and shuffle the rest. Check weaknesses, find teammates or import a Showdown team to compare moves.',
   alternates: { canonical: '/team-builder' },
   openGraph: {
     title: 'Pokemon Team Builder – Find Your Next Teammate',
@@ -39,6 +39,10 @@ export default function TeamBuilderPage() {
       <ToolBanner title="Pokémon Team Builder">Pick one Pokémon to see its weaknesses and find teammates that cover them.</ToolBanner>
       <PokemonTeamBuilder pokemon={pokemon} />
       <section className="mt-10 max-w-4xl space-y-3 text-gray-700">
+        <h2 className="text-2xl font-bold text-gray-900">How does the random Pokémon team generator work?</h2>
+        <p>Choose Random team to draw six different species. Tap a lock to keep a favorite, then shuffle the rest. If you already have teammates, Random fill draws only for empty slots. Your own picks and imported sets stay in place. Undo random restores the previous draw.</p>
+        <p>The generator samples one entry per species from the 1,025-species roster. It skips the current team on a redraw. For defensive balance, start with a favorite and choose Fill open slots. Random picks do not come with moves or game-specific eligibility checks.</p>
+        <p>Browse by type, English name, Simplified Chinese name or National Pokédex number. The illustrated icons are symbolic. Different forms share a base icon, so check the full name and types. Color, shape and Chinese name data come from <a className="underline" href="https://github.com/PokeAPI/pokeapi">PokéAPI</a> (<a className="underline" href="/pokeapi-LICENSE.txt">license</a>).</p>
         <h2 className="text-2xl font-bold text-gray-900">Can I build a team without typing?</h2>
         <p>Yes. Tap a card or choose Browse all Pokémon and filter by type. Pick one Pokémon to see what hits it hard, then tap Fill 5 open slots for a six-member team. Tap a card to change a teammate or use Undo auto-fill to return to your picks.</p>
         <p>Auto-fill adds one teammate at a time from a shortlist, prioritizing fewer uncovered weaknesses and fewer teammates weak to the same attack. It keeps your picks and their moves. Check availability and battle rules in your game. You only need a Showdown export if you want to import an existing set.</p>

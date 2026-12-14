@@ -1,16 +1,17 @@
 'use client';
 
-import { findPokemon, parseShowdown } from '@/lib/teamRoster';
+import { findPokemon, parseShowdown, randomDraft } from '@/lib/teamRoster';
 import { useToolUsage } from '@/lib/useToolUsage';
 
 import { useMemo, useState, type DragEvent } from 'react';
 import Link from 'next/link';
 import { blankMoves, attackType } from '@/lib/teamOffense';
 import { draftTeam } from '@/lib/nextTeammate';
+import PartyIcon from './PartyIcon';
 import RosterPicker from './RosterPicker';
 import TeamOffense from './TeamOffense';
 import NextTeammate from './NextTeammate';
-import { Upload, X, Search, Sparkles, Plus } from 'lucide-react';
+import { Upload, X, Search, Sparkles, Plus, Shuffle, Lock, LockOpen } from 'lucide-react';
 import { TypeSymbol } from './TypeSymbol';
 import TypeBadge from '@/components/TypeBadge';
 import { calculateMultiplier } from '@/lib/typeCalculations';
@@ -24,6 +25,8 @@ const TYPES: TypeId[] = [
 ];
 const EXAMPLE = 'Pikachu @ Light Ball\n- Thunderbolt\n- Volt Switch\n- Quick Attack\n- Protect\n\nGengar\n- Shadow Ball\n- Sludge Bomb\n- Will-O-Wisp\n- Protect';
 const STARTERS = ['Gengar', 'Swampert', 'Charizard', 'Lucario', 'Pikachu', 'Dragonite'].map(name => findPokemon(name)!);
+type DraftSlot = 'fixed' | 'keep' | 'shuffle';
+const FIXED: DraftSlot[] = Array(6).fill('fixed');
 const EMPTY_TEAM: (string | null)[] = [null, null, null, null, null, null];
 
 type WeaknessTotals = { weak2: number; weak4: number };
@@ -141,6 +144,8 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   const [team, setTeam] = useState<(string | null)[]>(EMPTY_TEAM);
   const [picker, setPicker] = useState<number | null>(null);
   const [beforeDraft, setBeforeDraft] = useState<(string | null)[] | null>(null);
+  const [slots, setSlots] = useState<DraftSlot[]>(FIXED);
+  const [previousRandom, setPreviousRandom] = useState<{team: typeof team; slots: DraftSlot[]} | null>(null);
   const [dropSlot, setDropSlot] = useState<number | null>(null);
   const [sets, setSets] = useState(blankMoves);
   const [importedMoves, setImportedMoves] = useState(false);
@@ -158,7 +163,36 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   );
 
 
+  const rolling = slots.filter(s => s === 'shuffle').length;
+  const randomCount = slots.filter(s => s !== 'fixed').length;
+
+  function randomize() {
+    const reroll = filled.length === 6;
+    const change = members.map((p,i) => !p || (reroll && slots[i] === 'shuffle'));
+    if (!change.some(Boolean)) return;
+    const next = randomDraft(members, change);
+    setPreviousRandom({team,slots});
+    setSlots(slots.map((slot,i) => change[i] ? 'shuffle' : slot));
+    setTeam(next.map(p => p.id));
+    setBeforeDraft(null);
+    usage.action(reroll ? 'shuffle' : filled.length ? 'random_fill' : 'random_team');
+    usage.edited();
+    returnToTeam();
+  }
+
+  function undoRandom() {
+    if (!previousRandom) return;
+    setTeam(previousRandom.team);
+    setSlots(previousRandom.slots);
+    setPreviousRandom(null);
+    usage.action('undo_random');
+    usage.edited(previousRandom.team.some(Boolean));
+    returnToTeam();
+  }
+
   function resetMoves(index: number) {
+    setSlots(current => current.map((s,i) => i === index ? 'fixed' : s));
+    setPreviousRandom(null);
     setBeforeDraft(null);
     setSets(current => current.map((set, i) => i === index ? [null, null, null, null] : set));
   }
@@ -184,6 +218,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   function fillTeam() {
     const draft = draftTeam(members, candidates);
     setBeforeDraft(team);
+    setPreviousRandom(null);
     setTeam(draft.map(p => p?.id ?? null));
     usage.action('auto_fill');
     usage.edited();
@@ -193,6 +228,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   function undoDraft() {
     if (!beforeDraft) return;
     setTeam(beforeDraft);
+    setPreviousRandom(null);
     setSets(current => current.map((set,i) => beforeDraft[i] ? set : [null,null,null,null]));
     setBeforeDraft(null);
     usage.action('undo_fill');
@@ -219,6 +255,8 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
     const data = sample ? parseShowdown(EXAMPLE) : parsed;
     if (!data.team.length) return;
     setBeforeDraft(null);
+    setSlots(FIXED);
+    setPreviousRandom(null);
     setSets(data.sets);
     setImportedMoves(data.sets.some(set => set.some(Boolean)));
     setImportNumber(n => n + 1);
@@ -245,7 +283,13 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
 
   const hasMoves = importedMoves && sets.some(set => set.some(Boolean));
   const offense = <TeamOffense key={importNumber + ':' + team.join(',')} members={members} sets={sets}
-              change={(next, action) => { setSets(next); usage.action(action); }} />;
+              change={(next, action) => {
+                // A move edited by hand belongs to that slot and must survive a shuffle.
+                setPreviousRandom(null);
+                setSlots(current => current.map((s,i) => next[i].some(Boolean) ? 'fixed' : s));
+                setSets(next);
+                usage.action(action);
+              }} />;
   const matrix = TYPES.map(attack => {
     const multipliers = members.map(member => member ? calculateMultiplier(attack, member.types) : null);
     const weak2 = multipliers.filter(x => x === 2).length;
@@ -259,6 +303,13 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   const topThree = threats.slice(0, 3);
   const gaps = matrix.filter(row => row.answers === 0);
   const exposed = gaps.filter(row => row.weak > 0);
+  const switches = members.flatMap((member, i) => {
+    if (!member) return [];
+    const protects = threats.find(row => (row.multipliers[i] ?? 1) < 1);
+    if (!protects) return [];
+    const other = members.find((_,j) => (protects.multipliers[j] ?? 1) > 1);
+    return [{member,other,attack:protects.attack,value:protects.multipliers[i]}];
+  });
   const formatMultiplier = (value: number | null) => {
     if (value === null) return '—';
     if (value === 0) return '0×';
@@ -277,8 +328,11 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
             </h2>
             {!!filled.length && <div className="tm-party" aria-hidden="true">{members.map((p,i) => <span key={i}>{p && <TypeSymbol id={p.types[0]}/>}</span>)}</div>}
           </div>
-          {!filled.length && !paste && <button type="button" className="tm-sample" onClick={() => loadTeam(true)}>
-            <Sparkles size={16} aria-hidden="true" />Try example</button>}
+          {!filled.length && <div className="tm-random-actions">
+            <button type="button" className="tm-sample" onClick={randomize}>
+              <Shuffle size={16} aria-hidden="true"/>Random team</button>
+            {!paste && <button type="button" className="tm-try" onClick={() => loadTeam(true)}>Try example</button>}
+          </div>}
         </div>
         {filled.length ? <div className="tm-team-start" aria-live="polite">
           <p>{filled.length === 1 ? <><strong>{filled[0].name}</strong> takes extra damage from {threats.map(row => titleCase(row.attack) + ' (' + (row.weak4 ? '4×' : '2×') + ')').join(', ')}.</> :
@@ -287,9 +341,17 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
           {beforeDraft && <p className="text-xs text-gray-600">Added {beforeDraft.filter(x => !x).length} by defensive type. Your original picks are unchanged.</p>}
           {filled.length < 6 && <button type="button" className="tm-sample" onClick={fillTeam}>
             <Sparkles aria-hidden="true" size={16}/>Fill {6-filled.length} open {filled.length === 5 ? 'slot' : 'slots'}</button>}
+          {filled.length < 6 && <button type="button" className="tm-try" onClick={randomize}>
+            <Shuffle size={15} aria-hidden="true"/>Random fill</button>}
           <button type="button" onClick={showReport} className={filled.length === 6 ? 'tm-sample' : 'min-h-11 text-sm font-semibold text-blue-700'}>
             {filled.length < 6 && !hasMoves ? 'Find my next teammate ↓' : 'Check my team ↓'}
           </button>
+          {filled.length === 6 && randomCount > 0 && <div className="tm-random-actions">
+            <button type="button" className="tm-try" disabled={!rolling} onClick={randomize}>
+              <Shuffle size={15} aria-hidden="true"/>{rolling ? 'Shuffle ' + rolling : 'All kept'}</button>
+            {previousRandom && <button type="button" className="tm-try" onClick={undoRandom}>Undo random</button>}
+          </div>}
+          {randomCount > 0 && <p className="text-xs text-gray-600">Tap the lock to keep a random pick. Your own picks always stay.</p>}
           {beforeDraft && <button type="button" className="min-h-11 text-sm font-semibold text-blue-700" onClick={undoDraft}>Undo auto-fill</button>}
         </div> : <p className="mb-4 text-sm text-gray-700">Tap a card to see its weaknesses. We can fill the other five spots.</p>}
         <div className="tm-slot-grid">
@@ -306,7 +368,8 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
                   assign(0,starter.id); usage.action('quick_pick'); returnToTeam();
                 }}>
                 <span className="tm-slot-scene">
-                  <span>{starter ? starter.types.map(titleCase).join(' / ') : 'Slot ' + (index+1)}</span>
+                  {shown && <PartyIcon id={shown.id}/>}
+                  <span className="tm-scene-label">{starter ? starter.types.map(titleCase).join(' / ') : 'Slot ' + (index+1)}</span>
                 </span>
                 <span className="tm-card-name">
                   {shown && <TypeSymbol id={shown.types[0]}/>}
@@ -315,6 +378,12 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
                 </span>
                 {member && <span className="tm-slot-types">{member.types.map(t => <TypeBadge key={t} typeId={t} size="sm"/>)}</span>}
               </button>
+              {member && slots[index] !== 'fixed' && <button type="button" className="tm-keep"
+                aria-label={'Keep ' + member.name + ' in slot ' + (index+1)} aria-pressed={slots[index] === 'keep'}
+                onClick={() => {
+                  setSlots(current => current.map((s,i) => i === index ? (s === 'keep' ? 'shuffle' : 'keep') : s));
+                  if (slots[index] !== 'keep') usage.action('keep');
+                }}>{slots[index] === 'keep' ? <Lock size={15}/> : <LockOpen size={15}/>}</button>}
               {member && <button type="button" aria-label={'Remove ' + member.name + ' from slot ' + (index + 1)}
                 onClick={() => { clear(index); returnToTeam(); }} className="tm-slot-remove"><X size={16}/></button>}
             </div>;
@@ -326,7 +395,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
           <Search aria-hidden="true" size={16}/>Browse all Pokémon</button>}
         {filled.length === 6 && <p className="mt-4 text-sm text-gray-700">Tap a card to change a teammate.</p>}
           {!!filled.length && <button type="button" onClick={() => {
-            usage.edited(false); setImportedMoves(false); setBeforeDraft(null); setSets(blankMoves()); setTeam([...EMPTY_TEAM]); returnToTeam();
+            usage.edited(false); setSlots(FIXED); setPreviousRandom(null); setImportedMoves(false); setBeforeDraft(null); setSets(blankMoves()); setTeam([...EMPTY_TEAM]); returnToTeam();
           }} className="mt-2 block min-h-11 w-full text-sm font-semibold text-gray-700 underline">Clear team</button>}
         <details className="tm-import mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3" open={importOpen}
           onToggle={event => setImportOpen(event.currentTarget.open)}>
@@ -370,6 +439,13 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
               <a href="#offense-heading">Move coverage ↓</a>
               <a href="#defense-grid">Defense matrix ↓</a>
             </div>
+            {switches.length > 0 && <details className="tm-team-tips">
+              <summary>How can these teammates help?</summary>
+              {switches.map(({member,other,attack,value},i) => <p key={i}>
+                <PartyIcon id={member.id}/><span><strong>{member.name}</strong> takes {formatMultiplier(value)} from {titleCase(attack)} attacks that hit {other?.name} super effectively.</span>
+              </p>)}
+              <small>Based on types alone, before abilities and items.</small>
+            </details>}
             {hasMoves && offense}
             {filled.length < 6 && <NextTeammate key={team.join(',')} team={filled} pool={candidates} slot={team.indexOf(null) + 1}
               compare={() => usage.action('compare')} add={id => {
