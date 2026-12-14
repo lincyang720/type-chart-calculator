@@ -38,9 +38,12 @@ function getTypeName(typeId: TypeId) {
   return typesData.types.find(type => type.id === typeId)?.name ?? typeId;
 }
 
-export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepDemoPartners?: boolean }) {
-  const usage = useToolUsage(keepDemoPartners ? 'defense' : 'team');
-  const [team, setTeam] = useState<TeamMember[]>(INITIAL_TEAM);
+const emptyTeam = (): TeamMember[] => INITIAL_TEAM.map(() => ({ name: '', type1: '', type2: '' }));
+
+export default function TeamTypeCalculator({ onRestore }: { onRestore?: () => void }) {
+  const usage = useToolUsage(onRestore ? 'defense' : 'team');
+  const [team, setTeam] = useState<TeamMember[]>(() => onRestore ? emptyTeam() : INITIAL_TEAM);
+  const [sample, setSample] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
   const [shareStatus, setShareStatus] = useState('');
   const activeTeam = team.filter(member => member.type1);
@@ -59,6 +62,7 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
         });
         if (restored.some(member => member.type1)) {
           setTeam(restored);
+          onRestore?.();
           return;
         }
       }
@@ -68,15 +72,16 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
     const requestedType1 = params.get('type1') as TypeId | null;
     const requestedType2 = params.get('type2') as TypeId | null;
     if (!requestedType1 || !ALL_TYPES.includes(requestedType1)) return;
-    // The coverage demo historically replaces slot one. The standalone team tool starts a fresh team.
-    setTeam(INITIAL_TEAM.map((member, index) => index === 0 ? {
+    setTeam(emptyTeam().map((member, index) => index === 0 ? {
       name: '',
       type1: requestedType1,
       type2: requestedType2 && ALL_TYPES.includes(requestedType2) && requestedType2 !== requestedType1 ? requestedType2 : '',
-    } : keepDemoPartners ? member : { name: '', type1: '', type2: '' }));
-  }, [keepDemoPartners]);
+    } : member));
+    onRestore?.();
+  }, [onRestore]);
 
   const replaceMember = (index: number, member: TeamMember) => {
+    setSample(false);
     usage.edited(Boolean(member.type1));
     setShareUrl('');
     setShareStatus('');
@@ -150,29 +155,39 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
       <section className="bg-white border border-gray-200 rounded-lg p-4 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
-            <h2 className="text-2xl font-bold">Build Your Team</h2>
-            <p className="text-gray-600 mt-1">Choose a Pokémon and its form, or set types manually. Check 1,025 species and regional forms.</p>
+            <h2 className="text-2xl font-bold">{onRestore ? 'What hits my team?' : 'Build Your Team'}</h2>
+            <p className="text-gray-600 mt-1">{onRestore ? 'Start with one Pokémon or pick its types. See which attacks your team can’t resist.' : 'Choose a Pokémon and its form, or set types manually. Check 1,025 species and regional forms.'}</p>
           </div>
-          <button
-            type="button"
-            disabled={activeTeam.length === 0}
-            onClick={shareTeam}
-            className="min-h-11 rounded-md border border-blue-700 px-3 font-semibold text-blue-700 disabled:border-gray-300 disabled:text-gray-500"
-          >
-            Copy team link
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              usage.edited(false);
-              setShareUrl('');
-              setShareStatus('');
-              setTeam(team.map(() => ({ name: '', type1: '', type2: '' })));
-            }}
-            className="text-sm font-semibold text-blue-700 hover:underline"
-          >
-            Clear team
-          </button>
+          {onRestore && team.every(member => !member.type1 && !member.name) ? (
+            <button type="button" className="tm-coverage-example" onClick={() => {
+              setTeam(INITIAL_TEAM);
+              setSample(true);
+              usage.action('sample');
+            }}>Try an example team</button>
+          ) : <>
+            {sample && <span className="font-semibold text-blue-700">Example team</span>}
+            <button
+              type="button"
+              disabled={activeTeam.length === 0}
+              onClick={shareTeam}
+              className="min-h-11 rounded-md border border-blue-700 px-3 font-semibold text-blue-700 disabled:border-gray-300 disabled:text-gray-500"
+            >
+              Copy team link
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                usage.edited(false);
+                setShareUrl('');
+                setShareStatus('');
+                setSample(false);
+                setTeam(emptyTeam());
+              }}
+              className="text-sm font-semibold text-blue-700 hover:underline"
+            >
+              Clear team
+            </button>
+          </>}
         </div>
 
         {activeTeam.length > 0 && (

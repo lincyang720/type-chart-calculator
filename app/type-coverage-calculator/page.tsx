@@ -8,7 +8,7 @@ import JsonLd from '@/components/SEO/JsonLd';
 const faqs = [
   ['What does this Pokémon type coverage calculator check?', 'Check shared weaknesses, resistances, and immunities across your team, or check the matchups covered by your attacking moves.'],
   ['Can I enter six Pokémon?', 'Yes. Enter the current defensive typing for up to six team members. Use the exact regional or alternate form that will enter battle.'],
-  ['Does this calculate offensive move coverage?', 'Yes. Select Offensive move coverage and choose up to four move types. Check 18 single types and 153 dual types separately. Each defender is grouped by the strongest multiplier among your selected moves.'],
+  ['Does this calculate offensive move coverage?', 'Yes. Select Check my moves and choose up to four move types. Check 18 single types and 153 dual types separately. Each defender is grouped by the strongest multiplier among your selected moves.'],
   ['Do abilities and Tera types change the result?', 'Yes. Enter a transformed defensive type when planning a Tera state, and review ability-specific immunities separately because this chart uses standard type relationships.'],
 ];
 
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="container mx-auto px-4 tm-toolmain">
-      <ToolBanner title="Pokemon Type Coverage Calculator">Check your team’s defenses or find the best move to fill a coverage gap.</ToolBanner>
+      <ToolBanner title="Pokemon Type Coverage Calculator">Find a missing move or check which attacks your team can’t resist.</ToolBanner>
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@graph': [
@@ -76,8 +76,9 @@ export default function Page() {
 
         <h2>How to Use This Type Coverage Calculator</h2>
         <p>
-          The type coverage calculator runs in two modes: defensive team coverage and offensive move coverage. Use the
-          steps below for the defensive team check.
+          <strong>Check my moves</strong> opens the offensive move coverage tool. Pick a move type or try Ice + Electric.
+          To find shared weaknesses, select <strong>Check my team</strong> for defensive team coverage.
+          You can switch between the two without losing your choices.
         </p>
         <ol>
           <li>Add up to six team members by selecting each member&apos;s current defensive type or dual typing.</li>
@@ -109,7 +110,7 @@ export default function Page() {
 
         <h2>Which dual types resist my moves?</h2>
         <p>
-          Select Offensive move coverage and try Electric and Ice. Electric fails against Ground, and Water offsets
+          Select Check my moves and try Electric and Ice. Electric fails against Ground, and Water offsets
           Ground’s Ice weakness. Your best hit against <Link href="/types/water-ground">Water/Ground</Link> is 1×.
           Add Grass to turn it into a 4× hit. Open a result group to find the other pairs you still cannot hit effectively.
         </p>

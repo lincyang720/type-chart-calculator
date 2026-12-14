@@ -2,7 +2,8 @@
 
 import { useToolUsage } from '@/lib/useToolUsage';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { Swords, ShieldCheck } from 'lucide-react';
 import DualMoveCoverage from './DualMoveCoverage';
 import TeamTypeCalculator from './TeamTypeCalculator';
 import TypeBadge from './TypeBadge';
@@ -41,29 +42,44 @@ function MoveCoverage() {
 
   return (
     <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-      <h2 className="text-2xl font-bold">Offensive move coverage</h2>
+      <h2 className="text-2xl font-bold">What can I hit?</h2>
       <p className="mt-1 text-gray-600">
-        Pick up to four move types. Check your best hit against 18 single types and 153 dual types.
+        Test up to 4 moves against single and dual types.
       </p>
-      <fieldset className="mt-5">
+      <div className="tm-move-feedback">
+        <div aria-live="polite">
+          {matchups.length ? (
+            <p ref={usage.target} className="font-semibold">
+              Super effective against {matchups.filter(row => row.best > 1).length} of {TYPE_ORDER.length} single types
+            </p>
+          ) : <span>Select a type to start.</span>}
+        </div>
+        {moves.length > 0 ? (
+          <button type="button" onClick={() => { usage.edited(false); setMoves([]); }}>Clear moves</button>
+        ) : (
+          <button type="button" onClick={() => { usage.action('sample'); setMoves(['ice', 'electric']); }}>Try Ice + Electric</button>
+        )}
+      </div>
+
+      <fieldset>
         <legend className="mb-2 font-semibold">Move types ({moves.length}/{MAX_MOVE_TYPES})</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
+        <div className="tm-attack-grid">
           {TYPE_ORDER.map(type => (
-            <label key={type} className="flex min-h-11 items-center gap-2 rounded-md border border-gray-300 px-3 has-[:checked]:border-blue-700 has-[:checked]:bg-blue-50 has-[:disabled]:text-gray-500">
+            <label key={type} className="tm-attack-choice">
               <input
                 type="checkbox"
+                aria-label={displayType(type)}
                 checked={moves.includes(type)}
                 disabled={moves.length === MAX_MOVE_TYPES && !moves.includes(type)}
                 onChange={() => toggleMove(type)}
-                className="accent-blue-700"
+                className="tm-coverage-input"
               />
               <TypeSymbol id={type}/>{displayType(type)}
             </label>
           ))}
         </div>
       </fieldset>
-
-      <div aria-live="polite" className="mt-6">
+      <div aria-live="polite" className="mt-4">
         {suggestions.length > 0 && (
           <section aria-label="Suggested moves" className="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4">
             <h3 className="font-bold text-blue-950">Which move type should I add?</h3>
@@ -78,11 +94,6 @@ function MoveCoverage() {
               ))}
             </div>
           </section>
-        )}
-        {matchups.length > 0 && (
-          <p ref={usage.target} className="mb-3 font-semibold">
-            Super effective against {matchups.filter(row => row.best > 1).length} of {TYPE_ORDER.length} single types
-          </p>
         )}
         {matchups.length > 0 && (
           <div className="grid gap-3 sm:grid-cols-2">
@@ -110,29 +121,32 @@ function MoveCoverage() {
 }
 
 const modes = [
-  { id: 'defense', label: 'Defensive team coverage' },
-  { id: 'offense', label: 'Offensive move coverage' },
+  { id: 'offense', label: 'Check my moves', icon: Swords },
+  { id: 'defense', label: 'Check my team', icon: ShieldCheck },
 ] as const;
 
 export default function TypeCoverageCalculator() {
-  const [mode, setMode] = useState<typeof modes[number]['id']>('defense');
+  const [mode, setMode] = useState<typeof modes[number]['id']>('offense');
+  // Stable so changing tabs cannot reapply a URL preset over manual edits.
+  const showRestoredTeam = useCallback(() => setMode('defense'), []);
 
   return (
     <>
       <fieldset className="mb-4 tm-modes">
         <legend className="sr-only">Coverage mode</legend>
-        <div className="flex flex-wrap gap-2">
-          {modes.map(({ id, label }) => (
-            <label key={id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-gray-300 bg-white px-4 font-semibold has-[:checked]:border-blue-700 has-[:checked]:bg-blue-50 has-[:checked]:text-blue-800">
-              <input type="radio" name="coverage-mode" checked={mode === id} onChange={() => setMode(id)} className="accent-blue-700" />
+        <div className="grid grid-cols-2 gap-2">
+          {modes.map(({ id, label, icon: Icon }) => (
+            <label key={id} className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-md border border-gray-300 bg-white px-3 font-semibold">
+              <input type="radio" name="coverage-mode" checked={mode === id} onChange={() => setMode(id)} className="tm-coverage-input" />
+              <Icon aria-hidden="true" size={19} />
               {label}
             </label>
           ))}
         </div>
       </fieldset>
 
-      <div hidden={mode !== 'defense'}><TeamTypeCalculator keepDemoPartners /></div>
       <div hidden={mode !== 'offense'}><MoveCoverage /></div>
+      <div hidden={mode !== 'defense'}><TeamTypeCalculator onRestore={showRestoredTeam} /></div>
     </>
   );
 }

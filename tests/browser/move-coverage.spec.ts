@@ -7,7 +7,7 @@ test('groups each defender once by the best of the selected moves', async ({ pag
   await page.goto(path);
   await expect(page).toHaveTitle('Pokemon Type Coverage Calculator — Team Weakness Checker');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pokemon Type Coverage Calculator');
-  await page.getByRole('radio', { name: 'Offensive move coverage' }).check();
+  await page.getByRole('radio', { name: 'Check my moves' }).check();
 
   const move = (name: string) => page.getByRole('checkbox', { name, exact: true });
   const group = (name: string) => page.getByRole('region', { name, exact: true });
@@ -37,12 +37,16 @@ test('groups each defender once by the best of the selected moves', async ({ pag
 
 test('preserves both modes and round-trips an existing defensive team share link', async ({ page }) => {
   await page.goto(path + '?type1=water&type2=ground');
-  const defense = page.getByRole('radio', { name: 'Defensive team coverage' });
-  const offense = page.getByRole('radio', { name: 'Offensive move coverage' });
+  const defense = page.getByRole('radio', { name: 'Check my team' });
+  const offense = page.getByRole('radio', { name: 'Check my moves' });
   await expect(defense).toBeChecked();
   await expect(page.getByLabel('Member 1 primary type')).toHaveValue('water');
   await expect(page.getByLabel('Member 1 secondary type')).toHaveValue('ground');
+  await expect(page.getByLabel('Member 2 primary type')).toHaveValue('');
+  await expect(page.getByLabel('Member 3 primary type')).toHaveValue('');
   await page.getByLabel('Member 1 Pokémon name').fill('Charizard');
+  await page.getByLabel('Member 2 Pokémon name').fill('Swampert');
+  await page.getByLabel('Member 3 Pokémon name').fill('Klefki');
   await expect(page.getByLabel('Member 1 primary type')).toHaveValue('fire');
   await page.getByLabel('Member 4 Pokémon name').fill('Pikachu');
   await page.getByLabel('Member 5 Pokémon name').fill('Gengar');
@@ -71,7 +75,7 @@ test('preserves both modes and round-trips an existing defensive team share link
 
 test('suggested moves add only new super-effective hits and stop at four', async ({ page }) => {
   await page.goto(path);
-  await page.getByRole('radio', { name: 'Offensive move coverage' }).check();
+  await page.getByRole('radio', { name: 'Check my moves' }).check();
   const options = page.getByRole('region', { name: 'Suggested moves' });
   await expect(options).toHaveCount(0);
   await page.getByRole('checkbox', { name: 'Normal', exact: true }).check();
@@ -111,4 +115,32 @@ test('Dark keeps answer-first social copy and H1 while testing only the search t
   await expect(page.locator('h1')).toHaveText(answer);
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', answer);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.typematchup.org/types/dark');
+});
+
+test('the default is a blank move picker and examples are opt-in', async ({ page }) => {
+  await page.goto(path);
+  await expect(page.getByRole('radio', { name: 'Check my moves' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Try Ice + Electric' }).click();
+  await expect(page.getByRole('region', { name: 'Dual-type coverage' })).toContainText('62 of 153');
+  await page.getByRole('radio', { name: 'Check my team' }).check();
+  await expect(page.getByLabel('Member 1 Pokémon name')).toHaveValue('');
+  await page.getByRole('button', { name: 'Try an example team' }).click();
+  await expect(page.getByLabel('Member 1 Pokémon name')).toHaveValue('Charizard');
+  await page.getByRole('button', { name: 'Clear team' }).click();
+  await page.getByLabel('Member 1 Pokémon name').fill('Pikachu');
+  await expect(page.getByText(/1\/6 · No resistance to Ground/)).toBeVisible();
+  await page.getByRole('radio', { name: 'Check my moves' }).check();
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2);
+  await page.getByRole('button', { name: 'Clear moves' }).click();
+  await expect(page.getByRole('region', { name: 'Dual-type coverage' })).toHaveCount(0);
+});
+
+test('a valid shared team beats a query preset and malformed links leave the picker open', async ({ page }) => {
+  await page.goto(path + '?type1=fire#team=water.ground.,,,,,');
+  await expect(page.getByRole('radio', { name: 'Check my team' })).toBeChecked();
+  await expect(page.getByLabel('Member 1 primary type')).toHaveValue('water');
+  await expect(page.getByLabel('Member 2 primary type')).toHaveValue('');
+  await page.goto(path + '?type1=bad#team=bad');
+  await expect(page.getByRole('radio', { name: 'Check my moves' })).toBeChecked();
 });

@@ -44,7 +44,7 @@ test('opening a calculator preset discards demo teammates', async ({ page }) => 
 
 test('each dual type occurs once and its strongest hit changes with the move set', async ({ page }) => {
   await page.goto('/type-coverage-calculator');
-  await page.getByRole('radio', { name: 'Offensive move coverage' }).check();
+  await page.getByRole('radio', { name: 'Check my moves' }).check();
   const block = page.getByRole('region', { name: 'Dual-type coverage' });
   const move = (name: string) => page.getByRole('checkbox', { name, exact: true });
   await move('Electric').check();
