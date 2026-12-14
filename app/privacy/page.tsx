@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
     <div className="container mx-auto px-4 py-10">
       <article className="max-w-3xl mx-auto prose prose-gray">
         <h1>Privacy Policy</h1>
-        <p><strong>Last updated:</strong> November 9, 2026</p>
+        <p><strong>Last updated:</strong> December 14, 2026</p>
         <p>
           TypeMatchup operates the website at typematchup.org. This Privacy Policy explains what information may be
           collected when you use the site, why it is used, and the choices available to you. By using TypeMatchup, you
@@ -23,9 +23,11 @@ export default function PrivacyPolicyPage() {
 
         <h2>Information We Collect</h2>
         <p>
-          You can use the calculators and read the site without creating an account. We do not ask for your name,
-          password, or Pokemon team data. Calculator selections are processed in your browser and are not submitted as a
-          user profile.
+          You can use the calculators and read the site without creating an account. Calculator selections and optional team imports are processed in your browser.
+          If you choose Save team, the team builder stores the lineup and move selections in local storage on this browser.
+          You can remove them in Saved teams or clear browser storage. Copy team link places a snapshot of the lineup
+          and moves in the URL fragment. Anyone with that link can read those selections. The team builder excludes
+          nicknames, items and the original pasted text from the saved snapshot and link.
         </p>
         <p>
           Our hosting and analytics providers may automatically receive limited technical information, such as your IP
