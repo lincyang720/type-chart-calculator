@@ -260,3 +260,7 @@ The owner approved simpler visual picking and random generation. Use original pi
 ## Bing heading and title repair · 2026-12-14
 
 Bing listed 21 recommendations across 12 distinct URLs. Both missing-field rows point to the obsolete SVG image. Retire it with a 301 to the live PNG and preserve its source outside public assets. The live sitemap scan found 22 articles with two H1s, including titles missing from the Bing sample. Keep the visible article header and drop redundant Markdown titles. Use short independent search titles when needed. Treat the standalone assistant heading as H1 and retain H2 on the homepage. Retain article publication dates and record separate SEO modification timestamps. Validate final HTML at build time. No change to ad positions or analytics. Confirm in a subsequent Bing crawl.
+
+## Team library and random filters · 2026-12-14
+
+Keep the existing team builder URL and first-pick cards. Add an optional debut generation and type filter to new random draws, with an explicit shortage message. Preserve existing moves and choices. Allow ten manually saved browser snapshots and explicit sharing of a normalized lineup. Document storage and sharing in the privacy page. No raw exports in snapshots or custom events. Monitor repeated use, saves, restores and link creation separately. The latest changes overlap, and their individual effect on ads cannot be inferred from a single comparison. Rollback is via the preceding Cloudflare version.

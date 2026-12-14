@@ -1,12 +1,14 @@
 'use client';
 
-import { findPokemon, parseShowdown, randomDraft } from '@/lib/teamRoster';
+import { findPokemon, parseShowdown, randomDraft, drawPool } from '@/lib/teamRoster';
 import { useToolUsage } from '@/lib/useToolUsage';
 
-import { useMemo, useState, type DragEvent } from 'react';
+import { useEffect, useMemo, useState, type DragEvent } from 'react';
 import Link from 'next/link';
 import { blankMoves, attackType } from '@/lib/teamOffense';
 import { draftTeam } from '@/lib/nextTeammate';
+import TeamLibrary from './TeamLibrary';
+import {unpackTeam, type Snapshot} from '@/lib/teamSnapshot';
 import PartyIcon from './PartyIcon';
 import RosterPicker from './RosterPicker';
 import TeamOffense from './TeamOffense';
@@ -142,6 +144,9 @@ function titleCase(type: TypeId) {
 export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPokemon[] }) {
   const usage = useToolUsage('builder');
   const [team, setTeam] = useState<(string | null)[]>(EMPTY_TEAM);
+  const [generation, setGeneration] = useState(0);
+  const [drawType, setDrawType] = useState<TypeId|''>('');
+  const [linkError, setLinkError] = useState(false);
   const [picker, setPicker] = useState<number | null>(null);
   const [beforeDraft, setBeforeDraft] = useState<(string | null)[] | null>(null);
   const [slots, setSlots] = useState<DraftSlot[]>(FIXED);
@@ -166,11 +171,55 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   const rolling = slots.filter(s => s === 'shuffle').length;
   const randomCount = slots.filter(s => s !== 'fixed').length;
 
+  const needed = filled.length===6 ? rolling : 6-filled.length;
+  const eligible = useMemo(()=>drawPool(members,generation,drawType),[members,generation,drawType]);
+  const tooFew = eligible.length < needed;
+  function restoreTeam(snapshot:Snapshot,shared=false) {
+    setTeam(snapshot.team);setSets(snapshot.sets);
+    setBeforeDraft(null);setPreviousRandom(null);setSlots(FIXED);
+    setImportedMoves(snapshot.sets.some(set=>set.some(Boolean)));
+    setImportNumber(n=>n+1);setLinkError(false);
+    setPicker(null);setImportOpen(false);
+    if(!shared) {usage.edited();returnToTeam();}
+  }
+
+  function openSharedTeam(onEntry: boolean) {
+    if (!location.hash.startsWith('#squad=')) return;
+    const snapshot = unpackTeam(new URLSearchParams(location.hash.slice(1)).get('squad'));
+    if (!snapshot) {
+      setLinkError(true);
+      return;
+    }
+    if (!onEntry && (filled.length || paste.trim()) &&
+        !window.confirm('Replace your current team with the shared team?')) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+      return;
+    }
+    restoreTeam(snapshot, true);
+    if (!onEntry) returnToTeam();
+  }
+
+  useEffect(() => {
+    openSharedTeam(true);
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => openSharedTeam(false);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [filled.length, paste]);
+
+  useEffect(() => {
+    if (filled.length) setLinkError(false);
+  }, [team]);
+
   function randomize() {
+    if(tooFew) return;
     const reroll = filled.length === 6;
     const change = members.map((p,i) => !p || (reroll && slots[i] === 'shuffle'));
     if (!change.some(Boolean)) return;
-    const next = randomDraft(members, change);
+    const next = randomDraft(members, change, Math.random, eligible);
+    if (!next.length) return;
     setPreviousRandom({team,slots});
     setSlots(slots.map((slot,i) => change[i] ? 'shuffle' : slot));
     setTeam(next.map(p => p.id));
@@ -329,7 +378,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
             {!!filled.length && <div className="tm-party" aria-hidden="true">{members.map((p,i) => <span key={i}>{p && <TypeSymbol id={p.types[0]}/>}</span>)}</div>}
           </div>
           {!filled.length && <div className="tm-random-actions">
-            <button type="button" className="tm-sample" onClick={randomize}>
+            <button type="button" className="tm-sample" disabled={tooFew} onClick={randomize}>
               <Shuffle size={16} aria-hidden="true"/>Random team</button>
             {!paste && <button type="button" className="tm-try" onClick={() => loadTeam(true)}>Try example</button>}
           </div>}
@@ -341,19 +390,35 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
           {beforeDraft && <p className="text-xs text-gray-600">Added {beforeDraft.filter(x => !x).length} by defensive type. Your original picks are unchanged.</p>}
           {filled.length < 6 && <button type="button" className="tm-sample" onClick={fillTeam}>
             <Sparkles aria-hidden="true" size={16}/>Fill {6-filled.length} open {filled.length === 5 ? 'slot' : 'slots'}</button>}
-          {filled.length < 6 && <button type="button" className="tm-try" onClick={randomize}>
+          {filled.length < 6 && <button type="button" className="tm-try" disabled={tooFew} onClick={randomize}>
             <Shuffle size={15} aria-hidden="true"/>Random fill</button>}
           <button type="button" onClick={showReport} className={filled.length === 6 ? 'tm-sample' : 'min-h-11 text-sm font-semibold text-blue-700'}>
             {filled.length < 6 && !hasMoves ? 'Find my next teammate ↓' : 'Check my team ↓'}
           </button>
           {filled.length === 6 && randomCount > 0 && <div className="tm-random-actions">
-            <button type="button" className="tm-try" disabled={!rolling} onClick={randomize}>
+            <button type="button" className="tm-try" disabled={!rolling || tooFew} onClick={randomize}>
               <Shuffle size={15} aria-hidden="true"/>{rolling ? 'Shuffle ' + rolling : 'All kept'}</button>
             {previousRandom && <button type="button" className="tm-try" onClick={undoRandom}>Undo random</button>}
           </div>}
           {randomCount > 0 && <p className="text-xs text-gray-600">Tap the lock to keep a random pick. Your own picks always stay.</p>}
           {beforeDraft && <button type="button" className="min-h-11 text-sm font-semibold text-blue-700" onClick={undoDraft}>Undo auto-fill</button>}
         </div> : <p className="mb-4 text-sm text-gray-700">Tap a card to see its weaknesses. We can fill the other five spots.</p>}
+        {linkError && <p role="alert" className="mb-3 text-sm">This team link is invalid or incomplete. Your team has not changed.</p>}
+        {needed>0 && <details className="tm-draw-filter">
+          <summary>Random filters <span>{generation ? 'Gen '+generation : 'All gens'} · {drawType ? titleCase(drawType) : 'All types'}</span></summary>
+          <div className="tm-tools">
+            <select aria-label="Random generation" value={generation} onChange={e=>{setGeneration(Number(e.target.value));usage.action('draw_filter');}}>
+              <option value="0">All generations</option>
+              {Array.from({length:9},(_,i)=><option key={i} value={i+1}>Gen {i+1}</option>)}
+            </select>
+            <select aria-label="Random type" value={drawType} onChange={e=>{setDrawType(e.target.value as TypeId|'');usage.action('draw_filter');}}>
+              <option value="">All types</option>
+              {TYPES.map(t=><option key={t} value={t}>{titleCase(t)}</option>)}
+            </select>
+          </div>
+          <p>{eligible.length} available · Random picks only. Uses the species’ debut generation and current types.</p>
+        </details>}
+        {tooFew && <p role="status" className="tm-pool-error">Only {eligible.length} available for {needed} slots. <button type="button" onClick={()=>{setGeneration(0);setDrawType('');}}>Reset filters</button></p>}
         <div className="tm-slot-grid">
           {members.map((member, index) => {
             const starter = !filled.length ? STARTERS[index] : null;
@@ -389,6 +454,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
             </div>;
           })}
         </div>
+        <TeamLibrary current={{team,sets}} load={snapshot=>restoreTeam(snapshot)} action={usage.action}/>
         {picker !== null && <RosterPicker index={picker} members={members} close={() => setPicker(null)}
           pick={(index,id) => { assign(index,id); usage.action('browse_pick'); returnToTeam(); }} />}
         {filled.length < 6 && <button type="button" className="tm-browse" onClick={() => setPicker(team.indexOf(null))}>

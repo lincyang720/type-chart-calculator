@@ -20,9 +20,20 @@ export const chineseName = (id: string) => names[Number(speciesNumber(id))-1];
 // Each species gets a single entry in the random pool, regardless of its form count.
 const baseRoster = roster.filter((p,i) => i === 0 || speciesNumber(p.id) !== speciesNumber(roster[i-1].id));
 
-export function randomDraft(slots: (TeamPokemon | null)[], shuffle: boolean[], random = Math.random) {
+const generationEnds = [0,151,251,386,493,649,721,809,905,1025];
+
+export function drawPool(slots:(TeamPokemon|null)[],generation=0,type:TypeId|''='') {
   const excluded = new Set(slots.flatMap(p => p ? [speciesNumber(p.id)] : []));
-  const pool = baseRoster.filter(p => !excluded.has(speciesNumber(p.id)));
+  return baseRoster.filter(p=>{
+    const n=Number(speciesNumber(p.id));
+    return !excluded.has(n) && (!type || p.types.includes(type)) &&
+      (!generation || (n>generationEnds[generation-1] && n<=generationEnds[generation]));
+  });
+}
+
+export function randomDraft(slots: (TeamPokemon | null)[], shuffle: boolean[], random = Math.random, candidates = drawPool(slots)) {
+  const pool = candidates.slice();
+  if(pool.length<slots.filter((p,i)=>!p||shuffle[i]).length) return [];
   return slots.map((p,i) => {
     if (p && !shuffle[i]) return p;
     const choice = Math.floor(random()*pool.length);
