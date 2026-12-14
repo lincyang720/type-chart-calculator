@@ -489,3 +489,30 @@ html:has(.tm-picker[open]) {overflow:hidden}
  .tm-draw-filter summary {font-size:13px}
  .tm-tools select {padding-inline:3px}
 }
+
+/* Type coverage: keep all 18 choices within reach on a phone. */
+.tm-modes label,.tm-attack-choice {position:relative}
+.tm-coverage-input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:inherit;z-index:1}
+.tm-attack-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tm-attack-choice {display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--raised);color:var(--ink);border-radius:10px;min-height:46px;padding:7px 10px;font-size:14px;font-weight:600;cursor:pointer}
+.tm-attack-choice:has(:disabled){opacity:.55;cursor:not-allowed}
+.tm-attack-choice:has(:checked)::after {content:'✓';margin-left:auto;color:var(--accent)}
+.tm-attack-choice:has(:focus-visible),.tm-modes label:has(:focus-visible) {outline:2px solid var(--accent);outline-offset:2px}
+.tm-attack-choice:hover:not(:has(:disabled)),.tm-modes label:hover {border-color:var(--accent)}
+.tm-move-feedback {display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--text);font-size:14px;margin:4px 0 8px;min-height:44px}
+.tm-move-feedback button,.tm-coverage-example {color:var(--accent);font-weight:650;min-height:44px;flex-shrink:0;text-decoration:underline;text-underline-offset:4px}
+.tm-coverage-example {padding:6px 12px;border:1px solid var(--accent);border-radius:8px;text-decoration:none}
+@media(max-width:960px){
+ .tm-attack-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:570px){
+ .tm-attack-grid{gap:6px}
+ .tm-attack-choice{justify-content:center;font-size:13px;gap:5px;padding:5px 0}
+ .tm-attack-choice .tm-symbol{width:20px;height:20px}
+ .tm-attack-choice .tm-symbol svg{width:13px;height:13px}
+ .tm-attack-choice:has(:checked)::after{position:absolute;top:0;right:2px;font-size:11px}
+ .tm-move-feedback{font-size:13px}
+ .tm-modes label{gap:5px;padding:5px}
+}
+
+@media(max-width:370px){.tm-attack-choice{font-size:12px;gap:3px}.tm-attack-choice .tm-symbol{width:16px;height:16px}}

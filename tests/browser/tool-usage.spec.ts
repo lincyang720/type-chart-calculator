@@ -62,7 +62,7 @@ test('invalid input cannot reuse a previous team member or a stale share', async
 test('no default or repeated events, and consent withdrawal stops new events', async ({page}) => {
   await page.goto('/type-coverage-calculator?type1=grass&private=secret');
   await expect(page.locator('#google-analytics-script')).toHaveCount(1);
-  await page.getByRole('radio',{name:'Offensive move coverage'}).check();
+  await page.getByRole('radio',{name:'Check my moves'}).check();
   expect(await events(page)).toEqual([]);
   const move = (name:string) => page.getByRole('checkbox',{name, exact:true});
   await move('Normal').check();
@@ -135,4 +135,13 @@ test('an example is separate from an intentional first pick and auto-fill', asyn
   await page.getByRole('button',{name:'Undo auto-fill'}).click();
   await expect.poll(() => events(page)).toEqual(expect.arrayContaining(['builder_quick_pick','builder_result','builder_auto_fill','builder_undo_fill']));
   expect(await page.evaluate(() => JSON.stringify((window as any).dataLayer))).not.toMatch(/Pikachu|Gengar|Thunderbolt/);
+});
+
+test('explicit examples do not count as user-created results', async ({ page }) => {
+  await page.goto('/type-coverage-calculator');
+  await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Try Ice + Electric' }).click();
+  await page.getByRole('radio', { name: 'Check my team' }).check();
+  await page.getByRole('button', { name: 'Try an example team' }).click();
+  await expect.poll(() => events(page)).toEqual(['moves_sample', 'defense_sample']);
 });
