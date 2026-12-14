@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import DualMoveCoverage from './DualMoveCoverage';
 import TeamTypeCalculator from './TeamTypeCalculator';
 import TypeBadge from './TypeBadge';
 import { TypeSymbol } from './TypeSymbol';
@@ -37,7 +38,7 @@ function MoveCoverage() {
     <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
       <h2 className="text-2xl font-bold">Offensive move coverage</h2>
       <p className="mt-1 text-gray-600">
-        Pick up to four move types to see your best hit against each of the 18 single-type defenders.
+        Pick up to four move types. Check your best hit against 18 single types and 153 dual types.
       </p>
       <fieldset className="mt-5">
         <legend className="mb-2 font-semibold">Move types ({moves.length}/{MAX_MOVE_TYPES})</legend>
@@ -61,7 +62,7 @@ function MoveCoverage() {
         {suggestions.length > 0 && (
           <section aria-label="Suggested moves" className="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4">
             <h3 className="font-bold text-blue-950">Which move type should I add?</h3>
-            <p className="mt-1 text-sm text-blue-900">Each option adds new super-effective hits. Select one to update the chart.</p>
+            <p className="mt-1 text-sm text-blue-900">Each suggestion adds super-effective hits against single types. Check dual types below.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               {suggestions.map(({ type, gains }) => (
                 <button key={type} type="button" onClick={() => toggleMove(type)}
@@ -98,6 +99,7 @@ function MoveCoverage() {
           </div>
         )}
       </div>
+      <DualMoveCoverage moves={moves} />
     </section>
   );
 }
@@ -124,7 +126,7 @@ export default function TypeCoverageCalculator() {
         </div>
       </fieldset>
 
-      <div hidden={mode !== 'defense'}><TeamTypeCalculator /></div>
+      <div hidden={mode !== 'defense'}><TeamTypeCalculator keepDemoPartners /></div>
       <div hidden={mode !== 'offense'}><MoveCoverage /></div>
     </>
   );

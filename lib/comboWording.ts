@@ -45,22 +45,13 @@ export const COMBO_WORDING: Record<string, ComboWording> = {
     ],
   },
   'water-ground': {
-    h1: 'Water Ground Weakness',
-    title: 'Water Ground Weakness — Resistances & Best Counters',
+    h1: 'Water/Ground Pokémon and Weaknesses',
+    title: 'Water Ground Weakness & All 9 Water/Ground Pokémon',
     description:
-      'Water Ground weakness explained: what Water/Ground is weak to, what it resists, what it is immune to, and the best counters.',
+      'Grass deals 4× damage to Water/Ground. Find all 9 species and Mega Swampert, check Freeze-Dry and Electric, then try a Grass-resistant teammate.',
     intro:
-      'Water/Ground has one weakness: Grass at 4×. Electric does 0×. Fire, Poison, Rock, and Steel are 0.5×. Swampert, Gastrodon, and Quagsire all share that chart, and Freeze-Dry is 4× as well because it treats Water as weak to Ice.',
-    faq: [
-      {
-        q: 'What is the Water Ground weakness?',
-        a: 'Grass, at 4×. It is the only super-effective type. Rillaboom’s Grassy Glide is that product at priority. Freeze-Dry is also 4×.',
-      },
-      {
-        q: 'How many weaknesses does Water/Ground have?',
-        a: 'One. Grass is 4×. Electric is an immunity, not a weakness. Water and Ice each cancel to 1×.',
-      },
-    ],
+      'Grass is the only Water/Ground type weakness (4×). Electric deals 0×. Most Ice moves deal 1×, but Freeze-Dry deals 4×.',
+    faq: [],
   },
   'grass-poison': {
     h1: 'Grass Poison Weakness',

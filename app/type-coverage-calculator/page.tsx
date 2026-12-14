@@ -8,12 +8,12 @@ import JsonLd from '@/components/SEO/JsonLd';
 const faqs = [
   ['What does this Pokémon type coverage calculator check?', 'Check shared weaknesses, resistances, and immunities across your team, or check the matchups covered by your attacking moves.'],
   ['Can I enter six Pokémon?', 'Yes. Enter the current defensive typing for up to six team members. Use the exact regional or alternate form that will enter battle.'],
-  ['Does this calculate offensive move coverage?', 'Yes. Select Offensive move coverage and choose up to four move types. Each of the 18 single-type defenders is grouped by the highest type multiplier among your selected moves.'],
+  ['Does this calculate offensive move coverage?', 'Yes. Select Offensive move coverage and choose up to four move types. Check 18 single types and 153 dual types separately. Each defender is grouped by the strongest multiplier among your selected moves.'],
   ['Do abilities and Tera types change the result?', 'Yes. Enter a transformed defensive type when planning a Tera state, and review ability-specific immunities separately because this chart uses standard type relationships.'],
 ];
 
 const title = 'Pokemon Type Coverage Calculator — Team Weakness Checker';
-const description = 'Free Pokemon type coverage calculator for up to six team members. Find shared weaknesses, resistances, immunities, and defensive coverage gaps.';
+const description = 'Check weaknesses across six Pokémon or test four move types against 18 single and 153 dual types. Find coverage gaps and see which move to add.';
 
 export const metadata: Metadata = {
   title,
@@ -105,6 +105,13 @@ export default function Page() {
           <Link href="/types/ice">Ice type weakness</Link>, and{' '}
           <Link href="/types/steel">Steel type weakness</Link>.
           Treat the highlighted gaps as priorities, then consider each teammate&apos;s bulk, speed, recovery, and role.
+        </p>
+
+        <h2>Which dual types resist my moves?</h2>
+        <p>
+          Select Offensive move coverage and try Electric and Ice. Electric fails against Ground, and Water offsets
+          Ground’s Ice weakness. Your best hit against <Link href="/types/water-ground">Water/Ground</Link> is 1×.
+          Add Grass to turn it into a 4× hit. Open a result group to find the other pairs you still cannot hit effectively.
         </p>
 
         <h2>Offensive vs Defensive Coverage</h2>

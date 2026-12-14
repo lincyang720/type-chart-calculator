@@ -98,8 +98,8 @@ export default function Page() {
 
         <h2>Strong Defensive Dual Types</h2>
         <p>
-          Steel/Fairy has only Fire and Ground weaknesses, two immunities, and a broad set of resistances. Water/Ground has
-          just one weakness, although Grass deals 4× damage. A low weakness count does not guarantee the best Pokémon: base
+          Steel/Fairy has only Fire and Ground weaknesses, two immunities, and a broad set of resistances.{' '}
+          <Link href="/types/water-ground">Water/Ground Pokémon</Link> have one weakness, Grass, which deals 4× damage. A low weakness count does not guarantee the best Pokémon: base
           stats, recovery, abilities, movepool, and the rules of the battle format determine whether a typing can consistently
           switch into attacks. The <Link href="/types/steel">Steel type weakness</Link> and{' '}
           <Link href="/types/fairy">Fairy type weakness</Link> guides list the counters and 4× species behind those pairings.
