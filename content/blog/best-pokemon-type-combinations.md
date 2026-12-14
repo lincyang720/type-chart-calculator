@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 title: "Top 10 Best Pokemon Type Combinations for Competitive Battles"
 slug: "best-pokemon-type-combinations"
 date: "2026-01-29"

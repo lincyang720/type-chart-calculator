@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "How to Build a Balanced Pokémon Team for Competitive Play"
 title: "How to Build a Balanced Pokemon Team: Complete Guide for Competitive Play"
 slug: "how-to-build-balanced-pokemon-team"
 date: "2026-01-29"

@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Gigantamax Rillaboom Weaknesses in Pokémon GO Max Battles"
 slug: gigantamax-rillaboom-weakness-pokemon-go
 title: "Gigantamax Rillaboom Weakness Guide: Grass-Type Max Battle Planning"
 description: "A deep Gigantamax Rillaboom matchup guide for Pokémon GO: Grass-type weaknesses, Max Battle team roles, timing decisions, and when type advantage is not enough."

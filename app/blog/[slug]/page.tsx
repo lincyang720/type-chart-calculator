@@ -38,7 +38,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { data } = matter(fileContent);
 
   return {
-    title: `${data.title} | TypeMatchup`,
+    title: data.searchTitle || (data.title.length + ' | TypeMatchup'.length < 70
+      ? `${data.title} | TypeMatchup` : data.title),
     description: data.description || '',
     keywords: data.tags?.join(', ') || '',
     authors: [{ name: data.author || 'TypeMatchup' }],
@@ -164,7 +165,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   );
                 },
                 h1: ({ node, ...props }) => (
-                  <h1 className="text-3xl font-bold mt-8 mb-4" {...props} />
+                  <h2 className="text-2xl font-bold mt-6 mb-3" {...props} />
                 ),
                 h2: ({ node, ...props }) => (
                   <h2 className="text-2xl font-bold mt-6 mb-3" {...props} />
@@ -203,7 +204,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                 ),
               }}
             >
-              {content}
+              {/* The article header already renders the title. Leave leading ## sections intact. */}
+              {content.replace(/^\s*#\s+[^\r\n]+(?:\r?\n|$)/, '')}
             </ReactMarkdown>
           </div>
         </article>

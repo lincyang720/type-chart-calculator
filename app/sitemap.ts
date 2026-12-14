@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticPages = [
     { url: `${baseUrl}/eeveelutions` },
+    { url: `${baseUrl}/assistant`, lastModified: '2026-12-14T06:54:42Z' },
     {
       url: baseUrl,
       // Omit lastModified when the page has no tracked content date.
@@ -129,7 +130,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
 
   const blogPages: MetadataRoute.Sitemap = getBlogPosts().map(post => {
-    const contentDate = post.updated || post.date;
+    const contentDate = [post.updated, post.date, post.seoUpdated]
+      .filter((date): date is string => !!date && !Number.isNaN(Date.parse(date)))
+      .sort((a,b) => Date.parse(b) - Date.parse(a))[0];
     const lastModified = contentDate ? new Date(contentDate) : null;
 
     return {

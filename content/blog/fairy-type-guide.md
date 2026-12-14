@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Fairy Type Pokémon Guide to Weaknesses and Resistances"
 title: "Fairy Type Guide - Why Fairy is the Best Defensive Type in Pokemon"
 slug: "fairy-type-guide"
 date: "2026-03-07"

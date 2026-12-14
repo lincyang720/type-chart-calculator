@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Pokémon Pokopia Feebas Event Dates, Steps and Type Matchups"
 slug: pokemon-pokopia-type-chart
 title: "Pokémon Pokopia Feebas Event: Dates, Steps, and Water-Type Matchups"
 description: "Historical dates and requirements for Pokémon Pokopia's Fetching Scales for Feebas event, plus standard Water-type weakness context for Feebas and Milotic."

@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 slug: pokemon-type-chart-attack-vs-defense-direction
 title: "Pokémon Type Chart: Why Attack and Defense Are Not Reversible"
 description: "The Pokémon type chart is directional: 75 of 153 distinct type pairs have different multipliers when attack and defense are reversed. Check 10 verified examples and avoid reading the chart backward."

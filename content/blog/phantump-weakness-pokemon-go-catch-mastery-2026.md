@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 slug: phantump-weakness-pokemon-go-catch-mastery-2026
 title: "Phantump Weakness in Pokémon GO: Ghost/Grass Catch Mastery Guide"
 description: "Review Pokémon GO’s Phantump Catch Mastery as a historical event and use a clear Ghost/Grass weakness chart for future matchup planning."

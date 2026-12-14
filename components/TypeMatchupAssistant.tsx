@@ -91,7 +91,8 @@ function classifyQuestion(text: string) {
   return 'unresolved';
 }
 
-export default function TypeMatchupAssistant() {
+export default function TypeMatchupAssistant({standalone = false}: {standalone?: boolean}) {
+  const Heading = standalone ? 'h1' : 'h2';
   const [question, setQuestion] = useState('');
   const [submitted, setSubmitted] = useState('What is Charizard weak to?');
   const answer = useMemo(() => getAnswer(submitted), [submitted]);
@@ -124,7 +125,7 @@ export default function TypeMatchupAssistant() {
     <section className="rounded-xl border-2 border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50 p-5 shadow-sm sm:p-7" aria-labelledby="type-matchup-assistant-title">
       <div className="mb-5">
         <p className="text-sm font-semibold uppercase tracking-wide text-purple-700">Restricted AI assistant</p>
-        <h2 id="type-matchup-assistant-title" className="mt-1 text-2xl font-bold text-gray-900">Ask about a Pokémon matchup</h2>
+        <Heading id="type-matchup-assistant-title" className="mt-1 text-2xl font-bold text-gray-900">Ask about a Pokémon matchup</Heading>
         <p className="mt-2 text-gray-700">Answers are calculated from TypeMatchup&apos;s type chart and Pokémon data. It does not invent moves, abilities, or battle advice.</p>
       </div>
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">

@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Pokémon Type Chart Changes from Gen 1 to Gen 9"
 slug: type-chart-evolution
 title: "Pokemon Type Chart Evolution: How Type Effectiveness Changed from Gen 1 to Gen 9"
 description: "Complete history of Pokemon type chart changes across all generations. Learn how Steel, Dark, and Fairy types reshaped the meta, plus all effectiveness adjustments from 1996 to 2024."

@@ -68,6 +68,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Retire the old standalone card in favor of the active social image.
+      { source: '/og-image.svg', destination: '/og-image.png', statusCode: 301 },
       // P1: Consolidate duplicate type-chart pages to resolve cannibalization
       {
         source: '/pokemon/pokemon-type-chart',

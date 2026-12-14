@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Water/Ground vs Steel/Fairy vs Dragon/Ground Team Cores"
 slug: water-ground-vs-steel-fairy-vs-dragon-ground
 title: "Water/Ground vs Steel/Fairy vs Dragon/Ground: Which Core to Start With"
 description: "Choose a first core among Water/Ground, Steel/Fairy, and Dragon/Ground using the Gen 6–9 chart, the 4× holes, and the Ground, Grass, and Ice attacks you actually face."

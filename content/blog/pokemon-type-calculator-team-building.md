@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 slug: pokemon-type-calculator-team-building
 title: "Pokemon Type Calculator: Step-by-Step for Team Building"
 description: "Build a six-Pokémon team with a type calculator. One Garchomp core shows the coverage gaps, the shared weaknesses, and why Rotom-Wash replaces Gyarados."

@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Pokémon STAB Calculator Guide and Damage Examples"
 slug: stab-calculator-guide
 title: "STAB Calculator Guide: How Same-Type Attack Bonus Works in Pokemon"
 description: "Complete guide to STAB (Same-Type Attack Bonus) in Pokemon. Learn how STAB multipliers work, calculate damage, and optimize your team with our STAB calculator."

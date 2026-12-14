@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default function AssistantPage() {
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8 sm:py-12">
-      <TypeMatchupAssistant />
+      <TypeMatchupAssistant standalone />
       <article className="prose mt-10 max-w-none text-gray-700">
         <h2>What this assistant can answer</h2>
         <p>Ask about a Pokémon, one type, or a dual-type combination. The assistant returns chart-based weaknesses, resistances, immunities, and super-effective targets.</p>
