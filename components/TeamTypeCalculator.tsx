@@ -1,5 +1,7 @@
 'use client';
 
+import { useToolUsage } from '@/lib/useToolUsage';
+
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { TypeSymbol } from './TypeSymbol';
@@ -9,7 +11,7 @@ import { formatTypeList } from '@/lib/typeLabels';
 import { calculateMultiplier } from '@/lib/typeCalculations';
 import { TypeId } from '@/lib/types';
 import typesData from '@/data/types.json';
-import pokemonData from '@/data/pokemon.json';
+import { findPokemon, restorePokemon, searchRoster } from '@/lib/teamRoster';
 
 const ALL_TYPES: TypeId[] = [
   'normal', 'fire', 'water', 'electric', 'grass', 'ice',
@@ -36,17 +38,8 @@ function getTypeName(typeId: TypeId) {
   return typesData.types.find(type => type.id === typeId)?.name ?? typeId;
 }
 
-const SHAREABLE_POKEMON = [
-  ...pokemonData.pokemon,
-  { id: 'klefki', name: 'Klefki', types: ['steel', 'fairy'] },
-];
-
-function findPokemon(name: string) {
-  const query = name.trim().toLowerCase();
-  return SHAREABLE_POKEMON.find(pokemon => pokemon.name.toLowerCase() === query);
-}
-
 export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepDemoPartners?: boolean }) {
+  const usage = useToolUsage(keepDemoPartners ? 'defense' : 'team');
   const [team, setTeam] = useState<TeamMember[]>(INITIAL_TEAM);
   const [shareUrl, setShareUrl] = useState('');
   const [shareStatus, setShareStatus] = useState('');
@@ -61,8 +54,7 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
           const [primary, secondary, id] = slot.split('.');
           const type1 = ALL_TYPES.find(type => type === primary) ?? '';
           const type2 = type1 && secondary !== type1 ? ALL_TYPES.find(type => type === secondary) ?? '' : '';
-          const pokemon = SHAREABLE_POKEMON.find(entry => entry.id === id);
-          const name = pokemon?.types[0] === type1 && (pokemon.types[1] ?? '') === type2 ? pokemon.name : '';
+          const name = restorePokemon(id ?? '', type1, type2)?.name ?? '';
           return { name, type1, type2 };
         });
         if (restored.some(member => member.type1)) {
@@ -84,35 +76,31 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
     } : keepDemoPartners ? member : { name: '', type1: '', type2: '' }));
   }, [keepDemoPartners]);
 
-  const updateMember = (index: number, field: keyof TeamMember, value: TypeId | '') => {
-    setTeam(current => current.map((member, memberIndex) => {
-      if (memberIndex !== index) return member;
-
-      if (field === 'type1') {
-        return {
-          ...member,
-          name: '',
-          type1: value,
-          type2: value === '' || member.type2 === value ? '' : member.type2,
-        };
-      }
-
-      return { ...member, type2: value };
-    }));
+  const replaceMember = (index: number, member: TeamMember) => {
+    usage.edited(Boolean(member.type1));
+    setShareUrl('');
+    setShareStatus('');
+    setTeam(current => current.map((old, i) => i === index ? member : old));
   };
 
-  const updatePokemonName = (index: number, name: string) => {
+  function updateMember(index: number, field: 'type1' | 'type2', value: TypeId | '') {
+    const member = team[index];
+    const primary = field === 'type1' ? value : member.type1;
+    const secondary = field === 'type2' ? value : member.type2;
+    replaceMember(index, {
+      name: '', type1: primary, type2: !primary || secondary === primary ? '' : secondary,
+    });
+  }
+
+  function updatePokemonName(index: number, name: string) {
     const pokemon = findPokemon(name);
-    setTeam(current => current.map((member, memberIndex) => {
-      if (memberIndex !== index) return member;
-      if (!pokemon) return { ...member, name };
-      return {
-        name: pokemon.name,
-        type1: pokemon.types[0] as TypeId,
-        type2: (pokemon.types[1] as TypeId | undefined) ?? '',
-      };
-    }));
-  };
+    // Never silently analyze the previous occupant while the new name is incomplete.
+    replaceMember(index, {
+      name: pokemon?.name ?? name,
+      type1: (pokemon?.types[0] as TypeId | undefined) ?? '',
+      type2: (pokemon?.types[1] as TypeId | undefined) ?? '',
+    });
+  }
 
   const shareTeam = async () => {
     const slots = team.map(({ name, type1, type2 }) => {
@@ -123,6 +111,7 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
     });
     const url = new URL('/pokemon/team-calculator', window.location.origin);
     url.hash = new URLSearchParams({ team: slots.join(',') }).toString();
+    usage.action('share');
     setShareUrl(url.href);
     try {
       await navigator.clipboard.writeText(url.href);
@@ -162,7 +151,7 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h2 className="text-2xl font-bold">Build Your Team</h2>
-            <p className="text-gray-600 mt-1">Search a Pokémon to fill its types automatically, or choose types manually.</p>
+            <p className="text-gray-600 mt-1">Choose a Pokémon and its form, or set types manually. Check 1,025 species and regional forms.</p>
           </div>
           <button
             type="button"
@@ -174,13 +163,29 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
           </button>
           <button
             type="button"
-            onClick={() => setTeam(team.map(() => ({ name: '', type1: '', type2: '' })))}
+            onClick={() => {
+              usage.edited(false);
+              setShareUrl('');
+              setShareStatus('');
+              setTeam(team.map(() => ({ name: '', type1: '', type2: '' })));
+            }}
             className="text-sm font-semibold text-blue-700 hover:underline"
           >
             Clear team
           </button>
         </div>
 
+        {activeTeam.length > 0 && (
+          <button type="button" onClick={() => {
+            const report = document.getElementById('team-report');
+            report?.focus({ preventScroll: true });
+            report?.scrollIntoView({ block: 'start' });
+          }} className="mb-3 flex w-full text-left min-h-11 flex-wrap items-center justify-between gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700">
+            <span>{activeTeam.length}/6 · {unguardedThreats.length ? 'No resistance to ' + unguardedThreats.map(row => getTypeName(row.attackingType)).join(', ') : 'All weaknesses covered'}</span>
+            <span className="underline">View full report ↓</span>
+          </button>
+        )}
+        <p className="mb-3 text-sm"><Link href="/team-builder" className="font-semibold text-blue-700 underline">Import a Pokémon Showdown team →</Link></p>
         <p role="status" className="text-sm text-gray-700">{shareStatus}</p>
         {shareUrl && (
           <input
@@ -202,12 +207,16 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
               <label className="sr-only" htmlFor={`team-pokemon-${index}`}>Member {index + 1} Pokémon name</label>
               <input
                 id={`team-pokemon-${index}`}
-                list="team-pokemon-names"
+                list={`team-pokemon-names-${index}`} autoComplete="off"
                 value={member.name}
                 onChange={event => updatePokemonName(index, event.target.value)}
+                aria-describedby={member.name.trim() && !member.type1 ? 'unknown-slot-' + index : undefined}
                 placeholder="Pokémon"
                 className="w-full min-h-11 px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-blue-500"
               />
+              <datalist id={`team-pokemon-names-${index}`}>
+                {searchRoster(member.name).map(p => <option key={p.id} value={p.name} />)}
+              </datalist>
               <label className="sr-only" htmlFor={`team-primary-${index}`}>Member {index + 1} primary type</label>
               <select
                 id={`team-primary-${index}`}
@@ -231,17 +240,19 @@ export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepD
                   <option key={type} value={type} disabled={type === member.type1}>{getTypeName(type)}</option>
                 ))}
               </select>
+              {member.name.trim() && !member.type1 && (
+                <p id={'unknown-slot-' + index} className="col-span-full text-sm text-gray-600">
+                  No exact match yet. Choose a listed Pokémon or set its types manually. This slot is excluded until then.
+                </p>
+              )}
             </div>
           ))}
-          <datalist id="team-pokemon-names">
-            {SHAREABLE_POKEMON.map(pokemon => <option key={pokemon.id} value={pokemon.name} />)}
-          </datalist>
         </div>
       </section>
 
-      <section aria-live="polite" className="bg-white border border-gray-200 rounded-lg p-4 sm:p-6 shadow-sm">
+      <section id="team-report" tabIndex={-1} aria-live="polite" className="scroll-mt-24 bg-white border border-gray-200 rounded-lg p-4 sm:p-6 shadow-sm">
         <h2 className="text-2xl font-bold mb-2">Team Weakness Analysis</h2>
-        <p className="text-gray-600 mb-6">
+        <p ref={usage.target} className="text-gray-600 mb-6">
           Analyzing {activeTeam.length} of 6 team slots. A weakness means that member takes 2x or 4x damage.
         </p>
 

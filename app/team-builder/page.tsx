@@ -6,7 +6,7 @@ import type { TypeId } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: 'Pokemon Team Builder',
-  description: 'Build a six-Pokémon team with a searchable roster and instantly check the 18-type weakness matrix, resistances, immunities, and missing defensive coverage.',
+  description: 'Import a Pokémon Showdown team or search 1,025 species and alternate forms. Check shared weaknesses, resistances and defensive gaps across all 18 types.',
   alternates: { canonical: '/team-builder' },
   openGraph: {
     title: 'Pokemon Team Builder',
@@ -41,6 +41,7 @@ export default function TeamBuilderPage() {
         <h2 className="text-2xl font-bold text-gray-900">How the team matrix works</h2>
         <p>Pick up to six Pokémon. For each incoming attack type, the tool multiplies the selected Pokémon’s defensive types using the site’s existing type chart. The matrix shows each member’s damage multiplier and totals how many members take 2× or 4× damage, resist, or are immune.</p>
         <p>Coverage gaps highlight attack types where at least one Pokémon is weak and no teammate has a resistance or immunity. This is a typing overview, not a full battle prediction. Abilities, held items, moves and competitive legality are not assessed.</p>
+        <p>Species and form typings are based on the <a className="underline" href="https://play.pokemonshowdown.com/data/pokedex.json">Pokémon Showdown Pokédex</a>. Only the selected form is evaluated. For example, Zacian is Fairy and Zacian-Crowned is Fairy/Steel.</p>
         <p>Need manual type combinations? Visit the <Link href="/pokemon/team-calculator" className="font-semibold text-blue-700 underline">Pokemon Team Calculator</Link>, or use the <Link href="/pokemon/type-chart" className="font-semibold text-blue-700 underline">Pokemon Type Chart</Link> for every type matchup.</p>
       </section>
     </main>

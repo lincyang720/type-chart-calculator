@@ -1,5 +1,7 @@
 'use client';
 
+import { useToolUsage } from '@/lib/useToolUsage';
+
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { TypeId } from '@/lib/types';
@@ -24,6 +26,7 @@ function getCombinationSlug(type1: TypeId, type2: TypeId) {
 }
 
 export default function DualTypeCalculator() {
+  const usage = useToolUsage('matchup');
   // Default to Fire/Flying (like Charizard) as an example
   const [type1, setType1] = useState<TypeId>('fire');
   const [type2, setType2] = useState<TypeId | ''>('flying');
@@ -44,7 +47,9 @@ export default function DualTypeCalculator() {
     }
   }, []);
 
-  const selectTypes = (nextType1: TypeId, nextType2: TypeId | '') => {
+  const selectTypes = (nextType1: TypeId, nextType2: TypeId | '', reset = false) => {
+    if (reset) usage.edited(false);
+    else if (nextType1 !== type1 || nextType2 !== type2) usage.edited();
     setType1(nextType1);
     setType2(nextType2);
     const url = new URL(window.location.href);
@@ -139,7 +144,7 @@ export default function DualTypeCalculator() {
         <section className="tm-panel tm-choose" aria-label="Select defending types">
           <div className="tm-panel-head">
             <h2><Layers3/>Defending types</h2>
-            <button className="tm-action" onClick={() => selectTypes('fire','flying')}><RotateCcw/>Reset</button>
+            <button className="tm-action" onClick={() => selectTypes('fire','flying', true)}><RotateCcw/>Reset</button>
           </div>
           <p className="tm-help">Select up to two types. Pick a third to start a new pair.</p>
           <p className="tm-immediate" aria-hidden="true">
@@ -174,7 +179,7 @@ export default function DualTypeCalculator() {
             {type2 && <><span>+</span><TypeBadge typeId={type2} size="lg"/></>}
             <span className="sr-only">{biggest ? formatTypeList(biggest.types) + ' deal ' + biggest.factor + ' damage.' : 'No weaknesses'}</span>
           </div>
-          <div className="tm-rowset">
+          <div ref={usage.target} className="tm-rowset">
             {rows.map(({factor, title, types, tone}) => (
               <div className={'tm-factor ' + tone} key={factor}>
                 <h3><strong>{factor}</strong>{title}</h3>
@@ -249,7 +254,7 @@ export default function DualTypeCalculator() {
                 Open the complete combination guide →
               </Link>
             )}
-            <Link href={`/pokemon/team-calculator?type1=${type1}${type2 ? `&type2=${type2}` : ''}`} className="text-blue-700 hover:underline">
+            <Link onClick={() => usage.action('open_team')} href={`/pokemon/team-calculator?type1=${type1}${type2 ? `&type2=${type2}` : ''}`} className="text-blue-700 hover:underline">
               Check this type in a full team →
             </Link>
           </div>

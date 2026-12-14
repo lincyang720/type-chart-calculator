@@ -1,0 +1,23 @@
+# Reading tool events
+
+The existing GA4 loader must be present and analytics permitted at the time of use. There is no separate tracker, storage, identity, custom data dimension, command to grant consent or replay of past inputs. Custom names combine the tool and stage. Neither the input text nor the full URL is part of the custom payload. Standard GA configuration remains unchanged.
+
+| Prefix | Widget |
+| --- | --- |
+| matchup | Type calculator on its host page |
+| team | Standalone team calculator |
+| builder | Named team builder |
+| defense | Defensive mode of the coverage calculator |
+| moves | Offensive mode of the coverage calculator |
+| matrix | Interactive type chart |
+| dual | Explicit selection on the dual chart |
+| water_ground | Species or attack selection on the Water/Ground guide |
+
+Each stage fires at most once per mounted widget. A reload can count again. Opening a preset, viewing a demo, navigation alone, empty results and re-rendering do not create a result.
+
+* **result** follows an explicit valid edit when the updated report renders. An exact name typed on the way to a longer form can also render a result.
+* **visible** indicates at least half of the observed summary element entered a visible tab's viewport after an edit. It does not imply reading or dwell time. For the team calculator it refers to the full report section's introduction, below the six slots.
+* **refine** is a later valid edit during the same mount, even if the user has not scrolled to the first report.
+* Independent actions include builder_import (user confirmed), team_share or defense_share (share link generated), moves_add_suggestion, matrix_swap, matrix_print (button only), dual_filter, dual_open_guide, matchup_open_team and water_ground_open_team.
+
+Use GA event counts by event name and page path. Compare visible/result and refine/result separately, and compare builder_import to builder_result as an adoption indicator. For rates per organic landing session use GA session segments with identical source, device, dates and landing page. Never divide event counts by GSC clicks or ad impressions. If data is absent or thresholded, mark it unavailable. A successful stub or browser test is not proof of production ingestion.

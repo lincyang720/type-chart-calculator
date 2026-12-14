@@ -1,5 +1,7 @@
 'use client';
 
+import { useToolUsage } from '@/lib/useToolUsage';
+
 import Link from 'next/link';
 import { useState } from 'react';
 import { calculateMultiplier } from '@/lib/typeCalculations';
@@ -20,6 +22,7 @@ const roster = [
 ];
 
 export default function WaterGroundGuide() {
+  const usage = useToolUsage('water_ground');
   const [member, setMember] = useState(roster[3]);
   const [move, setMove] = useState<TypeId | 'freeze-dry'>('grass');
   const freeze = move === 'freeze-dry';
@@ -35,7 +38,7 @@ export default function WaterGroundGuide() {
           {roster.map(entry => (
             <button key={entry.name} type="button" aria-pressed={entry === member}
               className="flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 px-2 text-left text-sm font-semibold hover:bg-gray-50 aria-pressed:border-[var(--accent)] aria-pressed:bg-[var(--soft)] aria-pressed:text-[var(--accent)]"
-              onClick={() => setMember(entry)}>
+              onClick={() => { if (member !== entry) usage.edited(); setMember(entry); }}>
               <span aria-hidden="true" className="hidden text-xs text-gray-500 sm:inline">{entry.dex}</span>
               {entry.name}
             </button>
@@ -50,11 +53,11 @@ export default function WaterGroundGuide() {
           <h2 className="text-xl font-bold">Will this move work?</h2>
           <label htmlFor="water-ground-attack" className="block mt-3 text-sm">Attack against {member.name}</label>
           <select id="water-ground-attack" className="mt-2 w-full min-h-11 border px-3"
-            value={move} onChange={e => setMove(e.target.value as typeof move)}>
+            value={move} onChange={e => { usage.edited(); setMove(e.target.value as typeof move); }}>
             {TYPE_ORDER.map(id => <option key={id} value={id}>{displayType(id)}</option>)}
             <option value="freeze-dry">Freeze-Dry (Ice move)</option>
           </select>
-          <div className="mt-3" role="status">
+          <div ref={usage.target} className="mt-3" role="status">
             <strong className="text-lg">Base matchup · {formatChartMultiplier(water * ground)}</strong>
             <p className="text-sm text-gray-700">{formatChartMultiplier(water)} against Water × {formatChartMultiplier(ground)} against Ground.
               {freeze && ' Freeze-Dry treats Water as weak to Ice.'}</p>
@@ -66,7 +69,7 @@ export default function WaterGroundGuide() {
         <section className="rounded-lg bg-white p-4 sm:p-6">
           <h2 className="text-xl font-bold">Who covers the Grass weakness?</h2>
           <p className="my-3 text-sm text-gray-700">Flying/Steel takes ¼× from Grass. Water/Ground covers both of its weaknesses by resisting Fire and blocking Electric.</p>
-          <a className="block text-center rounded-lg bg-blue-700 hover:bg-blue-800 px-3 py-3 text-white font-semibold" href="/pokemon/team-calculator#team=water.ground.,flying.steel.,,,,">Try this pair in the team calculator →</a>
+          <a onClick={() => usage.action('open_team')} className="block text-center rounded-lg bg-blue-700 hover:bg-blue-800 px-3 py-3 text-white font-semibold" href="/pokemon/team-calculator#team=water.ground.,flying.steel.,,,,">Try this pair in the team calculator →</a>
         </section>
       </div>
     </div>

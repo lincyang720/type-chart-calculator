@@ -1,5 +1,7 @@
 'use client';
 
+import { useToolUsage } from '@/lib/useToolUsage';
+
 import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import TypeBadge from '@/components/TypeBadge';
@@ -11,6 +13,7 @@ import { TYPE_ORDER as ALL_TYPES, displayType } from '@/lib/typeLabels';
 type SortMode = 'chart' | 'fewest' | 'most';
 
 export default function DualTypeExplorer() {
+  const usage = useToolUsage('dual');
   const [required, setRequired] = useState<TypeId | ''>('');
   const result = useRef<HTMLElement>(null);
   const [sort, setSort] = useState<SortMode>('chart');
@@ -36,7 +39,7 @@ export default function DualTypeExplorer() {
 
   return (
     <div className="space-y-6 tm-chart">
-      <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
+      <section onChange={() => { usage.action('filter'); usage.edited(false); }} className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
         <div className="grid grid-cols-2 gap-2 text-sm md:text-base lg:grid-cols-4 lg:items-end">
           <label className="font-semibold text-gray-800">Include type
             <select value={required} onChange={e => setRequired(e.target.value as TypeId | '')} className="mt-2 block min-h-11 w-full min-w-0 border px-1 sm:px-3">
@@ -56,7 +59,7 @@ export default function DualTypeExplorer() {
       </section>
 
       {!active && <p role="status">No combinations match. Try clearing a filter.</p>}
-      {active && <section ref={result} tabIndex={-1} aria-label="Selected combination" className="scroll-mt-24 rounded-xl border-2 border-blue-300 bg-blue-50 p-5 sm:p-6" aria-live="polite">
+      {active && <section ref={node => { result.current = node; usage.target(node); }} tabIndex={-1} aria-label="Selected combination" className="scroll-mt-24 rounded-xl border-2 border-blue-300 bg-blue-50 p-5 sm:p-6" aria-live="polite">
         <div className="flex flex-wrap items-center gap-3"><TypeBadge typeId={active.first} size="lg" /><TypeBadge typeId={active.second} size="lg" /><h2 className="text-2xl font-bold">Selected combination</h2></div>
         <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5 text-sm">
           <div><strong className="text-red-800">4× weak</strong><p>{names(active.result.quadrupleWeak)}</p></div>
@@ -66,7 +69,7 @@ export default function DualTypeExplorer() {
           <div><strong className="text-gray-800">Immune</strong><p>{names(active.result.immune)}</p></div>
         </div>
         {pokemon.length > 0 && <p className="mt-5"><strong>Pokémon with this typing:</strong> {pokemon.map((item, index) => <span key={item.id}>{index > 0 && ', '}<Link className="text-blue-700 hover:underline" href={`/pokemon/${item.id}`}>{item.name}</Link></span>)}</p>}
-        <p className="mt-3"><Link prefetch={false} className="font-semibold text-blue-700 underline" href={`/types/${active.slug}`}>
+        <p className="mt-3"><Link onClick={() => usage.action('open_guide')} prefetch={false} className="font-semibold text-blue-700 underline" href={`/types/${active.slug}`}>
           {displayType(active.first)}/{displayType(active.second)} weakness guide →
         </Link></p>
         <Link href={`/?type1=${active.first}&type2=${active.second}#calculator`} className="mt-5 inline-flex rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800">Calculate this combination’s complete matchup →</Link>
@@ -74,6 +77,7 @@ export default function DualTypeExplorer() {
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {combinations.map(row => <button key={row.slug} type="button" aria-pressed={active?.slug === row.slug} onClick={() => {
+          usage.edited();
           setSelected(row.slug);
           requestAnimationFrame(() => {
             result.current?.focus({ preventScroll: true });

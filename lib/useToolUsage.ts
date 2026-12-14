@@ -1,0 +1,79 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+type Tool = 'matchup' | 'team' | 'builder' | 'defense' | 'moves' | 'dual' | 'matrix' | 'water_ground';
+type Action = 'import' | 'print' | 'open_team' | 'open_guide' | 'add_suggestion' | 'share' | 'swap' | 'filter';
+type Stage = 'result' | 'visible' | 'refine' | Action;
+const destination = 'G-37RP6M77TC';
+const cmpActive = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&
+  process.env.NEXT_PUBLIC_ADSENSE_CMP_READY === 'true';
+
+// Use only the existing analytics loader. A tag left behind after revocation is insufficient.
+function sender() {
+  try {
+    const win = window as Window & {
+      gtag?: (...args: unknown[]) => void;
+      googlefc?: { getGoogleConsentModeValues?: () => { analyticsStoragePurposeConsentStatus: number } };
+      'ga-disable-G-37RP6M77TC'?: boolean;
+    };
+    if (!document.getElementById('google-analytics-script') || win['ga-disable-G-37RP6M77TC']) return;
+    const allowed = cmpActive
+      ? win.googlefc?.getGoogleConsentModeValues?.().analyticsStoragePurposeConsentStatus === 1
+      : localStorage.getItem('typematchup-analytics-consent') === 'accepted';
+    if (allowed && typeof win.gtag === 'function') return win.gtag;
+  } catch {
+    // Unavailable storage or CMP must not block the calculator.
+  }
+}
+
+export function useToolUsage(tool: Tool) {
+  const sent = useRef(new Set<Stage>());
+  const [revision, setRevision] = useState(0);
+  const report = useRef<HTMLElement | null>(null);
+  const processed = useRef(0);
+  const target = (node: HTMLElement | null) => { report.current = node; };
+
+  // Event names encode the tool so standard GA event reports need no custom dimensions.
+  function once(stage: Stage) {
+    if (sent.current.has(stage)) return;
+    const track = sender();
+    if (!track) return;
+    try {
+      track('event', tool + '_' + stage, {
+        send_to: destination,
+        page_location: location.origin + location.pathname,
+        page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+      });
+      sent.current.add(stage);
+    } catch {
+      // Tracking is optional.
+    }
+  }
+
+  // Call only from deliberate edits. Never backfill an edit made without consent.
+  function edited(valid = true) {
+    if (valid && sender()) setRevision(n => n + 1);
+    else setRevision(0);
+  }
+
+  useEffect(() => {
+    const node = report.current;
+    if (processed.current !== revision) {
+      processed.current = revision;
+      if (revision && node) once(sent.current.has('result') ? 'refine' : 'result');
+    }
+    if (!revision || !node) return;
+    if (!sent.current.has('result') || sent.current.has('visible') || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.intersectionRatio >= 0.5)) {
+        if (document.visibilityState === 'visible') once('visible');
+        observer.disconnect();
+      }
+    }, { threshold: 0.5 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [revision, tool]);
+
+  return { edited, target, action: (action: Action) => once(action) };
+}
