@@ -5,8 +5,11 @@ import ConsentSettingsButton from '@/components/ConsentSettingsButton';
 import WebMCPBootstrap from '@/components/WebMCPBootstrap';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL } from '@/lib/seo';
-import { siteNavItems } from '@/lib/siteNav';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter';
 import '../styles/globals.css';
+
+const visualPreview = process.env.NEXT_PUBLIC_VISUAL_PREVIEW === 'true';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -41,11 +44,11 @@ export const metadata: Metadata = {
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: !visualPreview,
+    follow: !visualPreview,
     googleBot: {
-      index: true,
-      follow: true,
+      index: !visualPreview,
+      follow: !visualPreview,
       'max-video-preview': -1,
       'max-image-preview': 'large',
       'max-snippet': -1,
@@ -59,9 +62,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        {process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('tm-theme')==='light')document.documentElement.dataset.theme='light'}catch{}" }} />
+        {!visualPreview && process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&
           process.env.NEXT_PUBLIC_ADSENSE_CMP_READY === 'true' && (
             <script
               async
@@ -69,48 +73,25 @@ export default function RootLayout({
               src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9200275562093244"
             />
           )}
-        <script
-          defer
-          src="https://cloud.umami.is/script.js"
-          data-website-id="d4d8f75a-f4ae-4af4-b352-b44f7001d99c"
-        />
-        <script
-          defer
-          src="https://www.pvuv.ai/f.js"
-          data-site="MXwd43GP"
-          data-api="https://in.pvuv.ai"
-          data-cookieless="always"
-          data-sensors="off"
-        />
+        {!visualPreview && (<>
+          <script
+            defer
+            src="https://cloud.umami.is/script.js"
+            data-website-id="d4d8f75a-f4ae-4af4-b352-b44f7001d99c"
+          />
+          <script
+            defer
+            src="https://www.pvuv.ai/f.js"
+            data-site="MXwd43GP"
+            data-api="https://in.pvuv.ai"
+            data-cookieless="always"
+            data-sensors="off"
+          />
+        </>)}
       </head>
       <body suppressHydrationWarning>
-        <header className="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">
-          <nav aria-label="Primary" className="container mx-auto px-4 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <a href="/" className="shrink-0 text-xl md:text-2xl font-bold hover:opacity-90 transition-opacity">
-                <span>TypeMatchup</span>
-              </a>
-
-              <div className="hidden min-w-0 flex-1 flex-col items-end gap-1 lg:flex">
-                <div className="flex flex-wrap justify-end gap-x-5 gap-y-1 text-base font-semibold">
-                  {siteNavItems.filter(item => item.primary).map(item => (
-                    <a key={item.href} href={item.href} className="whitespace-nowrap hover:underline">
-                      {item.label}
-                    </a>
-                  ))}
-                </div>
-                <div className="flex flex-wrap justify-end gap-x-4 gap-y-1 text-sm text-white">
-                  {siteNavItems.filter(item => !item.primary).map(item => (
-                    <a key={item.href} href={item.href} className="whitespace-nowrap hover:underline">
-                      {item.label}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              <MobileNav />
-            </div>
-          </nav>
+        <header className="tm-header">
+          <MobileNav />
         </header>
 
         <main className="min-h-screen">
@@ -129,7 +110,7 @@ export default function RootLayout({
               <a href="/contact" className="text-gray-200 hover:text-white hover:underline">Contact</a>
               <a href="/support" className="text-gray-200 hover:text-white hover:underline">Support</a>
               <a href="/llms.txt" className="text-gray-200 hover:text-white hover:underline">llms.txt</a>
-              <ConsentSettingsButton />
+              {!visualPreview && <ConsentSettingsButton />}
             </nav>
             <p className="text-sm text-gray-400">
               Independent fan-made calculators and guides. Type matchups follow the current main-series chart (Generation VI–IX).
@@ -140,9 +121,9 @@ export default function RootLayout({
           </div>
         </footer>
 
-        <ConsentPreferences />
+        {!visualPreview && <ConsentPreferences />}
         <WebMCPBootstrap />
-        <ServiceWorkerRegister />
+        {!visualPreview && <ServiceWorkerRegister />}
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+import ToolBanner from '@/components/ToolBanner';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import DualTypeExplorer from '@/components/DualTypeExplorer';
@@ -37,10 +38,8 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="container mx-auto px-4 py-8">
-      <div className="mx-auto mb-8 max-w-5xl">
-        <AssistantEntryCta compact />
-      </div>
+    <div className="container mx-auto px-4 tm-toolmain">
+      <ToolBanner title="Dual Type Chart">Explore all 153 combinations and filter for 4× weaknesses and immunities.</ToolBanner>
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@graph': [
@@ -63,14 +62,8 @@ export default function Page() {
         ],
       }} />
 
-      <header className="mx-auto mb-8 max-w-4xl text-center">
-        <h1 className="text-3xl font-bold sm:text-5xl">Dual Type Chart</h1>
-        <p className="mt-4 text-lg text-gray-700">
-          This Pokémon dual type chart covers every dual-type combination&apos;s weaknesses, resistances, and immunities—sorted and explorable.
-        </p>
-      </header>
-
       <DualTypeExplorer />
+      <div className="mx-auto mt-8 max-w-full"><AssistantEntryCta compact /></div>
 
       <article className="prose mx-auto mt-12 max-w-4xl">
         <h2>What Is a Dual Type Pokemon?</h2>
@@ -151,6 +144,6 @@ export default function Page() {
       </p>
 
       <ToolNetwork current="/dual-type-chart" />
-    </main>
+    </div>
   );
 }

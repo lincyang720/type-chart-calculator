@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import TeamTypeCalculator from './TeamTypeCalculator';
 import TypeBadge from './TypeBadge';
+import { TypeSymbol } from './TypeSymbol';
 import { calculateMultiplier, formatMultiplier } from '@/lib/typeCalculations';
 import { MAX_MOVE_TYPES, nextMoves } from '@/lib/coverageSuggestions';
 import { displayType, formatTypeList, TYPE_ORDER } from '@/lib/typeLabels';
@@ -50,7 +51,7 @@ function MoveCoverage() {
                 onChange={() => toggleMove(type)}
                 className="accent-blue-700"
               />
-              {displayType(type)}
+              <TypeSymbol id={type}/>{displayType(type)}
             </label>
           ))}
         </div>
@@ -111,7 +112,7 @@ export default function TypeCoverageCalculator() {
 
   return (
     <>
-      <fieldset className="mb-4">
+      <fieldset className="mb-4 tm-modes">
         <legend className="sr-only">Coverage mode</legend>
         <div className="flex flex-wrap gap-2">
           {modes.map(({ id, label }) => (

@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { TypeId } from '@/lib/types';
 import { calculateDualTypeWeaknesses, calculateMultiplier, formatMultiplier } from '@/lib/typeCalculations';
 import TypeBadge from './TypeBadge';
+import { ArrowUpRight, Check, ChevronDown, Copy, Layers3, RotateCcw, Shield } from 'lucide-react';
+import { TypeSymbol, typeStyle } from './TypeSymbol';
+import { displayType, formatTypeList } from '@/lib/typeLabels';
 import typesData from '@/data/types.json';
 import pokemonData from '@/data/pokemon.json';
 
@@ -96,23 +99,6 @@ export default function DualTypeCalculator() {
       .slice(0, 9);
   })();
 
-  const renderTypeList = (types: TypeId[], label: string, multiplier: string, bgColor: string) => {
-    if (types.length === 0) return null;
-
-    return (
-      <div className="mb-4">
-        <h3 className={`text-lg font-semibold mb-2 ${bgColor} text-white px-3 py-2 rounded`}>
-          {label} ({multiplier})
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          {types.map(typeId => (
-            <TypeBadge key={typeId} typeId={typeId} />
-          ))}
-        </div>
-      </div>
-    );
-  };
-
   const quickExamples = [
     { name: 'Fire/Flying', type1: 'fire' as TypeId, type2: 'flying' as TypeId },
     { name: 'Water/Ground', type1: 'water' as TypeId, type2: 'ground' as TypeId },
@@ -130,124 +116,84 @@ export default function DualTypeCalculator() {
     window.setTimeout(() => setCopyState('idle'), 2000);
   };
 
-  return (
-    <div className="w-full max-w-4xl mx-auto">
-      <div className="bg-white rounded-lg shadow-lg p-4 sm:p-6">
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold">Dual Type Calculator</h2>
-            <p className="mt-1 text-sm text-gray-600">
-              Rules: modern main-series type chart. Pokémon GO and older generations may differ.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={copyShareLink}
-            className="min-h-10 shrink-0 rounded-md border border-blue-300 bg-white px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            aria-live="polite"
-          >
-            {copyState === 'copied' ? 'Link copied' : copyState === 'error' ? 'Copy failed' : 'Copy result link'}
-          </button>
-        </div>
+  const toggle = (id: TypeId) => {
+    if (id === type1) {
+      if (type2) selectTypes(type2, '');
+    } else if (id === type2) selectTypes(type1, '');
+    else if (type2) selectTypes(id, '');
+    else selectTypes(type1, id);
+  };
+  const rows = [
+    { factor: '4×', title: 'Very weak', types: weaknesses.quadrupleWeak, tone: 'danger' },
+    { factor: '2×', title: 'Weak', types: weaknesses.doubleWeak, tone: 'warn' },
+    { factor: '½×', title: 'Resistant', types: weaknesses.doubleResist, tone: 'good' },
+    { factor: '¼×', title: 'Very resistant', types: weaknesses.quadrupleResist, tone: 'best' },
+    { factor: '0×', title: 'Immune', types: weaknesses.immune, tone: 'immune' },
+  ];
+  const target = selectedTypes.map(displayType).join(' / ');
+  const biggest = rows.find(row => row.types.length && ['danger','warn'].includes(row.tone));
 
-        {/* Quick Examples */}
-        <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-          <p className="text-sm font-medium text-gray-700 mb-2">Try these popular combinations:</p>
-          <div className="flex flex-wrap gap-2">
-            {quickExamples.map((example) => (
-              <button
-                key={example.name}
-                onClick={() => {
-                  selectTypes(example.type1, example.type2);
-                }}
-                className="min-h-11 px-3 py-2 bg-white border border-blue-300 rounded-md text-sm font-medium text-blue-700 hover:bg-blue-100 transition-colors"
-              >
-                {example.name}
+  return (
+    <div className="tm-calc">
+      <div className="tm-workspace">
+        <section className="tm-panel tm-choose" aria-label="Select defending types">
+          <div className="tm-panel-head">
+            <h2><Layers3/>Defending types</h2>
+            <button className="tm-action" onClick={() => selectTypes('fire','flying')}><RotateCcw/>Reset</button>
+          </div>
+          <p className="tm-help">Select up to two types. Pick a third to start a new pair.</p>
+          <p className="tm-immediate" aria-hidden="true">
+            {biggest ? <><strong>{biggest.factor} weakness</strong> {biggest.types.map(displayType).join(', ')}</> : 'No weaknesses'}
+          </p>
+          <div className="tm-type-grid">
+            {ALL_TYPES.map(id => (
+              <button key={id} type="button" style={typeStyle(id)} aria-pressed={selectedTypes.includes(id)}
+                disabled={!type2 && id === type1} onClick={() => toggle(id)}>
+                <TypeSymbol id={id}/>{displayType(id)}{selectedTypes.includes(id) && <Check size={16}/>}
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-          <div>
-            <label className="block text-sm font-medium mb-2">Primary Type</label>
-            <select
-              value={type1}
-              onChange={(e) => {
-                const nextType = e.target.value as TypeId;
-                selectTypes(nextType, type2 === nextType ? '' : type2);
-              }}
-                className="w-full min-h-11 px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              {ALL_TYPES.map(typeId => {
-                const type = typesData.types.find(t => t.id === typeId);
-                return (
-                  <option key={typeId} value={typeId}>
-                    {type?.name}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">Secondary Type (Optional)</label>
-            <select
-              value={type2}
-              onChange={(e) => selectTypes(type1, e.target.value as TypeId | '')}
-              className="w-full min-h-11 px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">None</option>
-              {ALL_TYPES.map(typeId => {
-                const type = typesData.types.find(t => t.id === typeId);
-                return (
-                  <option key={typeId} value={typeId} disabled={typeId === type1}>
-                    {type?.name}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
-        </div>
-
-        <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-          <h3 className="text-lg font-semibold mb-2">Selected Type Combination:</h3>
-          <div className="flex gap-2">
-            <TypeBadge typeId={type1} size="lg" />
-            {type2 && <TypeBadge typeId={type2 as TypeId} size="lg" />}
-          </div>
-        </div>
-
-        <section className="mb-6 rounded-lg border-2 border-blue-200 bg-blue-50 p-4 sm:p-5" aria-labelledby="matchup-summary-title">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Quick answer</p>
-              <h3 id="matchup-summary-title" className="mt-1 text-xl font-bold text-gray-900">
-                {weaknesses.quadrupleWeak.length > 0
-                  ? `Watch for ${weaknesses.quadrupleWeak.map(typeId => typesData.types.find(type => type.id === typeId)?.name).join(', ')} 4× damage`
-                  : weaknesses.doubleWeak.length > 0
-                    ? `${weaknesses.doubleWeak.length} type weakness${weaknesses.doubleWeak.length === 1 ? '' : 'es'} found`
-                    : 'No damaging type weaknesses found'}
-              </h3>
-              <p className="mt-1 text-gray-700">
-                {weaknesses.quadrupleWeak.length} quadruple weakness{weaknesses.quadrupleWeak.length === 1 ? '' : 'es'}, {weaknesses.doubleWeak.length} standard weakness{weaknesses.doubleWeak.length === 1 ? '' : 'es'}, and {weaknesses.immune.length} immunit{weaknesses.immune.length === 1 ? 'y' : 'ies'}.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 text-sm font-semibold">
-              <Link href={`/assistant?question=${encodeURIComponent(`What beats ${typesData.types.find(type => type.id === type1)?.name}${type2 ? `/${typesData.types.find(type => type.id === type2)?.name}` : ''}`)}`} className="min-h-11 rounded-md bg-purple-700 px-3 py-2 text-white hover:bg-purple-800">Ask assistant</Link>
-              <Link href={`/pokemon/type-chart-with-abilities?type1=${type1}${type2 ? `&type2=${type2}` : ''}`} className="min-h-11 rounded-md border border-blue-300 bg-white px-3 py-2 text-blue-800 hover:bg-blue-100">Check abilities</Link>
-            </div>
+          <div className="tm-presets">
+            <span>Popular pairs</span>
+            <div>{quickExamples.map(example =>
+              <button key={example.name} type="button" onClick={() => selectTypes(example.type1,example.type2)}>
+                {example.name}
+              </button>)}</div>
           </div>
         </section>
-
-        <div className="space-y-4">
-          {renderTypeList(weaknesses.quadrupleWeak, 'Quadruple Weak', '4×', 'bg-red-700')}
-          {renderTypeList(weaknesses.doubleWeak, 'Weak', '2×', 'bg-red-500')}
-          {renderTypeList(weaknesses.doubleResist, 'Resistant', '½×', 'bg-green-500')}
-          {renderTypeList(weaknesses.quadrupleResist, 'Double Resistant', '¼×', 'bg-green-700')}
-          {renderTypeList(weaknesses.immune, 'Immune', '0×', 'bg-gray-600')}
+        <section className="tm-panel tm-results" aria-label="Defensive matchups">
+          <div className="tm-panel-head">
+            <h2><Shield/>Damage taken</h2>
+            <button className="tm-action" type="button" onClick={copyShareLink} aria-live="polite">
+              {copyState === 'copied' ? <Check/> : <Copy/>}
+              {copyState === 'copied' ? 'Copied' : copyState === 'error' ? 'Copy failed' : 'Copy link'}
+            </button>
+          </div>
+          <div className="tm-versus" aria-live="polite">
+            <TypeBadge typeId={type1} size="lg"/>
+            {type2 && <><span>+</span><TypeBadge typeId={type2} size="lg"/></>}
+            <span className="sr-only">{biggest ? formatTypeList(biggest.types) + ' deal ' + biggest.factor + ' damage.' : 'No weaknesses'}</span>
+          </div>
+          <div className="tm-rowset">
+            {rows.map(({factor, title, types, tone}) => (
+              <div className={'tm-factor ' + tone} key={factor}>
+                <h3><strong>{factor}</strong>{title}</h3>
+                <div>{types.length ? types.map(id => <TypeBadge key={id} typeId={id} size="sm"/>) : <span className="tm-none">None</span>}</div>
+              </div>
+            ))}
+          </div>
+          <details className="tm-neutral">
+            <summary><span>1×</span>Neutral ({weaknesses.normal.length})<ChevronDown size={17}/></summary>
+            <div>{weaknesses.normal.map(id => <TypeBadge key={id} typeId={id} size="sm"/>)}</div>
+          </details>
+        </section>
+      </div>
+      <div className="tm-detail">
+        <div className="tm-extra">
+          <p>Modern main-series chart. Pokémon GO and older generations may differ.</p>
+          <Link href={'/assistant?question=' + encodeURIComponent('What beats ' + target + '?')}>Ask assistant <ArrowUpRight size={15}/></Link>
+          <Link href={'/pokemon/type-chart-with-abilities?type1=' + type1 + (type2 ? '&type2=' + type2 : '')}>Check abilities <ArrowUpRight size={15}/></Link>
         </div>
-
         <details className="mt-5 rounded-lg border border-gray-200 bg-gray-50 p-4">
           <summary className="cursor-pointer font-semibold text-gray-800">
             Show multiplier calculations
@@ -281,19 +227,6 @@ export default function DualTypeCalculator() {
             </table>
           </div>
         </details>
-
-        {weaknesses.normal.length > 0 && (
-          <details className="mt-4">
-            <summary className="cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-800">
-              Show Normal Effectiveness Types ({weaknesses.normal.length})
-            </summary>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {weaknesses.normal.map(typeId => (
-                <TypeBadge key={typeId} typeId={typeId} size="sm" />
-              ))}
-            </div>
-          </details>
-        )}
 
         <div className="mt-6 border-t border-gray-200 pt-6">
           <h3 className="text-xl font-bold mb-3">What This Matchup Means</h3>

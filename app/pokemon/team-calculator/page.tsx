@@ -1,3 +1,4 @@
+import ToolBanner from '@/components/ToolBanner';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import TeamTypeCalculator from '@/components/TeamTypeCalculator';
@@ -32,18 +33,9 @@ export const metadata: Metadata = {
 
 export default function PokemonTeamCalculatorPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-5xl mx-auto">
-        <header className="mb-8">
-          <Link href="/pokemon" className="text-blue-700 font-medium hover:underline">
-            ← Pokemon guides
-          </Link>
-          <h1 className="text-3xl sm:text-4xl font-bold mt-4 mb-4">Pokemon Team Calculator</h1>
-          <p className="text-lg text-gray-700 max-w-4xl">
-            Enter the types for up to six Pokemon to find repeated weaknesses and missing defensive answers. The report
-            counts how many team members are weak, resistant, or immune to each of the 18 attack types.
-          </p>
-        </header>
+    <div className="container mx-auto px-4 tm-toolmain">
+      <ToolBanner title="Pokemon Team Calculator">Build a team of up to six and spot shared weaknesses across all 18 types.</ToolBanner>
+      <div className="max-w-full mx-auto">
 
         <TeamTypeCalculator />
 

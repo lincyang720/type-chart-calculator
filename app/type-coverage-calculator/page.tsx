@@ -1,3 +1,4 @@
+import ToolBanner from '@/components/ToolBanner';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import TypeCoverageCalculator from '@/components/TypeCoverageCalculator';
@@ -36,7 +37,8 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 tm-toolmain">
+      <ToolBanner title="Pokemon Type Coverage Calculator">Check your team’s defenses or find the best move to fill a coverage gap.</ToolBanner>
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@graph': [
@@ -59,14 +61,7 @@ export default function Page() {
         ],
       }} />
 
-      <header className="mx-auto mb-8 max-w-4xl text-center">
-        <h1 className="text-3xl font-bold sm:text-5xl">Pokemon Type Coverage Calculator</h1>
-        <p className="mt-4 text-lg text-gray-700">
-          Find weaknesses across a team of up to six, or check which opponents your moves can hit super effectively.
-        </p>
-      </header>
-
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-full">
         <TypeCoverageCalculator />
       </div>
 
@@ -139,6 +134,6 @@ export default function Page() {
       </article>
 
       <ToolNetwork current="/type-coverage-calculator" />
-    </main>
+    </div>
   );
 }
