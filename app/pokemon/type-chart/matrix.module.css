@@ -1,0 +1,61 @@
+.matrix {margin: 0 auto 2rem; font-size:14px}
+.controls,.answer,.legend {display:flex; align-items:center; gap:10px; justify-content:center; flex-wrap:wrap}
+.controls {align-items:end; font-weight:600}
+.controls select,.controls button {display:block; height:44px; padding:0 12px; margin-top:4px; border:1px solid var(--line); border-radius:9px}
+.controls select {width:100%; min-width:150px}
+.controls button {background:var(--panel)}
+.controls button:hover {border-color:var(--accent)}
+.answer {margin:12px auto}
+.answer output {font-size:16px; font-weight:600}
+.answer strong,.legend span {display:inline-block; border-radius:6px; padding:4px 7px; font-weight:600}
+.answer a {color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.legend {gap:5px; margin:0 0 10px;font-size:12px}
+.frame {position:relative; overflow:auto; max-height:clamp(230px,calc(100svh - 380px),710px); border:1px solid var(--line); border-radius:12px}
+.frame table {width:100%;border-collapse:separate;border-spacing:0; font-variant-numeric:tabular-nums}
+.frame td,.frame th {border-right:1px solid var(--line);border-bottom:1px solid var(--line); text-align:center; padding:5px 0;min-width:39px;height:35px}
+.frame th {position:sticky;background:var(--raised); font-weight:600;z-index:1}
+.frame thead th {top:0}
+.frame th:first-child {left:0;min-width:96px;width:96px}
+.frame thead th:first-child {z-index:2;font-size:12px;color:var(--muted)}
+.frame thead span {writing-mode:vertical-rl;transform:rotate(180deg);display:block;margin:auto;white-space:nowrap}
+.matrix [data-factor] {background:var(--panel);color:var(--muted)}
+.matrix [data-factor="0"] {background:var(--soft);color:var(--violet);font-weight:700}
+.matrix [data-factor="2"] {color:var(--hot);background:color-mix(in srgb,var(--hot) 15%,var(--panel));font-weight:700}
+.matrix [data-factor="0.5"] {color:var(--green);background:color-mix(in srgb,var(--green) 13%,var(--panel));font-weight:700}
+.frame [data-active=true] {color:var(--accent);background:var(--soft)}
+.frame [data-selected=true] {outline:2px solid var(--accent);outline-offset:-2px}
+@media (max-width:650px) {
+ .controls {display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:7px;font-size:12px}
+ .controls select {min-width:0;padding:0 5px;font-size:16px}
+ .controls button:last-child {grid-column:1/-1; margin:0;height:34px}
+ .frame {max-height:clamp(220px,calc(100svh - 475px),540px)}
+ .frame th:first-child {min-width:78px}
+ .matrix {font-size:13px}
+ .legend {font-size:11px}
+ .answer {gap:4px}
+ .answer output {font-size:14px;text-align:center}
+}
+@page chart {size:landscape;margin:9mm}
+@media print {
+ :global(html):has(.matrix) {color-scheme:light;background:white}
+ :global(body):has(.matrix) {page:chart;color-scheme:light;background:#fff;color:#111}
+ :global(body):has(.matrix) :global(footer),:global(body):has(.matrix) > :global(header),
+ .chartPage > div > section,.controls,.answer {display:none!important}
+ :global(body):has(.matrix) main {min-height:0}
+ .chartPage,.matrix {margin:0!important;padding:0!important;max-width:none!important}
+ .chartPage h1 {color:#111;font-size:19pt;margin:0 0 4pt}
+ .chartPage p {color:#222;font-size:10pt;margin:0 0 6pt}
+ .frame {border:0;overflow:visible;max-height:none}
+ .frame table {table-layout:fixed;break-inside:avoid}
+ .frame th,.frame td,.frame th:first-child,.frame thead th:first-child {position:static;min-width:0;color:#111;background:white;border:1px solid #999;font-size:9pt;height:6mm;padding:0}
+ .frame th:first-child {width:22mm}
+ .frame thead span {font-size:8pt;margin:1mm auto}
+ .frame th[data-active=true] {background:#fff;color:#111}
+ .frame [data-selected=true] {outline:0}
+ .matrix::after {content:"TypeMatchup   ·   www.typematchup.org/pokemon/type-chart";display:block;text-align:center;margin-top:3mm;font-size:9pt}
+ .matrix [data-factor] {print-color-adjust:exact;-webkit-print-color-adjust:exact;color:#111;background:#fff}
+ .matrix [data-factor="2"] {background:#ffd3d4}
+ .matrix [data-factor="0.5"] {background:#cbf3dd}
+ .matrix [data-factor="0"] {background:#d8dbe2}
+ .legend {margin-bottom:5pt}
+}
