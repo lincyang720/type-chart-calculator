@@ -1,3 +1,4 @@
+import ToolBanner from '@/components/ToolBanner';
 import Link from 'next/link';
 import TypeBadge from '@/components/TypeBadge';
 import { TypeId } from '@/lib/types';
@@ -99,22 +100,10 @@ export default function Home() {
     <>
       <WebApplicationSchema />
       <JsonLd data={homepageFaqSchema} />
-      <div className="container mx-auto px-4 py-6 sm:py-8">
-        {/* Tool-first Hero */}
-        <section className="text-center mb-6 sm:mb-8">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            Pokemon Type Calculator &amp; Weakness Calculator
-          </h1>
-          <p className="text-lg sm:text-xl text-gray-600 mb-6 max-w-3xl mx-auto px-4">
-            Use this Pokémon type calculator to check weaknesses, resistances, immunities, and damage multipliers for any single or dual-type Pokemon combination.
-          </p>
-        </section>
-
-        {/* Interactive Calculator — primary conversion area */}
-        <section id="calculator" className="mb-12 scroll-mt-6">
-          <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-4 sm:p-6 border-2 border-blue-200">
-            <DualTypeCalculator />
-          </div>
+      <ToolBanner title="Pokémon Type Calculator">Pick one or two types to see weaknesses, resistances and immunities.</ToolBanner>
+      <div className="container mx-auto px-4 tm-toolmain">
+        <section id="calculator" className="mb-8 scroll-mt-6">
+          <DualTypeCalculator />
         </section>
 
         <div className="mb-8 text-center">

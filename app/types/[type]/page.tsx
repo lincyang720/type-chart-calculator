@@ -270,7 +270,7 @@ export default async function TypePage({ params }: { params: Promise<{ type: str
           <Link href="/types" className="text-blue-600 hover:underline mb-4 inline-block">
             ← Back to All Types
           </Link>
-          <div className="flex items-center gap-4 mb-4">
+          <div className="flex flex-col items-start sm:flex-row sm:items-center gap-4 mb-4">
             <TypeBadge typeId={typeId} size="lg" />
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">{heading}</h1>
           </div>

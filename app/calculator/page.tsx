@@ -1,3 +1,4 @@
+import ToolBanner from '@/components/ToolBanner';
 import { Metadata } from 'next';
 
 import DualTypeCalculator from '@/components/DualTypeCalculator';
@@ -48,7 +49,8 @@ export const metadata: Metadata = {
 
 export default function CalculatorPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 tm-toolmain">
+      <ToolBanner title="Dual Type Calculator">Choose one or two types to check every damage multiplier.</ToolBanner>
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
@@ -61,13 +63,7 @@ export default function CalculatorPage() {
           },
         })),
       }} />
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 text-center">Dual Type Calculator</h1>
-        <p className="text-lg text-gray-600 mb-8 text-center">
-          Select one or two types to see all weaknesses, resistances, and immunities.
-          Perfect for team building and understanding defensive matchups.
-        </p>
-
+      <div className="mx-auto">
         <DualTypeCalculator />
 
         <p className="mt-5 text-center text-gray-700">
@@ -85,12 +81,12 @@ export default function CalculatorPage() {
           <div className="space-y-4 text-gray-700">
             <div>
               <h3 className="font-semibold text-lg mb-2">Step 1: Select Primary Type</h3>
-              <p>Choose the first type from the dropdown menu. This is required.</p>
+              <p>Select a type from the grid. Use one type for a pure defender.</p>
             </div>
             <div>
               <h3 className="font-semibold text-lg mb-2">Step 2: Add Secondary Type (Optional)</h3>
               <p>
-                Select a second type to calculate dual-type effectiveness. Leave as "None" for single-type calculations.
+                Select a second type to calculate dual-type effectiveness. Tap a selected type again to remove it.
               </p>
             </div>
             <div>

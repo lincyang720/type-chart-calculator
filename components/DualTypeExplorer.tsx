@@ -34,7 +34,7 @@ export default function DualTypeExplorer() {
   const color = (count: number) => count <= 2 ? 'border-green-300 bg-green-50' : count <= 4 ? 'border-yellow-300 bg-yellow-50' : count <= 6 ? 'border-orange-300 bg-orange-50' : 'border-red-300 bg-red-50';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 tm-chart">
       <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
         <div className="grid gap-4 md:grid-cols-3">
           <label className="font-semibold text-gray-800">Sort combinations

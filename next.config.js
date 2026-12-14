@@ -23,7 +23,12 @@ const nextConfig = {
     return [
       {
         source: '/:path*',
-        headers: [{ key: 'Link', value: LINK_HEADER }],
+        headers: [
+          { key: 'Link', value: LINK_HEADER },
+          ...(process.env.NEXT_PUBLIC_VISUAL_PREVIEW === 'true'
+            ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+            : []),
+        ],
       },
       {
         source: '/embed/type-calculator',

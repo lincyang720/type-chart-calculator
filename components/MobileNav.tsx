@@ -1,61 +1,61 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { siteNavItems } from '@/lib/siteNav';
 
 export default function MobileNav() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const location = usePathname();
+  const bar = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => {
+    function outside(event: Event) {
+      if (!bar.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') { setOpen(false); toggle.current?.focus(); }
+    }
+    if (!open) return;
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+
+  function changeTheme() {
+    const html = document.documentElement;
+    html.dataset.theme = html.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('tm-theme', html.dataset.theme); } catch { /* Preference is optional. */ }
+  }
+  const navLink = (item: typeof siteNavItems[number]) => {
+    const active = location === item.href || (location === '/' && item.href === '/calculator');
+    return <a key={item.href} href={item.href} onClick={() => setOpen(false)}
+      aria-current={active ? 'page' : undefined}>{item.label}</a>;
+  };
   return (
-    <>
-      {/* Hamburger Button */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden flex flex-col gap-1.5 p-2"
-        aria-label="Toggle menu"
-      >
-        <span className={`w-6 h-0.5 bg-white transition-transform ${isOpen ? 'rotate-45 translate-y-2' : ''}`}></span>
-        <span className={`w-6 h-0.5 bg-white transition-opacity ${isOpen ? 'opacity-0' : ''}`}></span>
-        <span className={`w-6 h-0.5 bg-white transition-transform ${isOpen ? '-rotate-45 -translate-y-2' : ''}`}></span>
-      </button>
-
-      {/* Mobile Menu Overlay */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
-
-      {/* Mobile Menu */}
-      <div
-        className={`fixed top-0 right-0 h-full w-64 bg-gradient-to-b from-blue-600 to-purple-600 text-white z-50 transform transition-transform duration-300 lg:hidden ${
-          isOpen ? 'translate-x-0' : 'translate-x-full'
-        }`}
-      >
-        <div className="flex justify-end p-4">
-          <button
-            onClick={() => setIsOpen(false)}
-            className="text-white text-2xl"
-            aria-label="Close menu"
-          >
-            ×
-          </button>
+    <nav className="tm-nav" aria-label="Primary" ref={bar}>
+      <a href="/" className="tm-brand"><img src="/favicon.svg" width={36} height={36} alt=""/>Type<span>Matchup</span></a>
+      <div className="tm-links">{siteNavItems.filter(item => item.primary).map(navLink)}</div>
+      <div className="tm-more">
+        <button ref={toggle} type="button" aria-controls="tm-menu" aria-expanded={open} aria-label="More tools and navigation"
+          onClick={() => setOpen(!open)}>
+          <span>More <ChevronDown size={15}/></span>{open ? <X/> : <Menu/>}
+        </button>
+        <div id="tm-menu" hidden={!open}>
+          <div className="tm-mobile-links">{siteNavItems.filter(item => item.primary).map(navLink)}</div>
+          {siteNavItems.filter(item => !item.primary).map(navLink)}
         </div>
-        <nav className="flex flex-col gap-4 px-6">
-          {siteNavItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setIsOpen(false)}
-              className="text-lg font-medium hover:text-blue-200 transition-colors py-2 border-b border-white/20"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
       </div>
-    </>
+      <button className="tm-theme" type="button" onClick={changeTheme} aria-label="Toggle light and dark theme">
+        <Sun size={19}/><Moon size={19}/>
+      </button>
+    </nav>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { TypeSymbol } from './TypeSymbol';
 import TypeBadge from '@/components/TypeBadge';
 import { partnerTypes } from '@/lib/coverageSuggestions';
 import { formatTypeList } from '@/lib/typeLabels';
@@ -155,7 +156,7 @@ export default function TeamTypeCalculator() {
   const partners = activeTeam.length < team.length && unguardedThreats.length ? partnerTypes(analysis) : [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 tm-team">
       <section className="bg-white border border-gray-200 rounded-lg p-4 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
@@ -192,15 +193,18 @@ export default function TeamTypeCalculator() {
 
         <div className="space-y-3">
           {team.map((member, index) => (
-            <div key={index} className="grid gap-3 bg-gray-50 p-3 rounded-lg sm:grid-cols-[7rem_1fr_1fr_1fr] sm:items-center">
-              <span className="font-semibold text-gray-800">Member {index + 1}</span>
+            <div key={index} className="tm-member grid gap-3 bg-gray-50 p-3 rounded-lg sm:grid-cols-[7rem_1fr_1fr_1fr] sm:items-center">
+              <span className="flex items-center gap-2 font-semibold text-gray-800">
+                {member.type1 ? <TypeSymbol id={member.type1}/> : <span className="tm-index" aria-hidden="true">+</span>}
+                Member {index + 1}
+              </span>
               <label className="sr-only" htmlFor={`team-pokemon-${index}`}>Member {index + 1} Pokémon name</label>
               <input
                 id={`team-pokemon-${index}`}
                 list="team-pokemon-names"
                 value={member.name}
                 onChange={event => updatePokemonName(index, event.target.value)}
-                placeholder="Search Pokémon"
+                placeholder="Pokémon"
                 className="w-full min-h-11 px-3 py-2 border border-gray-300 rounded-md bg-white text-gray-900 focus:ring-2 focus:ring-blue-500"
               />
               <label className="sr-only" htmlFor={`team-primary-${index}`}>Member {index + 1} primary type</label>
