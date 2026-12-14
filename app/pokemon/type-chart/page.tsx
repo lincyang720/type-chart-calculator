@@ -2,16 +2,18 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import TypeBadge from '@/components/TypeBadge';
 import { TypeId } from '@/lib/types';
-import { formatMultiplier, calculateMultiplier } from '@/lib/typeCalculations';
+import { calculateMultiplier } from '@/lib/typeCalculations';
 import typesData from '@/data/types.json';
 import JsonLd, { BreadcrumbSchema } from '@/components/SEO/JsonLd';
 import { SITE_URL } from '@/lib/seo';
-import PrintChartButton from './PrintChartButton';
+import MatchupMatrix from './MatchupMatrix';
+import styles from './matrix.module.css';
+import { TYPE_ORDER as ALL_TYPES } from '@/lib/typeLabels';
 import AssistantEntryCta from '@/components/AssistantEntryCta';
 
 export const metadata: Metadata = {
   title: 'Pokemon Type Chart & Type Table — Gen 9 Printable',
-  description: 'Printable Pokemon type chart for Gen 9 Scarlet & Violet. It covers all 18 types, weaknesses, resistances, immunities, Tera Type, and dual-type matchups.',
+  description: 'Pick a move and a defender to check type effectiveness, or print the full 18×18 Pokémon type chart on one page. Includes Gen 9 and Tera Type examples.',
   keywords: 'pokemon type chart, type effectiveness chart, pokemon weakness chart, type matchup chart, gen 9 type chart, scarlet and violet type chart, tera type chart, 2026 type chart, stellar tera, tera blast',
   openGraph: {
     siteName: 'TypeMatchup',
@@ -29,22 +31,6 @@ export const metadata: Metadata = {
     canonical: '/pokemon/type-chart',
   },
 };
-
-const ALL_TYPES: TypeId[] = [
-  'normal', 'fire', 'water', 'electric', 'grass', 'ice',
-  'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug',
-  'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'
-];
-
-function getCellClass(multiplier: number): string {
-  if (multiplier === 0) return 'bg-gray-400 text-white font-bold';
-  if (multiplier === 0.25) return 'bg-green-700 text-white font-bold';
-  if (multiplier === 0.5) return 'bg-green-500 text-white font-bold';
-  if (multiplier === 1) return 'bg-gray-100 text-gray-800';
-  if (multiplier === 2) return 'bg-red-500 text-white font-bold';
-  if (multiplier === 4) return 'bg-red-700 text-white font-bold';
-  return 'bg-gray-100 text-gray-800';
-}
 
 function getTypeName(typeId: TypeId): string {
   return typesData.types.find(type => type.id === typeId)?.name ?? typeId;
@@ -172,82 +158,23 @@ export default function TypeChartPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 print:px-0 print:py-0">
-      <div className="mx-auto mb-8 max-w-5xl print:hidden">
-        <AssistantEntryCta compact />
-      </div>
+    <div className={`container mx-auto px-4 py-6 ${styles.chartPage}`}>
       <JsonLd data={faqSchema} />
       <BreadcrumbSchema items={[
         { name: 'Home', url: SITE_URL },
         { name: 'Pokemon Type Chart', url: `${SITE_URL}/pokemon/type-chart` },
       ]} />
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-center bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-          Pokemon Type Chart 2026 — Gen 9 Scarlet &amp; Violet
-        </h1>
-        <h2>Pokemon typing chart vs type table: the same 18×18 matrix</h2>
-        <p>
-          {"Whether you call it the pokemon typing chart, the type table pokemon players check before a battle, or the pokemon types chart, it's the same 18×18 matrix — 18 defending types down the left column, 18 attacking types across the top row, and the damage multiplier where they meet."}
+        <h1 className="text-3xl sm:text-4xl font-bold mb-2 text-center">Pokémon Type Chart</h1>
+        <p className="text-sm text-gray-600 text-center mb-4">
+          Gen VI–IX · Read the defending type on the left and the attacking move across the top.
         </p>
-        <p className="text-lg text-gray-600 mb-8 text-center max-w-3xl mx-auto">
-          Complete Pokemon type chart for 2026: the Gen 9 type effectiveness matrix for all 18 types in Pokemon Scarlet
-          &amp; Violet, including The Indigo Disk DLC. Rows show the defending type, columns show the attacking type. Find every
-          weakness, resistance, and immunity, plus Tera Type, Tera Blast, and Stellar Tera — or print the chart for quick reference.
+        <MatchupMatrix />
+        <div className="mx-auto mb-6 max-w-5xl print:hidden"><AssistantEntryCta compact /></div>
+        <p className="mb-6 text-center text-gray-700 print:hidden">
+          For a second defending type, try the <Link href="/dual-type-chart" className="text-blue-700 underline">dual type chart</Link>.
+          To choose a stat boost, use the <Link href="/pokemon/nature-chart" className="text-blue-700 underline">Pokémon nature chart</Link>.
         </p>
-        <p className="mb-8 text-center text-gray-700">
-          After checking type damage, use the <Link href="/pokemon/nature-chart" className="font-semibold text-blue-700 hover:underline">Pokemon nature chart</Link> to choose a stat boost for the same build.
-        </p>
-
-        <div className="mb-6 flex justify-center">
-          <PrintChartButton />
-        </div>
-
-        {/* Legend */}
-        <div className="flex flex-wrap justify-center gap-3 mb-6 text-sm">
-          <span className="px-3 py-1 bg-red-700 text-white rounded font-semibold">4× Super Effective</span>
-          <span className="px-3 py-1 bg-red-500 text-white rounded font-semibold">2× Super Effective</span>
-          <span className="px-3 py-1 bg-gray-100 text-gray-800 rounded border">1× Normal</span>
-          <span className="px-3 py-1 bg-green-500 text-white rounded font-semibold">½× Resisted</span>
-          <span className="px-3 py-1 bg-green-700 text-white rounded font-semibold">¼× Resisted</span>
-          <span className="px-3 py-1 bg-gray-400 text-white rounded font-semibold">0× Immune</span>
-        </div>
-
-        {/* Type Chart Matrix */}
-        <div className="overflow-x-auto mb-12 border rounded-lg shadow">
-          <table className="min-w-full text-xs sm:text-sm">
-            <thead>
-              <tr>
-                <th className="sticky left-0 z-10 bg-gray-50 p-2 border min-w-[80px]">Defending ↓ / Attacking →</th>
-                {ALL_TYPES.map(attackingType => {
-                  return (
-                    <th key={attackingType} className="p-2 border min-w-[48px] text-center bg-gray-50">
-                      <TypeBadge typeId={attackingType} size="sm" />
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              {ALL_TYPES.map(defendingType => {
-                return (
-                  <tr key={defendingType}>
-                    <th className="sticky left-0 z-10 bg-gray-50 p-2 border text-left">
-                      <TypeBadge typeId={defendingType} size="sm" />
-                    </th>
-                    {ALL_TYPES.map(attackingType => {
-                      const multiplier = calculateMultiplier(attackingType, [defendingType]);
-                      return (
-                        <td key={`${defendingType}-${attackingType}`} className={`p-2 border text-center ${getCellClass(multiplier)}`}>
-                          {formatMultiplier(multiplier)}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
 
         <section className="mb-12 rounded-lg border border-blue-200 bg-blue-50 p-6 print:hidden" aria-labelledby="printable-type-chart">
           <h2 id="printable-type-chart" className="text-2xl font-bold mb-3">Printable Pokemon Type Chart Quick Reference</h2>
@@ -257,7 +184,7 @@ export default function TypeChartPage() {
             and use the multiplier in the intersecting cell.
           </p>
           <ul className="list-disc list-inside space-y-2 text-gray-700">
-            <li>Red cells show a weakness, green cells show resistance, and gray cells show immunity.</li>
+            <li>Red cells show a weakness, green cells show resistance, and 0× means immunity.</li>
             <li>For a dual-type defender, multiply the two cells instead of choosing only one type.</li>
             <li>This quick reference uses the standard main-series chart; it does not replace game-specific ability, item, or move rules.</li>
           </ul>
@@ -275,8 +202,8 @@ export default function TypeChartPage() {
             <ul className="list-disc list-inside space-y-2">
               <li><strong>2× (red):</strong> The defending type is weak to the attacking type.</li>
               <li><strong>½× (green):</strong> The defending type resists the attacking type.</li>
-              <li><strong>0× (gray):</strong> The defending type is immune to the attacking type.</li>
-              <li><strong>1× (white):</strong> Normal damage with no type advantage.</li>
+              <li><strong>0× (immune):</strong> The defending type is immune to the attacking type.</li>
+              <li><strong>1× (neutral):</strong> Normal damage with no type advantage.</li>
             </ul>
             <p>
               For dual-type Pokemon, multiply the values from both types. A Fire/Flying Pokemon takes 4× damage from
