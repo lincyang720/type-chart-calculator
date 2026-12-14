@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import TypeBadge from '@/components/TypeBadge';
+import { partnerTypes } from '@/lib/coverageSuggestions';
+import { formatTypeList } from '@/lib/typeLabels';
 import { calculateMultiplier } from '@/lib/typeCalculations';
 import { TypeId } from '@/lib/types';
 import typesData from '@/data/types.json';
@@ -150,6 +152,8 @@ export default function TeamTypeCalculator() {
     .sort((a, b) => b.weak - a.weak || (b.resistant + b.immune) - (a.resistant + a.immune));
   const unguardedThreats = threats.filter(result => result.resistant + result.immune === 0);
 
+  const partners = activeTeam.length < team.length && unguardedThreats.length ? partnerTypes(analysis) : [];
+
   return (
     <div className="space-y-8">
       <section className="bg-white border border-gray-200 rounded-lg p-4 sm:p-6 shadow-sm">
@@ -258,6 +262,25 @@ export default function TeamTypeCalculator() {
               <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-6 text-green-900">
                 Every shared weakness has at least one resistance or immunity elsewhere on the team.
               </div>
+            )}
+
+            {partners.length > 0 && (
+              <section aria-label="Partner suggestions" className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
+                <h3 className="font-bold text-blue-950">Which type could fill the next slot?</h3>
+                <p className="mt-1 text-sm text-blue-900">
+                  These single types resist or ignore attacks in your gaps. Shared threats count more.
+                  Watch for weaknesses your current team can’t resist.
+                </p>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+                  {partners.map(({ type, covers, risks }) => (
+                    <li key={type} className="rounded-lg border border-blue-100 bg-white p-3 text-sm">
+                      <TypeBadge typeId={type} size="sm" />
+                      <p className="mt-2 text-green-800"><strong>Covers</strong> {formatTypeList(covers)}</p>
+                      <p className="mt-1 text-gray-700"><strong>Watch for</strong> {formatTypeList(risks)}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
 
             <div className="overflow-x-auto mb-6">

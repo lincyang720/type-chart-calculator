@@ -41,7 +41,11 @@ for (const type of types) {
   assert.ok(row.title.length >= 50 && row.title.length <= 60, `${type} title is ${row.title.length} characters: ${row.title}`);
   assert.ok(row.description.length >= 140 && row.description.length <= 160, `${type} description is ${row.description.length} characters`);
   if (answerFirstTypes.includes(type)) {
-    assert.equal(row.metadataTitle, row.title, `${type} document title and on-page title differ`);
+    if (type === 'dark') {
+      assert.equal(row.title, 'Fighting, Bug and Fairy: What Beats Dark Types (2×)');
+    } else {
+      assert.equal(row.metadataTitle, row.title, `${type} document title and on-page title differ`);
+    }
     const head = [...row.title].slice(0, 40).join('');
     for (const weakness of defense[type].weakTo) {
       assert.ok(hasWord(head, names[weakness]), `${type} title misses ${names[weakness]} in the first 40 characters: ${head}`);
@@ -89,7 +93,7 @@ const priorityMetadataTitles = {
   dragon: 'Ice, Dragon and Fairy: What Beats Dragon Types (2×)',
   poison: 'Ground and Psychic: What Beats Poison Types (2× Each)',
   electric: "Only Ground Is Electric's Weakness (Pure Type, 2×)",
-  dark: 'Fighting, Bug and Fairy: What Beats Dark Types (2×)',
+  dark: 'Dark Type Weakness Calculator – Counters & 4× Matchups',
   fairy: 'Poison and Steel: What Beats Fairy Types (2× Each)',
   psychic: 'Bug, Ghost and Dark: What Beats Psychic Types (2×)',
   bug: 'Bug Type Weakness: 3 Types in Scarlet & Violet',

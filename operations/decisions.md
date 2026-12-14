@@ -200,3 +200,9 @@
 3. **条件式候选，未实施：** 若补齐相同 14 天前窗并确认美国相同设备排名相近、点击仍低，而且原查询下实际展示摘要仍未直接回答 Poison / Steel，再建议只测试 SEO Title：`Fairy Type Weakness: Poison & Steel | Pokémon`。保持现有 H1、description、正文和工具不变，避免同时更改多个变量。
 4. 如后续实施，需修改当前 Fairy 的专用 metadata 分支；不能只改 `lib/typePageCopy.json` 后误以为线上 Fairy Title 已改变。PR #35 已使 Fairy Title/H1 在路由中单独处理，11-12 日志里“共用 copy.title”的实现判断已不适用于当前 Fairy 分支。
 5. 缺失证据明确为：**10-28—11-10 的同口径 GSC 页面与精确查询数据（含美国设备拆分），以及固定美国地区的手机/桌面本站实际标题和摘要。** 可由有完整历史权限的 GSC 访问或精确筛选导出补齐；不得从旧 28 天数据折半估算。
+
+## 2026-12-14 · EXP-20261214-01 · Dark 搜索标题测试
+
+- 基线取自 12 月 14 日导出的 www 资源 GSC 网页报告，2026-11-14 至 2026-12-11，全地区与设备。页面数据与站点查询分开记录在本地。以 [Bug](https://www.typematchup.org/types/bug) 作为趋势参考。期间包含 [PR #45](https://github.com/lincyang720/type-chart-calculator/pull/45) 的标题调整，无法隔离上次实验的效果。
+- 只把 Dark 的文档标题改为 Dark Type Weakness Calculator – Counters & 4× Matchups，凸显副属性计算和克制查询。保留原 H1、分享标题、描述、首段、canonical 与正文。上线后核实抓取与实际展示标题，按相同查询、国家、设备和相近排名比较完整 28 天，观察点击和 CTR。排名或点击持续下降时复核并可恢复原文档标题。Google 可重写标题。
+- 工具独立改动只增强已有功能。在队伍弱点中推荐补位属性并列出代价，在进攻模式提示下一个招式属性。保留原文档标题及 URL。记录本次发布对 12 月 1 日进攻模式观察窗的干扰，不将后续变化全部归因于前次更新。

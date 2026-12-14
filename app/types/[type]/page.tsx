@@ -55,9 +55,9 @@ const TEAM_BUILDER_ANCHORS: Record<TypeId, string> = {
 const typeChart = typeChartData as TypeChart;
 const defensiveTypeChart = defensiveTypeChartData as DefensiveTypeChart;
 
-// These ten pages lead the title, social title, and H1 with the pure-type 2× weaknesses.
+// Dark keeps its answer-first H1 and social title while testing a different document title.
 const ANSWER_FIRST_TYPE_IDS: ReadonlySet<TypeId> = new Set([
-  'ghost', 'dragon', 'poison', 'electric', 'dark', 'fairy', 'psychic', 'flying', 'ice', 'steel',
+  'ghost', 'dragon', 'poison', 'electric', 'fairy', 'psychic', 'flying', 'ice', 'steel',
 ]);
 
 function singleTypeHeadings(typeId: TypeId, copy: { title: string; metadataTitle?: string }) {

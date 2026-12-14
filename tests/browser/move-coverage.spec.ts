@@ -68,3 +68,47 @@ test('preserves both modes and round-trips an existing defensive team share link
   await expect(page.getByLabel('Member 6 Pokémon name')).toHaveValue('Dragonite');
   await expect(page.getByRole('table')).toHaveText(baseline, { useInnerText: true });
 });
+
+test('suggested moves add only new super-effective hits and stop at four', async ({ page }) => {
+  await page.goto(path);
+  await page.getByRole('radio', { name: 'Offensive move coverage' }).check();
+  const options = page.getByRole('region', { name: 'Suggested moves' });
+  await expect(options).toHaveCount(0);
+  await page.getByRole('checkbox', { name: 'Normal', exact: true }).check();
+  await expect(page.getByText('Super effective against 0 of 18 single types')).toBeVisible();
+  await options.getByRole('button', { name: /Add Fighting · \+5/ }).click();
+  await expect(page.getByText('Super effective against 5 of 18 single types')).toBeVisible();
+  await expect(options.getByRole('button', { name: /Add Fighting/ })).toHaveCount(0);
+  await expect(options.getByRole('button', { name: /Add Ground · \+5/ })).toHaveCount(0);
+  await options.getByRole('button').first().click();
+  await options.getByRole('button').first().click();
+  await expect(options).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('partners explain uncovered threats and disappear when all slots are used', async ({ page }) => {
+  await page.goto('/pokemon/team-calculator');
+  const suggestions = page.getByRole('region', { name: 'Partner suggestions' });
+  await page.getByRole('button', { name: 'Clear team' }).click();
+  await expect(suggestions).toHaveCount(0);
+  await page.getByLabel('Member 1 primary type').selectOption('normal');
+  await expect(suggestions.getByRole('listitem')).toHaveCount(3);
+  await expect(suggestions.getByRole('listitem').first()).toContainText('Covers Fighting');
+  await expect(suggestions.getByRole('listitem').first()).toContainText('Watch for');
+  await page.getByLabel('Member 2 primary type').selectOption('ghost');
+  await expect(suggestions.getByRole('listitem')).not.toContainText(['Covers Fighting']);
+  for (let i = 2; i <= 6; i++) {
+    await page.getByLabel('Member ' + i + ' primary type').selectOption('normal');
+  }
+  await expect(suggestions).toHaveCount(0);
+});
+
+test('Dark keeps answer-first social copy and H1 while testing only the search title', async ({ page }) => {
+  await page.goto('/types/dark');
+  await expect(page).toHaveTitle('Dark Type Weakness Calculator – Counters & 4× Matchups');
+  const answer = 'Fighting, Bug and Fairy: What Beats Dark Types (2×)';
+  await expect(page.locator('h1')).toHaveText(answer);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', answer);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.typematchup.org/types/dark');
+});

@@ -4,10 +4,10 @@ import { useState } from 'react';
 import TeamTypeCalculator from './TeamTypeCalculator';
 import TypeBadge from './TypeBadge';
 import { calculateMultiplier, formatMultiplier } from '@/lib/typeCalculations';
-import { displayType, TYPE_ORDER } from '@/lib/typeLabels';
+import { MAX_MOVE_TYPES, nextMoves } from '@/lib/coverageSuggestions';
+import { displayType, formatTypeList, TYPE_ORDER } from '@/lib/typeLabels';
 import type { TypeId } from '@/lib/types';
 
-const MAX_MOVE_TYPES = 4;
 const outcomes = [
   { multiplier: 2, label: 'Super effective' },
   { multiplier: 1, label: 'Neutral' },
@@ -30,6 +30,7 @@ function MoveCoverage() {
     defender,
     best: Math.max(...moves.map(move => calculateMultiplier(move, [defender]))),
   })) : [];
+  const suggestions = nextMoves(moves, matchups);
 
   return (
     <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
@@ -56,6 +57,26 @@ function MoveCoverage() {
       </fieldset>
 
       <div aria-live="polite" className="mt-6">
+        {suggestions.length > 0 && (
+          <section aria-label="Suggested moves" className="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4">
+            <h3 className="font-bold text-blue-950">Which move type should I add?</h3>
+            <p className="mt-1 text-sm text-blue-900">Each option adds new super-effective hits. Select one to update the chart.</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              {suggestions.map(({ type, gains }) => (
+                <button key={type} type="button" onClick={() => toggleMove(type)}
+                  className="rounded-lg border border-blue-200 bg-white p-3 text-left hover:border-blue-600 focus-visible:outline-blue-700">
+                  <span className="block font-bold text-blue-800">Add {displayType(type)} · +{gains.length}</span>
+                  <span className="text-sm text-gray-700">{formatTypeList(gains.map(row => row.defender))}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        {matchups.length > 0 && (
+          <p className="mb-3 font-semibold">
+            Super effective against {matchups.filter(row => row.best > 1).length} of {TYPE_ORDER.length} single types
+          </p>
+        )}
         {matchups.length > 0 && (
           <div className="grid gap-3 sm:grid-cols-2">
             {outcomes.map(({ multiplier, label }) => {
