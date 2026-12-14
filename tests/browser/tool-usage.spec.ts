@@ -1,0 +1,123 @@
+import { test, expect, type Page } from '@playwright/test';
+import { findPokemon, parseShowdown, restorePokemon } from '../../lib/teamRoster';
+import species from '../../data/pokemon.json';
+import roster from '../../data/teamRoster.json';
+
+const exportText = 'Lead (Ninetales-Alola) (F) @ Light Clay\r\nAbility: Snow Warning\r\n- Blizzard\r\n\r\nRotom-Wash @ Leftovers\r\nTera Type: Grass\r\n- Volt Switch';
+
+test('the roster round-trips the old IDs and separates forms', () => {
+  expect(new Set(roster.map(item => item[0])).size).toEqual(1025);
+  for (const [, name, ...types] of roster) expect(findPokemon(String(name))?.types).toEqual(types);
+  for (const p of species.pokemon) expect(restorePokemon(p.id, p.types[0], p.types[1] ?? '')?.types).toEqual(p.types);
+  expect(parseShowdown(exportText).team.map(p => p.types)).toEqual([['ice','fairy'], ['electric','water']]);
+  for (const bad of ['Pikachu\nGengar', 'Pikachu\n\nUnknown', Array(7).fill('Pikachu').join('\n\n')]) {
+    expect(parseShowdown(bad).team).toHaveLength(0);
+    expect(parseShowdown(bad).error).toBeTruthy();
+  }
+});
+
+async function events(page: Page) {
+  return page.evaluate(() => Array.from((window as any).dataLayer ?? [], (item: any) => Array.from(item))
+    .filter(e => e[0] === 'event').map(e => e[1]));
+}
+
+test.beforeEach(async ({page}) => {
+  await page.route('https://**/*', route => route.abort());
+  // No analytics requests leave this browser. Exercise both standalone and CMP builds.
+  await page.addInitScript(() => {
+    localStorage.setItem('typematchup-analytics-consent', 'accepted');
+    const w = window as any;
+    w.googlefc = {
+      callbackQueue: { push: (c: any) => c.CONSENT_MODE_DATA_READY?.() },
+      getGoogleConsentModeValues: () => ({analyticsStoragePurposeConsentStatus: 1}),
+    };
+  });
+});
+
+test('invalid input cannot reuse a previous team member or a stale share', async ({page}) => {
+  await page.goto('/pokemon/team-calculator#team=fairy.steel.zacian,,,,,');
+  const member = page.getByLabel('Member 1 Pokémon name');
+  await expect(member).toHaveValue('Zacian-Crowned');
+  await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  expect(await events(page)).toEqual([]);
+  await member.fill('NoSuchSpecies');
+  await expect(page.getByLabel('Member 1 primary type')).toHaveValue('');
+  await expect(page.getByText(/No exact match/)).toBeVisible();
+  await expect(page.getByText(/Analyzing 0 of 6/)).toBeVisible();
+  expect(await events(page)).toEqual([]);
+  await member.fill('Zacian');
+  await expect(page.getByLabel('Member 1 secondary type')).toHaveValue('');
+  await expect.poll(() => events(page)).toContain('team_result');
+  await page.getByRole('button', {name:'Copy team link'}).click();
+  await expect(page.getByLabel('Team share link')).toBeVisible();
+  await member.fill('Gastrodon');
+  await expect(page.getByLabel('Team share link')).toHaveCount(0);
+  await expect(page.getByLabel('Member 1 secondary type')).toHaveValue('ground');
+  await page.getByRole('button', {name:/View full report/}).click();
+  await expect(page).toHaveURL(/#team=fairy.steel.zacian/);
+  await expect.poll(() => events(page)).toContain('team_visible');
+  expect((await events(page)).sort()).toEqual(['team_refine','team_result','team_share','team_visible']);
+});
+
+test('no default or repeated events, and consent withdrawal stops new events', async ({page}) => {
+  await page.goto('/type-coverage-calculator?type1=grass&private=secret');
+  await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  await page.getByRole('radio',{name:'Offensive move coverage'}).check();
+  expect(await events(page)).toEqual([]);
+  const move = (name:string) => page.getByRole('checkbox',{name, exact:true});
+  await move('Normal').check();
+  await page.getByText('Super effective against 0 of 18 single types').scrollIntoViewIfNeeded();
+  await expect.poll(() => events(page)).toContain('moves_visible');
+  await move('Fire').check();
+  await move('Electric').check();
+  await move('Fire').uncheck();
+  await expect.poll(() => events(page)).toContain('moves_refine');
+  await page.evaluate(() => {
+    localStorage.setItem('typematchup-analytics-consent','rejected');
+    (window as any).googlefc.getGoogleConsentModeValues = () => ({analyticsStoragePurposeConsentStatus: 2});
+  });
+  await page.getByRole('region',{name:'Suggested moves'}).getByRole('button').first().click();
+  await expect(page.getByRole('checkbox',{checked:true})).toHaveCount(3);
+  expect((await events(page)).sort()).toEqual(['moves_refine','moves_result','moves_visible']);
+  const payloads = await page.evaluate(() => (window as any).dataLayer.filter((e:any) => e[0] === 'event').map((e:any) => e[2]));
+  for (const data of payloads) {
+    expect(Object.keys(data).sort()).toEqual(['page_location','page_referrer','send_to']);
+    expect(data.page_location).toMatch(/\/type-coverage-calculator$/);
+  }
+});
+
+test('Showdown preview is local, atomic and clears the original text on import', async ({page}) => {
+  await page.goto('/team-builder');
+  await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  await page.getByLabel('Search Pokémon for slot 1').fill('alolan nine');
+  await page.getByRole('option',{name:/Ninetales-Alola/}).click();
+  await page.locator('summary').filter({hasText:'Showdown'}).click();
+  const input = page.getByLabel('Showdown team export');
+  await input.fill('Pikachu\n\nUnknown');
+  await expect(page.getByRole('button',{name:'Replace team'})).toBeDisabled();
+  await expect(page.getByText('Your team · 1/6')).toBeVisible();
+  await input.fill(exportText);
+  await page.getByRole('button',{name:'Replace team (2)'}).click();
+  await expect(page.getByText('Your team · 2/6')).toBeVisible();
+  await expect(page.getByRole('columnheader',{name:'Rotom-Wash',exact:true})).toBeVisible();
+  await expect(input).toHaveValue('');
+  await expect(page.locator('#coverage-heading')).toBeInViewport();
+  await expect.poll(() => events(page)).toContain('builder_visible');
+  await expect.poll(() => events(page)).toContain('builder_import');
+  expect(await page.evaluate(() => JSON.stringify((window as any).dataLayer))).not.toMatch(/Blizzard|Light Clay|Rotom|Ninetales/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('unknown or rejected analytics never prevents a matchup or sends a custom event', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('typematchup-analytics-consent','rejected');
+    Object.defineProperty(window, 'googlefc', {value: {
+      callbackQueue: {push: (c:any) => c.CONSENT_MODE_DATA_READY?.()},
+      getGoogleConsentModeValues: () => ({analyticsStoragePurposeConsentStatus: 0}),
+    }, writable: true});
+  });
+  await page.goto('/pokemon/type-chart');
+  await page.getByLabel('Swap attack and defense').click();
+  await expect(page.locator('output')).toContainText('1×');
+  expect(await events(page)).toEqual([]);
+});

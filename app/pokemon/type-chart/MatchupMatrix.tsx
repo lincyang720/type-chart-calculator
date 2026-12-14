@@ -1,5 +1,7 @@
 'use client';
 
+import { useToolUsage } from '@/lib/useToolUsage';
+
 import Link from 'next/link';
 import { ArrowLeftRight } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -13,12 +15,14 @@ const matrix = TYPE_ORDER.map(defender => TYPE_ORDER.map(attack => calculateMult
 const labels: Record<number, string> = { 0: 'Immune', 0.5: 'Resisted', 1: 'Neutral', 2: 'Super effective' };
 
 export default function MatchupMatrix() {
+  const usage = useToolUsage('matrix');
   const [attack, setAttack] = useState<TypeId>('electric');
   const [defender, setDefender] = useState<TypeId>('water');
   const frame = useRef<HTMLDivElement>(null);
   const amount = calculateMultiplier(attack, [defender]);
 
   function choose(nextAttack: TypeId, nextDefender: TypeId) {
+    if (attack !== nextAttack || defender !== nextDefender) usage.edited();
     setAttack(nextAttack);
     setDefender(nextDefender);
     const box = frame.current;
@@ -36,14 +40,14 @@ export default function MatchupMatrix() {
         <label>Attacking move
           <select value={attack} onChange={event => choose(event.target.value as TypeId, defender)}>{options}</select>
         </label>
-        <button type="button" aria-label="Swap attack and defense" onClick={() => choose(defender, attack)}><ArrowLeftRight size={18}/></button>
+        <button type="button" aria-label="Swap attack and defense" onClick={() => { usage.action('swap'); choose(defender, attack); }}><ArrowLeftRight size={18}/></button>
         <label>Defending type
           <select value={defender} onChange={event => choose(attack, event.target.value as TypeId)}>{options}</select>
         </label>
-        <PrintChartButton />
+        <PrintChartButton onPrint={() => usage.action('print')} />
       </div>
       <div className={styles.answer}>
-        <output aria-live="polite">
+        <output ref={usage.target} aria-live="polite">
           {displayType(attack)} → {displayType(defender)} <strong data-factor={amount}>{formatChartMultiplier(amount)} · {labels[amount]}</strong>
         </output>
         <Link href={`/types/${defender}`}>All {displayType(defender)} weaknesses →</Link>

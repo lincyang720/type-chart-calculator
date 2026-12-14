@@ -5,9 +5,18 @@ import ConsentSettingsButton from '@/components/ConsentSettingsButton';
 import WebMCPBootstrap from '@/components/WebMCPBootstrap';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL } from '@/lib/seo';
-import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/inter';
+import localFont from 'next/font/local';
 import '../styles/globals.css';
+
+// Preload the Latin faces. Keep the fallback for this view if a font arrives late.
+const inter = localFont({
+  src: '../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  variable: '--font-inter', weight: '100 900', display: 'optional',
+});
+const space = localFont({
+  src: '../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2',
+  variable: '--font-space', weight: '300 700', display: 'optional',
+});
 
 const visualPreview = process.env.NEXT_PUBLIC_VISUAL_PREVIEW === 'true';
 
@@ -62,7 +71,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={inter.variable + ' ' + space.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('tm-theme')==='light')document.documentElement.dataset.theme='light'}catch{}" }} />
         {!visualPreview && process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&

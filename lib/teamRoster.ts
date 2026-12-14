@@ -1,0 +1,61 @@
+import entries from '@/data/teamRoster.json';
+import type { TypeId } from './types';
+
+export type TeamPokemon = { id: string; name: string; types: TypeId[] };
+
+function key(name: string) {
+  return name.normalize('NFD').toLowerCase().replace(/♀/g, 'f').replace(/♂/g, 'm').replace(/[^a-z0-9]/g, '');
+}
+
+const roster: TeamPokemon[] = entries.map(([, name, ...types]) => ({
+  id: key(String(name)), name: String(name), types: types as TypeId[],
+}));
+const byId = new Map(roster.map(p => [p.id, p]));
+const aliases = new Map<string, TeamPokemon>();
+for (const p of roster) {
+  for (const [suffix, prefix] of Object.entries({ Alola: 'Alolan', Galar: 'Galarian', Hisui: 'Hisuian', Paldea: 'Paldean', Mega: 'Mega' })) {
+    if (p.name.endsWith('-' + suffix)) aliases.set(key(prefix + p.name.split('-' + suffix)[0]), p);
+  }
+}
+export function findPokemon(name: string) {
+  const id = key(name);
+  return byId.get(id) ?? aliases.get(id);
+}
+
+// Before forms were separated, "zacian" in a Fairy/Steel share meant Crowned.
+export function restorePokemon(id: string, primary: string, secondary: string) {
+  const p = findPokemon(id === 'zacian' && primary === 'fairy' && secondary === 'steel' ? 'Zacian-Crowned' : id);
+  return p && p.types[0] === primary && (p.types[1] ?? '') === secondary ? p : undefined;
+}
+
+export function searchRoster(name: string) {
+  const term = key(name);
+  if (!term) return [];
+  const exact = findPokemon(name);
+  const matches = new Set<TeamPokemon>(exact ? [exact] : []);
+  for (const p of roster) if (p.id.startsWith(term)) matches.add(p);
+  for (const [alias, p] of aliases) if (alias.startsWith(term)) matches.add(p);
+  if (matches.size < 12) for (const p of roster) if (p.id.includes(term)) matches.add(p);
+  return [...matches].slice(0, 12);
+}
+
+export function parseShowdown(text: string): { team: TeamPokemon[]; error: string } {
+  const fail = (error: string) => ({ team: [], error });
+  if (!text.trim()) return fail('');
+  if (text.length > 16000) return fail('Paste a single team of up to six Pokémon.');
+  const blocks = text.trim().replace(/\r\n?/g, '\n').replace(/^=== [^\n]* ===\s*/, '').split(/\n[ \t]*\n+/);
+  if (blocks.length > 6) return fail('A team can contain up to six Pokémon.');
+  const team: TeamPokemon[] = [];
+  for (const block of blocks) {
+    const [header, ...lines] = block.trim().split('\n');
+    if (lines.some(line => !/^(- |Ability:|Level:|EVs:|IVs:|Happiness:|Shiny:|Gender:|Tera Type:|Dynamax Level:|Gigantamax:|Pokeball:|Hidden Power:|[a-z]+ Nature\b|$)/i.test(line.trim()))) {
+      return fail('Check the set format. Separate consecutive Pokémon with a blank line.');
+    }
+    const name = header.split(/\s+@\s+/)[0].trim().replace(/\s+\([MF]\)$/i, '');
+    const species = name.match(/\(([^()]+)\)$/)?.[1] ?? name;
+    const p = findPokemon(species);
+    if (!p) return fail('Unknown Pokémon or form in slot ' + (team.length + 1) + '. Check the name above the moves.');
+    team.push(p);
+  }
+  return { team, error: '' };
+}

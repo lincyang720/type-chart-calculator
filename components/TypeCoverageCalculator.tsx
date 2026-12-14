@@ -1,5 +1,7 @@
 'use client';
 
+import { useToolUsage } from '@/lib/useToolUsage';
+
 import { useState } from 'react';
 import DualMoveCoverage from './DualMoveCoverage';
 import TeamTypeCalculator from './TeamTypeCalculator';
@@ -18,9 +20,12 @@ const outcomes = [
 ];
 
 function MoveCoverage() {
+  const usage = useToolUsage('moves');
   const [moves, setMoves] = useState<TypeId[]>([]);
 
   function toggleMove(type: TypeId) {
+    if (!moves.includes(type) && moves.length >= MAX_MOVE_TYPES) return;
+    usage.edited(!moves.includes(type) || moves.length > 1);
     setMoves(current => {
       if (current.includes(type)) return current.filter(move => move !== type);
       if (current.length >= MAX_MOVE_TYPES) return current;
@@ -65,7 +70,7 @@ function MoveCoverage() {
             <p className="mt-1 text-sm text-blue-900">Each suggestion adds super-effective hits against single types. Check dual types below.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               {suggestions.map(({ type, gains }) => (
-                <button key={type} type="button" onClick={() => toggleMove(type)}
+                <button key={type} type="button" onClick={() => { usage.action('add_suggestion'); toggleMove(type); }}
                   className="rounded-lg border border-blue-200 bg-white p-3 text-left hover:border-blue-600 focus-visible:outline-blue-700">
                   <span className="block font-bold text-blue-800">Add {displayType(type)} · +{gains.length}</span>
                   <span className="text-sm text-gray-700">{formatTypeList(gains.map(row => row.defender))}</span>
@@ -75,7 +80,7 @@ function MoveCoverage() {
           </section>
         )}
         {matchups.length > 0 && (
-          <p className="mb-3 font-semibold">
+          <p ref={usage.target} className="mb-3 font-semibold">
             Super effective against {matchups.filter(row => row.best > 1).length} of {TYPE_ORDER.length} single types
           </p>
         )}
