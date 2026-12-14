@@ -193,5 +193,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  return [...staticPages, ...typePages, ...comboPages, ...pokemonPages, pokemonListPage, ...pokemonToolPages, ...blogPages];
+  // Track substantial content changes only. Do not stamp all URLs at build time.
+  const reviewed: Record<string, string> = {
+    '/team-builder': '2026-12-14',
+    '/type-coverage-calculator': '2026-12-14',
+    '/pokemon/team-calculator': '2026-12-14',
+    '/pokemon/type-chart': '2026-12-14',
+    '/types/water-ground': '2026-12-14',
+    '/dual-type-chart': '2026-12-14',
+  };
+  return [...staticPages, ...typePages, ...comboPages, ...pokemonPages, pokemonListPage, ...pokemonToolPages, ...blogPages]
+    .map(page => {
+      const date = reviewed[new URL(page.url).pathname];
+      return date ? { ...page, lastModified: date } : page;
+    });
 }
