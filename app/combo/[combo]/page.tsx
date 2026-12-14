@@ -1,3 +1,4 @@
+import WaterGroundGuide from '@/components/WaterGroundGuide';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import TypeBadge from '@/components/TypeBadge';
@@ -1883,6 +1884,7 @@ export async function DualTypeContent({ params }: { params: Promise<{ combo: str
   const combo = findCombination(type1, type2);
   const guide = COMBINATION_GUIDES[resolvedParams.combo];
   const priorityGuide = isPriorityDualTypeGuide(resolvedParams.combo);
+  const isWaterGround = resolvedParams.combo === 'water-ground';
   const batch6 = BATCH6_CONTENT[resolvedParams.combo];
 
   if (!type1Data || !type2Data) {
@@ -1929,7 +1931,7 @@ export async function DualTypeContent({ params }: { params: Promise<{ combo: str
           <TypeBadge typeId={type2} size="lg" />
         </div>
 
-        {combo && combo.examples && (
+        {!isWaterGround && combo && combo.examples && (
           <p className="text-lg text-gray-600">
             <strong>Popular Pokemon:</strong> {combo.examples.join(', ')}
           </p>
@@ -1953,7 +1955,9 @@ export async function DualTypeContent({ params }: { params: Promise<{ combo: str
         )}
       </div>
 
-      {comboWording && (
+      {isWaterGround && <WaterGroundGuide />}
+
+      {comboWording && comboWording.faq.length > 0 && (
         <section className="mb-8 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
           <h2 className="text-xl sm:text-2xl font-bold mb-4">Common questions about {comboWording.h1}</h2>
           <dl className="mx-auto max-w-3xl space-y-4 text-left">
@@ -1968,7 +1972,7 @@ export async function DualTypeContent({ params }: { params: Promise<{ combo: str
       )}
 
       {/* Quick Summary */}
-      <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-6 mb-8 border-2 border-blue-200">
+      {!isWaterGround && <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-6 mb-8 border-2 border-blue-200">
         <h2 className="text-xl sm:text-2xl font-bold mb-4">Quick Summary</h2>
         <div className="grid md:grid-cols-2 gap-4">
           <div>
@@ -2004,7 +2008,7 @@ export async function DualTypeContent({ params }: { params: Promise<{ combo: str
             </p>
           </div>
         </div>
-      </div>
+      </div>}
 
       {guide && (
         <article className="bg-white rounded-lg shadow-lg p-6 mb-8">
@@ -2276,7 +2280,7 @@ export async function DualTypeContent({ params }: { params: Promise<{ combo: str
       )}
 
       {/* Related Pokemon */}
-      {(() => {
+      {!isWaterGround && (() => {
         const relatedPokemon = pokemonData.pokemon.filter(
           p => (p.types[0] === type1 && p.types[1] === type2) ||
                (p.types[0] === type2 && p.types[1] === type1)

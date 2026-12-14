@@ -174,7 +174,7 @@ export const PRIORITY_DUAL_TYPE_GUIDES: Record<string, CombinationGuide> = {
       },
       {
         title: 'Storm Drain only redirects Water',
-        body: 'In doubles, Gastrodon sits next to a Pokémon that wants to click Surf. Storm Drain pulls that Surf onto Gastrodon for 0× and a Special Attack boost. Amoonguss can still target Gastrodon with a Grass move on the same turn. The redirect does not give you a Grass immunity, and Ice Beam is how Gastrodon threatens Amoonguss before that click.',
+        body: 'Storm Drain redirects a single-target Water move such as Hydro Pump to Gastrodon. Gastrodon takes no damage and gains a Special Attack stage. Surf is a spread move. Storm Drain protects Gastrodon from it, but other adjacent Pokémon are still hit. A Grass move such as Energy Ball still deals 4× damage.',
       },
     ],
     counterplay:

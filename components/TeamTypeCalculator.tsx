@@ -46,7 +46,7 @@ function findPokemon(name: string) {
   return SHAREABLE_POKEMON.find(pokemon => pokemon.name.toLowerCase() === query);
 }
 
-export default function TeamTypeCalculator() {
+export default function TeamTypeCalculator({ keepDemoPartners = false }: { keepDemoPartners?: boolean }) {
   const [team, setTeam] = useState<TeamMember[]>(INITIAL_TEAM);
   const [shareUrl, setShareUrl] = useState('');
   const [shareStatus, setShareStatus] = useState('');
@@ -76,12 +76,13 @@ export default function TeamTypeCalculator() {
     const requestedType1 = params.get('type1') as TypeId | null;
     const requestedType2 = params.get('type2') as TypeId | null;
     if (!requestedType1 || !ALL_TYPES.includes(requestedType1)) return;
-    setTeam(current => current.map((member, index) => index === 0 ? {
+    // The coverage demo historically replaces slot one. The standalone team tool starts a fresh team.
+    setTeam(INITIAL_TEAM.map((member, index) => index === 0 ? {
       name: '',
       type1: requestedType1,
       type2: requestedType2 && ALL_TYPES.includes(requestedType2) && requestedType2 !== requestedType1 ? requestedType2 : '',
-    } : member));
-  }, []);
+    } : keepDemoPartners ? member : { name: '', type1: '', type2: '' }));
+  }, [keepDemoPartners]);
 
   const updateMember = (index: number, field: keyof TeamMember, value: TypeId | '') => {
     setTeam(current => current.map((member, memberIndex) => {

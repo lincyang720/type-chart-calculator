@@ -61,7 +61,7 @@ main .border-blue-700 {border-color:var(--link)}
 :where(main) .text-orange-800{color:var(--warm)}
 :where(main) :is(.border-purple-200,.border-green-200,.border-red-200){border-color:var(--line)}
 :where(main) .bg-blue-50.text-gray-800 {color:var(--text)}
-:where(main) .bg-white:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--accent)}
+:where(main) label.bg-white:has(input:checked),:where(main) .tm-chart label:has(input:checked),:where(main) label:has(>input[type=checkbox]:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--accent)}
 :where(main) :is(table td,table th,table tr){border-color:var(--line)}
 :where(main) :is(.rounded-xl,.rounded-lg){overflow-wrap:anywhere}
 .tm-header {background:var(--page);border-bottom:1px solid var(--line);position:relative;z-index:20}
