@@ -6,7 +6,7 @@ import ToolNetwork from '@/components/ToolNetwork';
 import JsonLd from '@/components/SEO/JsonLd';
 
 const faqs = [
-  ['What does this Pokémon type coverage calculator check?', 'Check shared weaknesses, resistances, and immunities across your team, or check the matchups covered by your attacking moves.'],
+  ['What does this Pokémon type coverage calculator check?', 'Check my team shows how many members are weak to each attack. It highlights the most common weakness that no teammate resists or blocks. Check my moves tests your attacking types.'],
   ['Can I enter six Pokémon?', 'Yes. Enter the current defensive typing for up to six team members. Use the exact regional or alternate form that will enter battle.'],
   ['Does this calculate offensive move coverage?', 'Yes. Select Check my moves and choose up to four move types. Check 18 single types and 153 dual types separately. Each defender is grouped by the strongest multiplier among your selected moves.'],
   ['Do abilities and Tera types change the result?', 'Yes. Enter a transformed defensive type when planning a Tera state, and review ability-specific immunities separately because this chart uses standard type relationships.'],

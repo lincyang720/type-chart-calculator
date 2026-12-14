@@ -148,10 +148,26 @@ export default function TeamTypeCalculator({ onRestore }: { onRestore?: () => vo
     .sort((a, b) => b.weak - a.weak || (b.resistant + b.immune) - (a.resistant + a.immune));
   const unguardedThreats = threats.filter(result => result.resistant + result.immune === 0);
 
+  const [leadingGap, ...otherGaps] = unguardedThreats;
+
+  // Keep the edited field accessible when the first result appears or wraps.
+  useEffect(() => {
+    if (!onRestore) return;
+    const field = document.activeElement;
+    if (!(field instanceof HTMLElement) || !field.closest('.tm-defense-editor .tm-member')) return;
+    const summary = document.querySelector('.tm-defense-summary');
+    if (!summary || getComputedStyle(summary).position !== 'sticky') return;
+    const { top, bottom } = field.getBoundingClientRect();
+    const edge = summary.getBoundingClientRect().bottom + 8;
+    if (top < edge || bottom > window.innerHeight) {
+      field.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }, [team, onRestore]);
+
   const partners = activeTeam.length < team.length && unguardedThreats.length ? partnerTypes(analysis) : [];
 
   return (
-    <div className="space-y-8 tm-team">
+    <div className={onRestore ? 'space-y-8 tm-team tm-defense-editor' : 'space-y-8 tm-team'}>
       <section className="bg-white border border-gray-200 rounded-lg p-4 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
@@ -195,9 +211,20 @@ export default function TeamTypeCalculator({ onRestore }: { onRestore?: () => vo
             const report = document.getElementById('team-report');
             report?.focus({ preventScroll: true });
             report?.scrollIntoView({ block: 'start' });
-          }} className="mb-3 flex w-full text-left min-h-11 flex-wrap items-center justify-between gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700">
-            <span>{activeTeam.length}/6 · {unguardedThreats.length ? 'No resistance to ' + unguardedThreats.map(row => getTypeName(row.attackingType)).join(', ') : 'All weaknesses covered'}</span>
-            <span className="underline">View full report ↓</span>
+          }} className={onRestore ? 'tm-defense-summary' : 'mb-3 flex w-full text-left min-h-11 flex-wrap items-center justify-between gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700'}>
+            {onRestore ? <>
+              <span aria-live="polite" aria-atomic="true">
+                <strong ref={usage.summaryTarget}>{leadingGap
+                  ? `${leadingGap.weak} of ${activeTeam.length} weak to ${getTypeName(leadingGap.attackingType)}`
+                  : 'All weaknesses covered'}</strong>
+                {leadingGap && <span>No one resists or blocks {getTypeName(leadingGap.attackingType)}.</span>}
+                {otherGaps.length > 0 && <span>Other gaps: {otherGaps.map(row => getTypeName(row.attackingType)).join(', ')}</span>}
+              </span>
+              <span className="underline"><span className="sr-only">View full </span>Report ↓</span>
+            </> : <>
+              <span>{activeTeam.length}/6 · {unguardedThreats.length ? 'No resistance to ' + unguardedThreats.map(row => getTypeName(row.attackingType)).join(', ') : 'All weaknesses covered'}</span>
+              <span className="underline">View full report ↓</span>
+            </>}
           </button>
         )}
         <p className="mb-3 text-sm"><Link href="/team-builder" className="font-semibold text-blue-700 underline">Import a Pokémon Showdown team →</Link></p>

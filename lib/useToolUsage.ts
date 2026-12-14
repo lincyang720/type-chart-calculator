@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 type Tool = 'picks' | 'matchup' | 'team' | 'builder' | 'defense' | 'moves' | 'dual' | 'matrix' | 'water_ground';
 type Action = 'pair_open' | 'guide_open' | 'friend_open' | 'start' | 'card' | 'copied' | 'manual_copy' | 'save' | 'restore' | 'draw_filter' | 'random_team' | 'random_fill' | 'shuffle' | 'keep' | 'undo_random' | 'quick_pick' | 'browse_pick' | 'sample' | 'auto_fill' | 'undo_fill' | 'attack_import' | 'try_move' | 'edit_move' | 'undo_move' | 'compare' | 'add_partner' | 'import' | 'print' | 'open_team' | 'open_guide' | 'add_suggestion' | 'share' | 'swap' | 'filter';
-type Stage = 'result' | 'visible' | 'refine' | Action;
+type Stage = 'summary_visible' | 'result' | 'visible' | 'refine' | Action;
 const destination = 'G-37RP6M77TC';
 const cmpActive = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&
   process.env.NEXT_PUBLIC_ADSENSE_CMP_READY === 'true';
@@ -31,6 +31,7 @@ export function useToolUsage(tool: Tool) {
   const sent = useRef(new Set<Stage>());
   const [revision, setRevision] = useState(0);
   const report = useRef<HTMLElement | null>(null);
+  const summaryTarget = useRef<HTMLElement | null>(null);
   const processed = useRef(0);
   const target = (node: HTMLElement | null) => { report.current = node; };
 
@@ -75,5 +76,33 @@ export function useToolUsage(tool: Tool) {
     return () => observer.disconnect();
   }, [revision, tool]);
 
-  return { edited, target, action: (action: Action) => once(action) };
+  useEffect(() => {
+    const node = summaryTarget.current;
+    if (tool !== 'defense' || !node || !revision || !sent.current.has('result') ||
+        sent.current.has('summary_visible') || !window.IntersectionObserver) return;
+    let timer: number | undefined;
+    const cancel = () => window.clearTimeout(timer);
+    const observer = new IntersectionObserver(entries => {
+      cancel();
+      if (entries[entries.length - 1].intersectionRatio < 0.5 || document.hidden) return;
+      timer = window.setTimeout(() => {
+        if (!document.hidden && node.isConnected && node.getClientRects().length) once('summary_visible');
+        observer.disconnect();
+      }, 1000);
+    }, { threshold: 0.5 });
+    const restart = () => {
+      cancel();
+      observer.disconnect();
+      if (!document.hidden) observer.observe(node);
+    };
+    restart();
+    document.addEventListener('visibilitychange', restart);
+    return () => {
+      cancel();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', restart);
+    };
+  }, [revision, tool]);
+
+  return { edited, target, summaryTarget, action: (action: Action) => once(action) };
 }

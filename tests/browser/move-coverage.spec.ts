@@ -129,7 +129,7 @@ test('the default is a blank move picker and examples are opt-in', async ({ page
   await expect(page.getByLabel('Member 1 Pokémon name')).toHaveValue('Charizard');
   await page.getByRole('button', { name: 'Clear team' }).click();
   await page.getByLabel('Member 1 Pokémon name').fill('Pikachu');
-  await expect(page.getByText(/1\/6 · No resistance to Ground/)).toBeVisible();
+  await expect(page.getByText(/1 of 1 weak to Ground/)).toBeVisible();
   await page.getByRole('radio', { name: 'Check my moves' }).check();
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(2);
   await page.getByRole('button', { name: 'Clear moves' }).click();
