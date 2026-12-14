@@ -76,8 +76,9 @@ test('import, inspect single and dual matchups, try and undo a move, then replac
   await expect(box).toContainText('106 / 153');
   await box.getByRole('button',{name:'Undo move change'}).click();
   await expect(box).toContainText('69 / 153');
+  await page.getByRole('button',{name:'Change Pikachu in slot 1'}).click();
   await page.getByLabel('Search Pokémon for slot 1').fill('Gastrodon');
-  await page.getByRole('option',{name:/^Gastrodon /}).first().click();
+  await page.getByRole('dialog').getByRole('button',{name:/^Gastrodon /}).first().click();
   await expect(box).toContainText('2 damaging moves counted');
   await expect(box).not.toContainText('Thunderbolt');
   await page.getByRole('button',{name:'Clear team'}).click();
@@ -112,7 +113,7 @@ test('adventure scenes respect reduced motion and the sample is reachable withou
   await expect(page.locator('.tm-slot-scene')).toHaveCount(6);
   expect(await page.locator('.tm-sky').evaluate(el => getComputedStyle(el,'::before').animationName)).toBe('none');
   await page.getByRole('button',{name:'Try example'}).click();
-  await page.getByRole('button',{name:'Load team (2)'}).click();
+  await expect(page.getByLabel('Showdown team export')).toBeHidden();
   await expect(page.getByRole('region',{name:'Offensive move coverage'})).toContainText('69 / 153');
   await page.goto('/');
   await expect(page.locator('.tm-type-grid button[aria-pressed=true] > svg').first()).toBeVisible();

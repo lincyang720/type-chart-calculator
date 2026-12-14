@@ -36,9 +36,12 @@ const pokemon: TeamBuilderPokemon[] = pokemonData.pokemon
 export default function TeamBuilderPage() {
   return (
     <div className="container mx-auto px-4 tm-toolmain tm-builder">
-      <ToolBanner title="Pokémon Team Builder">Build a team, spot weak points and try new moves before your next match.</ToolBanner>
+      <ToolBanner title="Pokémon Team Builder">Pick one Pokémon to see its weaknesses and find teammates that cover them.</ToolBanner>
       <PokemonTeamBuilder pokemon={pokemon} />
       <section className="mt-10 max-w-4xl space-y-3 text-gray-700">
+        <h2 className="text-2xl font-bold text-gray-900">Can I build a team without typing?</h2>
+        <p>Yes. Tap a card or choose Browse all Pokémon and filter by type. Pick one Pokémon to see what hits it hard, then tap Fill 5 open slots for a six-member team. Tap a card to change a teammate or use Undo auto-fill to return to your picks.</p>
+        <p>Auto-fill adds one teammate at a time from a shortlist, prioritizing fewer uncovered weaknesses and fewer teammates weak to the same attack. It keeps your picks and their moves. Check availability and battle rules in your game. You only need a Showdown export if you want to import an existing set.</p>
         <h2 className="text-2xl font-bold text-gray-900">Which types can my team hit?</h2>
         <p>Import a Showdown team with moves. The attack report uses each target’s best incoming multiplier from your entire team. It checks 18 single types and 153 dual types separately. A target that takes less than 1× from every counted move is a coverage gap.</p>
         <p>Thunderbolt and Volt Switch both miss Ground types on the standard chart. Replacing one with Surf gives a 2× hit against pure Ground, but only 1× against Water/Ground. Freeze-Dry hits Water/Ground for 4×. Switching effects, power and accuracy can still make two moves with identical coverage worth keeping.</p>

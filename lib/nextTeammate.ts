@@ -1,6 +1,6 @@
 import { calculateMultiplier } from './typeCalculations';
 import { TYPE_ORDER } from './typeLabels';
-import type { TeamPokemon } from './teamRoster';
+import { speciesNumber, type TeamPokemon } from './teamRoster';
 
 export function teamDefenses(team: TeamPokemon[]) {
   return TYPE_ORDER.map(attack => {
@@ -39,4 +39,34 @@ export function nextTeammates(team: TeamPokemon[], candidates: TeamPokemon[]) {
       typings.add(pair);
       return true;
     }).slice(0, 3);
+}
+
+// Greedy, deterministic defensive draft. Re-evaluate after each addition, even
+// when no unguarded weaknesses remain. Never overwrite a user's existing slot.
+export function draftTeam(slots: (TeamPokemon | null)[], pool: TeamPokemon[]) {
+  const draft = slots.slice();
+  const used = new Set(slots.flatMap(p => p ? [speciesNumber(p.id)] : []));
+  for (let i = 0; i < draft.length; i++) {
+    if (draft[i]) continue;
+    const current = draft.filter((p): p is TeamPokemon => !!p);
+    const rows = teamDefenses(current);
+    const types = new Set(current.flatMap(p => p.types));
+    const options = pool.filter(p => !used.has(speciesNumber(p.id))).map(member => {
+      const next = teamDefenses([...current, member]);
+      return {
+        member,
+        gaps: next.filter(r => r.exposed).length,
+        shared: next.reduce((n, r) => n + Math.max(0, r.weak - 1), 0),
+        protected: compareTeammate(rows, member).protectedSlots,
+        newTypes: member.types.filter(t => !types.has(t)).length,
+        answers: next.filter(r => r.guarded).length,
+      };
+    });
+    options.sort((a,b) => a.gaps - b.gaps || a.shared - b.shared || b.protected - a.protected ||
+      b.answers - a.answers || b.newTypes - a.newTypes || a.member.id.localeCompare(b.member.id));
+    if (!options.length) break;
+    draft[i] = options[0].member;
+    used.add(speciesNumber(options[0].member.id));
+  }
+  return draft;
 }

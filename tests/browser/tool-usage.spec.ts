@@ -89,8 +89,9 @@ test('no default or repeated events, and consent withdrawal stops new events', a
 test('Showdown preview is local, atomic and clears the original text on import', async ({page}) => {
   await page.goto('/team-builder');
   await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  await page.getByRole('button',{name:'Browse all Pokémon'}).click();
   await page.getByLabel('Search Pokémon for slot 1').fill('alolan nine');
-  await page.getByRole('option',{name:/Ninetales-Alola/}).click();
+  await page.getByRole('dialog').getByRole('button',{name:/Ninetales-Alola/}).click();
   await page.locator('summary').filter({hasText:'Showdown'}).click();
   const input = page.getByLabel('Showdown team export');
   await input.fill('Pikachu\n\nUnknown');
@@ -120,4 +121,18 @@ test('unknown or rejected analytics never prevents a matchup or sends a custom e
   await page.getByLabel('Swap attack and defense').click();
   await expect(page.locator('output')).toContainText('1×');
   expect(await events(page)).toEqual([]);
+});
+
+test('an example is separate from an intentional first pick and auto-fill', async ({page}) => {
+  await page.goto('/team-builder');
+  await page.getByRole('button',{name:'Try example'}).click();
+  await expect.poll(() => events(page)).toContain('builder_sample');
+  expect(await events(page)).not.toContain('builder_import');
+  expect(await events(page)).not.toContain('builder_result');
+  await page.getByRole('button',{name:'Clear team'}).click();
+  await page.getByRole('button',{name:'Start with Pikachu'}).click();
+  await page.getByRole('button',{name:'Fill 5 open slots'}).click();
+  await page.getByRole('button',{name:'Undo auto-fill'}).click();
+  await expect.poll(() => events(page)).toEqual(expect.arrayContaining(['builder_quick_pick','builder_result','builder_auto_fill','builder_undo_fill']));
+  expect(await page.evaluate(() => JSON.stringify((window as any).dataLayer))).not.toMatch(/Pikachu|Gengar|Thunderbolt/);
 });

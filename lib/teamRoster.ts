@@ -11,6 +11,9 @@ function key(name: string) {
 const roster: TeamPokemon[] = entries.map(([, name, ...types]) => ({
   id: key(String(name)), name: String(name), types: types as TypeId[],
 }));
+const numbers = new Map(roster.map((p,i) => [p.id, entries[i][0]]));
+export const speciesNumber = (id: string) => numbers.get(id);
+
 const byId = new Map(roster.map(p => [p.id, p]));
 const aliases = new Map<string, TeamPokemon>();
 for (const p of roster) {
@@ -27,6 +30,18 @@ export function findPokemon(name: string) {
 export function restorePokemon(id: string, primary: string, secondary: string) {
   const p = findPokemon(id === 'zacian' && primary === 'fairy' && secondary === 'steel' ? 'Zacian-Crowned' : id);
   return p && p.types[0] === primary && (p.types[1] ?? '') === secondary ? p : undefined;
+}
+
+export function browseRoster(name: string, type: TypeId | '') {
+  const term = key(name);
+  const direct = findPokemon(name);
+  const matches = new Set<TeamPokemon>(direct ? [direct] : []);
+  for (const p of roster) if (p.id.startsWith(term)) matches.add(p);
+  if (term) {
+    for (const [alias, p] of aliases) if (alias.startsWith(term)) matches.add(p);
+    for (const p of roster) if (p.id.includes(term)) matches.add(p);
+  }
+  return [...matches].filter(p => !type || p.types.includes(type));
 }
 
 export function searchRoster(name: string) {
