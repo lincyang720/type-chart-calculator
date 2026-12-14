@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type DragEvent } from 'react';
 import Link from 'next/link';
 import { blankMoves, attackType } from '@/lib/teamOffense';
 import { draftTeam } from '@/lib/nextTeammate';
+import OneRoll from './OneRoll';
 import TeamLibrary from './TeamLibrary';
 import {unpackTeam, type Snapshot} from '@/lib/teamSnapshot';
 import PartyIcon from './PartyIcon';
@@ -144,6 +145,8 @@ function titleCase(type: TypeId) {
 export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPokemon[] }) {
   const usage = useToolUsage('builder');
   const [team, setTeam] = useState<(string | null)[]>(EMPTY_TEAM);
+  const [incoming, setIncoming] = useState<{team: Snapshot['team']; pick: number | null} | null>(null);
+  const received = incoming?.team === team;
   const [generation, setGeneration] = useState(0);
   const [drawType, setDrawType] = useState<TypeId|''>('');
   const [linkError, setLinkError] = useState(false);
@@ -184,9 +187,13 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   }
 
   function openSharedTeam(onEntry: boolean) {
+    // Report anchors must not discard a friend's roll or a pending reply.
     if (!location.hash.startsWith('#squad=')) return;
-    const snapshot = unpackTeam(new URLSearchParams(location.hash.slice(1)).get('squad'));
-    if (!snapshot) {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const snapshot = unpackTeam(params.get('squad'));
+    const keep = params.get('keep');
+    if (!snapshot || (keep !== null && (!/^[1-6]$/.test(keep) || params.getAll('keep').length !== 1 ||
+        snapshot.team.some(id => !id) || new Set(snapshot.team).size !== 6))) {
       setLinkError(true);
       return;
     }
@@ -195,6 +202,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
       history.replaceState(history.state, '', location.pathname + location.search);
       return;
     }
+    setIncoming({team:snapshot.team, pick:keep === null ? null : Number(keep)-1});
     restoreTeam(snapshot, true);
     if (!onEntry) returnToTeam();
   }
@@ -402,8 +410,14 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
           </div>}
           {randomCount > 0 && <p className="text-xs text-gray-600">Tap the lock to keep a random pick. Your own picks always stay.</p>}
           {beforeDraft && <button type="button" className="min-h-11 text-sm font-semibold text-blue-700" onClick={undoDraft}>Undo auto-fill</button>}
+          {(received || randomCount === 6) && <OneRoll
+            key={JSON.stringify([received, team, received ? incoming.pick : null])}
+            members={filled} received={received}
+            friendPick={received && incoming.pick !== null ? members[incoming.pick] : null}
+          />}
         </div> : <p className="mb-4 text-sm text-gray-700">Tap a card to see its weaknesses. We can fill the other five spots.</p>}
         {linkError && <p role="alert" className="mb-3 text-sm">This team link is invalid or incomplete. Your team has not changed.</p>}
+        <TeamLibrary current={{team,sets}} load={snapshot=>restoreTeam(snapshot)} action={usage.action}/>
         {needed>0 && <details className="tm-draw-filter">
           <summary>Random filters <span>{generation ? 'Gen '+generation : 'All gens'} · {drawType ? titleCase(drawType) : 'All types'}</span></summary>
           <div className="tm-tools">
@@ -454,7 +468,6 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
             </div>;
           })}
         </div>
-        <TeamLibrary current={{team,sets}} load={snapshot=>restoreTeam(snapshot)} action={usage.action}/>
         {picker !== null && <RosterPicker index={picker} members={members} close={() => setPicker(null)}
           pick={(index,id) => { assign(index,id); usage.action('browse_pick'); returnToTeam(); }} />}
         {filled.length < 6 && <button type="button" className="tm-browse" onClick={() => setPicker(team.indexOf(null))}>

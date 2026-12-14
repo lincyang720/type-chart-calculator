@@ -36,6 +36,7 @@ export default function Picks() {
   const [expanded,setExpanded]=useState(false);
   const [link,setLink]=useState('');
   const [message,setMessage]=useState('');
+  const [manualText,setManualText]=useState('');
   const [native,setNative]=useState(false);
   const heading=useRef<HTMLHeadingElement>(null);
   const friend: readonly string[]=entry.friend;
@@ -45,7 +46,7 @@ export default function Picks() {
     function enter(){
       const data=readEntry(location.hash);
       setEntry(data);setMine([...data.picks]);setDone(false);setExpanded(false);
-      setLink('');setMessage('');
+      setLink('');setMessage('');setManualText('');
     }
     enter();
     setNative(typeof navigator.share==='function');
@@ -77,15 +78,32 @@ export default function Picks() {
       setLink(location.origin+'/picks#v1='+mine.map(speciesNumber).join('.'));
       usage.action(friend.length?'compare':'card');
     }
-    setDone(result);setMessage('');
+    setDone(result);setMessage('');setManualText('');
     requestAnimationFrame(()=>{heading.current?.focus({preventScroll:true});heading.current?.scrollIntoView({block:'start',behavior:'instant'});});
   }
+  const prompt=friend.length
+    ? `We matched ${matches.length} of 3! Here are my picks. Which one surprised you?`
+    : 'Pick three Pokémon before you see mine. How many will we match? Send your card back!';
+  async function invite(){
+    const text=prompt+' '+link;
+    try {
+      await navigator.clipboard.writeText(text);
+      setManualText('');
+      setMessage(friend.length?'Reply copied. Paste it into your chat.':'Invitation copied. Paste it into your chat.');
+      usage.action(friend.length?'reply_copied':'invite_copied');
+    } catch {
+      setManualText(text);
+      setMessage('Select and copy the message below.');
+      usage.action('manual_copy');
+    }
+  }
   async function copy(){
+    setManualText('');
     try {await navigator.clipboard.writeText(link);setMessage('Card link copied. Send it to a friend.');usage.action('copied');}
     catch {setMessage('Select and copy your card link below.');usage.action('manual_copy');}
   }
   async function share(){
-    try {await navigator.share({title:'TypeMatchup Picks',text:'Which three Pokémon would you pick? Compare with mine!',url:link});usage.action('share');}
+    try {await navigator.share({title:'TypeMatchup Picks',text:prompt,url:link});usage.action('share');if(friend.length)usage.action('reply_share');}
     catch(e){if(!(e instanceof Error && e.name==='AbortError'))setMessage('Use Copy card link instead.');}
   }
   return <section className="picks-panel" aria-label="Favorite Pokémon card">
@@ -120,12 +138,15 @@ export default function Picks() {
         <Trio ids={mine}/>
         {friend.length>0&&<><div>YOUR FRIEND</div><Trio ids={friend}/></>}
       </div>
+      <p>{friend.length?'Reply with your three picks and match count.':'Invite a friend to pick three before they see yours.'}</p>
       <div className="picks-actions">
-        <button className="tm-sample" onClick={copy}><Copy aria-hidden size={16}/>Copy card link</button>
+        <button className="tm-sample" onClick={invite}><Copy aria-hidden size={16}/>{friend.length?'Copy reply':'Copy invite'}</button>
+        <button className="tm-try" onClick={copy}><Copy aria-hidden size={16}/>Copy card link</button>
         {native&&<button className="tm-try" onClick={share}><Share2 aria-hidden size={16}/>Share</button>}
         <button className="tm-try" onClick={()=>show(false)}>Edit picks</button>
       </div>
       <p role="status">{message||'Anyone with this link can see your three picks.'}</p>
+      {manualText&&<textarea aria-label="Message with card link" readOnly value={manualText} rows={4} onFocus={e=>e.currentTarget.select()}/>}
       <input aria-label="My card link" value={link} readOnly onFocus={e=>e.currentTarget.select()}/>
     </>}
   </section>;

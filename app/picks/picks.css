@@ -25,7 +25,8 @@
 .picks-trio>span {border:1px solid #efffff47;background:#081424bd;display:grid;justify-items:center;padding:8px 0;border-radius:12px}
 .picks-info {padding:10px 2px 32px}
 .picks-info a {text-decoration:underline;text-underline-offset:3px}
-.picks-panel input {width:100%;font-size:16px;padding:10px;border:1px solid var(--line)}
+.picks-panel textarea {background:var(--raised);color:var(--ink);border-radius:10px;margin-bottom:8px}
+.picks-panel textarea,.picks-panel input {width:100%;font-size:16px;padding:10px;border:1px solid var(--line)}
 @media(max-width:600px) {
  .picks-wrap .tm-banner>div {min-height:134px;padding-block:16px}
  .picks-wrap .tm-banner h1 {font-size:27px;max-width:90%}
@@ -40,6 +41,6 @@
  .picks-actions button {flex:auto;padding-inline:8px;width:auto}
  .picks-wrap p {font-size:14px}
 }
-.picks-head h2 {scroll-margin-top:92px}
+.picks-head h2 {scroll-margin-top:clamp(12px,calc(100vh - 575px),92px)}
 .picks-grid button {scroll-margin-block:85px 115px}
 .picks-sticky {position:sticky;bottom:0;padding:10px 0 13px;background:var(--panel);box-shadow:0 -5px 12px var(--panel);z-index:1}
