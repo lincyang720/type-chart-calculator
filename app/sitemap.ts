@@ -195,7 +195,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Track substantial content changes only. Do not stamp all URLs at build time.
   const reviewed: Record<string, string> = {
-    '/team-builder': '2026-12-14',
+    '/team-builder': '2026-12-14T06:18:45Z',
+    '/': '2026-12-14T06:18:45Z',
+    '/calculator': '2026-12-14T06:18:45Z',
     '/type-coverage-calculator': '2026-12-14',
     '/pokemon/team-calculator': '2026-12-14',
     '/pokemon/type-chart': '2026-12-14',

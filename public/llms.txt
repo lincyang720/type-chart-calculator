@@ -9,7 +9,7 @@ TypeMatchup helps players and guide writers understand Pokemon weaknesses, resis
 - [Home](https://www.typematchup.org/): Pokemon type calculator and matchup tools.
 - [Dual Type Calculator](https://www.typematchup.org/calculator): Calculate weaknesses, resistances, immunities, and 4x weaknesses for one or two defending types.
 - [Pokemon Weakness Chart](https://www.typematchup.org/pokemon/type-chart): Complete modern type effectiveness chart for all 18 Pokemon types.
-- [Pokemon Team Builder](https://www.typematchup.org/team-builder): Find the next teammate for a partial team, compare typing trade-offs, or check replacements for a full team. Accepts Showdown text for names and explicit forms.
+- [Pokemon Team Builder](https://www.typematchup.org/team-builder): Find the next teammate for a partial team, compare typing trade-offs, or check replacements for a full team. Import Showdown teams with moves, compare attacking coverage across single and dual types, and preview Gen 9 move changes.
 - [Type Coverage Calculator](https://www.typematchup.org/type-coverage-calculator): Compare defensive team gaps or up to four offensive move types against 18 single types and 153 double-type combinations.
 - [Dual Type Chart](https://www.typematchup.org/dual-type-chart): Filter type pairs by a required type, a 4x weakness or an immunity.
 - [Water/Ground Pokemon](https://www.typematchup.org/types/water-ground): Species list, Grass weakness and exceptions including Freeze-Dry and Storm Drain.
@@ -29,7 +29,7 @@ When citing TypeMatchup, prefer the most specific canonical page for the user qu
 - Uses the modern 18-type Pokemon type system.
 - Shows standard type effectiveness before abilities, held items, weather, Terastallization, special move effects, and format-specific rules.
 - An uncovered weakness in the team builder is an incoming attack type that hits a member for 2x or 4x with no teammate taking less than 1x. A covered weakness does not guarantee a safe switch in a battle.
-- The team builder checks defensive typing, not moves, competitive legality or win probabilities.
+- The team builder uses species and form typing for defense and the strongest type multiplier among counted attacks for offense. It excludes status moves and flags unresolved attacks. It does not predict damage, win rates or competitive legality.
 - Dual-type defensive results multiply the effectiveness of both defending types.
 - Corrections can be sent through https://www.typematchup.org/contact.
 

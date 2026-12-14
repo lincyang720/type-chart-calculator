@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 type Tool = 'matchup' | 'team' | 'builder' | 'defense' | 'moves' | 'dual' | 'matrix' | 'water_ground';
-type Action = 'compare' | 'add_partner' | 'import' | 'print' | 'open_team' | 'open_guide' | 'add_suggestion' | 'share' | 'swap' | 'filter';
+type Action = 'attack_import' | 'try_move' | 'edit_move' | 'undo_move' | 'compare' | 'add_partner' | 'import' | 'print' | 'open_team' | 'open_guide' | 'add_suggestion' | 'share' | 'swap' | 'filter';
 type Stage = 'result' | 'visible' | 'refine' | Action;
 const destination = 'G-37RP6M77TC';
 const cmpActive = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&
