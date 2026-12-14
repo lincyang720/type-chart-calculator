@@ -21,3 +21,5 @@ Each stage fires at most once per mounted widget. A reload can count again. Open
 * Independent actions include builder_import (user confirmed), team_share or defense_share (share link generated), moves_add_suggestion, matrix_swap, matrix_print (button only), dual_filter, dual_open_guide, matchup_open_team and water_ground_open_team.
 
 Use GA event counts by event name and page path. Compare visible/result and refine/result separately, and compare builder_import to builder_result as an adoption indicator. For rates per organic landing session use GA session segments with identical source, device, dates and landing page. Never divide event counts by GSC clicks or ad impressions. If data is absent or thresholded, mark it unavailable. A successful stub or browser test is not proof of production ingestion.
+
+Partial teams can trigger builder_compare on an exact candidate search and builder_add_partner when adding a compared or recommended teammate. These are independent actions, deduplicated once per mounted builder. Neither carries a species name. Check the overlap in GA sessions, not by treating events as unique players.

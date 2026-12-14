@@ -5,6 +5,7 @@ import { useToolUsage } from '@/lib/useToolUsage';
 
 import { useMemo, useState, type DragEvent } from 'react';
 import Link from 'next/link';
+import NextTeammate from './NextTeammate';
 import TypeBadge from '@/components/TypeBadge';
 import { calculateMultiplier } from '@/lib/typeCalculations';
 import type { TypeId } from '@/lib/types';
@@ -138,13 +139,11 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   const [importOpen, setImportOpen] = useState(false);
   // Keep the original curated replacement pool. Search and imports use the wider roster.
   const candidates = useMemo(() => pokemon.map(p => findPokemon(p.id === 'zacian' ? 'zacian-crowned' : p.id)!).filter(Boolean), [pokemon]);
-  const members = team.map(id => id ? findPokemon(id) ?? null : null);
-  const filled = members.filter((member): member is TeamBuilderPokemon => Boolean(member));
+  const members = useMemo(() => team.map(id => id ? findPokemon(id) ?? null : null), [team]);
+  const filled = useMemo(() => members.filter((member): member is TeamBuilderPokemon => Boolean(member)), [members]);
   const replacementSuggestions = useMemo(
     () => filled.length === 6 ? suggestReplacements(filled, candidates) : [],
-    // members is derived from team; memoize the expensive candidate comparison on team changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [team, candidates],
+    [filled, candidates],
   );
 
 
@@ -163,6 +162,14 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
     setSearch(current => current.map((value, i) => i === index ? '' : value));
   }
 
+  function showReport() {
+    requestAnimationFrame(() => {
+      const heading = document.getElementById('coverage-heading');
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: 'start' });
+    });
+  }
+
   function importTeam() {
     if (!parsed.team.length) return;
     setTeam(EMPTY_TEAM.map((_, i) => parsed.team[i]?.id ?? null));
@@ -170,11 +177,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
     setFocusedSlot(null);
     setPaste('');
     setImportOpen(false);
-    requestAnimationFrame(() => {
-      const heading = document.getElementById('coverage-heading');
-      heading?.focus({ preventScroll: true });
-      heading?.scrollIntoView({ block: 'start' });
-    });
+    showReport();
     usage.action('import');
     usage.edited();
   }
@@ -216,6 +219,9 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
             <h2 id="roster-heading" className="scroll-mt-24 text-xl font-bold text-gray-900">Your team · {filled.length}/6</h2>
             <p className="text-sm text-gray-600">Search and tap a Pokémon, or drag a search result into a slot on desktop.</p>
           </div>
+          {filled.length > 0 && <button type="button" onClick={showReport} className="min-h-11 rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white">
+            {filled.length < 6 ? 'Find my next teammate ↓' : 'Check my team ↓'}
+          </button>}
           <button type="button" onClick={() => { usage.edited(false); setTeam([...EMPTY_TEAM]); setSearch(['', '', '', '', '', '']); setFocusedSlot(null); }}
             className="min-h-11 rounded-lg border border-gray-300 px-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">Clear team</button>
         </div>
@@ -310,6 +316,14 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
                 {' '}{exposed.length ? 'No resistant or immune switch for: ' + exposed.map(row => titleCase(row.attack)).join(', ') + '.' : 'Each current weakness has at least one resistant or immune teammate.'}
               </p>
             </div>
+            {filled.length < 6 && <NextTeammate key={team.join(',')} team={filled} pool={candidates} slot={team.indexOf(null) + 1}
+              compare={() => usage.action('compare')} add={id => {
+                const index = team.indexOf(null);
+                if (index === -1) return;
+                assign(index, id);
+                usage.action('add_partner');
+                showReport();
+              }} />}
             <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200" tabIndex={0} aria-label="Scroll the team coverage matrix horizontally">
               <table className="w-full min-w-[650px] border-collapse text-center text-xs sm:text-sm">
                 <thead className="bg-gray-100 text-gray-800">
