@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import PartyIcon from './PartyIcon';
 import { X } from 'lucide-react';
-import { browseRoster, type TeamPokemon } from '@/lib/teamRoster';
+import { browseRoster, chineseName, speciesNumber, type TeamPokemon } from '@/lib/teamRoster';
 import { TYPE_ORDER, displayType } from '@/lib/typeLabels';
 import type { TypeId } from '@/lib/types';
 import { TypeSymbol } from './TypeSymbol';
@@ -45,17 +46,20 @@ export default function RosterPicker({index, members, pick, close}: Props) {
           {TYPE_ORDER.map(t => <option key={t} value={t}>{displayType(t)}</option>)}
         </select>
       </div>
-      <input className="w-full" type="search" value={query} placeholder="Search by name (optional)" autoComplete="off"
+      <input className="w-full" type="search" value={query} placeholder="Name or number · e.g. 25" autoComplete="off"
         aria-label={'Search Pokémon for slot ' + (slot + 1)}
         onKeyDown={event => {
           if (event.key === 'Enter' && !event.nativeEvent.isComposing && matches.length) select(matches[0].id);
         }}
         onChange={e => { setQuery(e.target.value); setLimit(48); }} />
-      <p className="my-2 text-sm" role="status">{matches.length ? members[slot] ? 'Pick a replacement for ' + members[slot]!.name + '.' : 'Tap a name to add it to your team.' : 'No match. Try another name or type.'}</p>
+      <p className="my-2 text-sm" role="status">{matches.length ? members[slot] ? 'Pick a replacement for ' + members[slot]!.name + '.' : 'Tap a picture or name to add a teammate.' : 'No match. Try another name or type.'}</p>
       <div className="tm-picker-list" key={type + ':' + query}>
         {matches.slice(0,limit).map(p => <button type="button" key={p.id} onClick={() => select(p.id)}
           aria-label={p.name + ' · ' + p.types.map(displayType).join(' / ')}>
-          {p.name}<span className="ml-auto flex gap-1">{p.types.map(t => <TypeSymbol key={t} id={t}/>)}</span>
+          <PartyIcon id={p.id}/>
+          <span className="tm-pick-label">{p.name}
+            <small>#{String(speciesNumber(p.id)).padStart(4,'0')} <span lang="zh-Hans">{chineseName(p.id)}</span></small>
+          </span><span className="ml-auto flex gap-1">{p.types.map(t => <TypeSymbol key={t} id={t}/>)}</span>
         </button>)}
         {matches.length > limit && <button className="text-blue-700" type="button" onClick={() => setLimit(limit+48)}>Show more ↓</button>}
       </div>

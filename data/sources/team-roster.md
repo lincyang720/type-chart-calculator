@@ -12,3 +12,12 @@ Retrieved 2026-12-14 from Pokémon Showdown. See [upstream license](pokemon-show
 - [learnsets.json](https://play.pokemonshowdown.com/data/learnsets.json) SHA-256 `0452bccb5beaaa6e6485dc13541c7ebfc1fb1d05cccb12c2f5205705d5aa8a92`
 
 Run `node scripts/build-team-moves.mjs path/to/moves.json path/to/learnsets.json` after building the roster. Check the hashes, regenerated diff and team-offense tests. The browser uses a compact lookup with 950 move records. The suggestion shortlist uses one representative per attack profile with a direct Gen 9 M/L/E/R source, for 817 species or forms. It omits inferred inheritance and many conditional attacks. Check format restrictions separately.
+
+## Field guide icons and names
+
+Run `node scripts/build-party-icons.mjs path/to/csv-directory` with the two PokéAPI tables below. The December 14, 2026 snapshot uses the national number, color and shape categories and Simplified Chinese name (language 12). See [copyright notice and license](../../public/pokeapi-LICENSE.txt).
+
+- [pokemon_species.csv](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species.csv) SHA-256 e66e2eeb25fd3836b0ebab6bf87bbf01960aa3c0555e2bac495fa8393c5e0c45
+- [pokemon_species_names.csv](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv) SHA-256 dccdc3dfaae50ab69802b97eeeb7418d5aadf00664366d0c91f73c02345850ce
+
+The independent symbolic icon sheet is drawn by the build script, with no sprite inputs. It uses 33 columns and 32 rows of 32-pixel icons. Forms share their species icon and localized base name. Always show the specific English form and use its typing. No offsite requests are needed for the picker.

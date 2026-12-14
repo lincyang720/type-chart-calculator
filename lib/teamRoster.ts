@@ -1,4 +1,5 @@
 import { blankMoves, lookupAttack, type Moves } from './teamOffense';
+import names from '@/data/speciesZh.json';
 import entries from '@/data/teamRoster.json';
 import type { TypeId } from './types';
 
@@ -13,6 +14,21 @@ const roster: TeamPokemon[] = entries.map(([, name, ...types]) => ({
 }));
 const numbers = new Map(roster.map((p,i) => [p.id, entries[i][0]]));
 export const speciesNumber = (id: string) => numbers.get(id);
+
+export const chineseName = (id: string) => names[Number(speciesNumber(id))-1];
+
+// Each species gets a single entry in the random pool, regardless of its form count.
+const baseRoster = roster.filter((p,i) => i === 0 || speciesNumber(p.id) !== speciesNumber(roster[i-1].id));
+
+export function randomDraft(slots: (TeamPokemon | null)[], shuffle: boolean[], random = Math.random) {
+  const excluded = new Set(slots.flatMap(p => p ? [speciesNumber(p.id)] : []));
+  const pool = baseRoster.filter(p => !excluded.has(speciesNumber(p.id)));
+  return slots.map((p,i) => {
+    if (p && !shuffle[i]) return p;
+    const choice = Math.floor(random()*pool.length);
+    return pool.splice(choice,1)[0];
+  });
+}
 
 const byId = new Map(roster.map(p => [p.id, p]));
 const aliases = new Map<string, TeamPokemon>();
@@ -33,6 +49,12 @@ export function restorePokemon(id: string, primary: string, secondary: string) {
 }
 
 export function browseRoster(name: string, type: TypeId | '') {
+  const text = name.trim();
+  if (/^#?\d+$/.test(text) || /[一-鿿]/.test(text)) {
+    const number = Number(text.replace('#',''));
+    return roster.filter(p => (!type || p.types.includes(type)) &&
+      (number ? speciesNumber(p.id) === number : chineseName(p.id).includes(text)));
+  }
   const term = key(name);
   const direct = findPokemon(name);
   const matches = new Set<TeamPokemon>(direct ? [direct] : []);
