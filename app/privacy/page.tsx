@@ -33,6 +33,7 @@ export default function PrivacyPolicyPage() {
           You can remove them in Saved teams or clear browser storage. Copy team link places a snapshot of the lineup
           and moves in the URL fragment. Anyone with that link can read those selections. The team builder excludes
           nicknames, items and the original pasted text from the saved snapshot and link.
+          One Roll challenge links include the six members and your chosen slot, without moves. A reply shares only your own draw and pick.
         </p>
         <p>
           Our hosting and analytics providers may automatically receive limited technical information, such as your IP

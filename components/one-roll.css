@@ -1,0 +1,27 @@
+.roll-panel {
+  width:100%; scroll-margin-top:12px; margin:6px 0 0; padding:12px; border-radius:14px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 9%,var(--panel)),var(--panel));
+  border:1px solid color-mix(in srgb,var(--accent) 46%,var(--line));
+}
+.roll-panel :is(.roll-heading,.roll-friend,.roll-buttons,strong) {display:flex;align-items:center;gap:7px}
+.roll-heading {justify-content:space-between;flex-wrap:wrap}
+.roll-panel .roll-heading strong,.roll-panel .roll-result strong {color:var(--accent);font-size:15px}
+.roll-panel .roll-heading p,.roll-panel .roll-result p {font-size:13px;line-height:1.45;margin-top:4px}
+.roll-panel .roll-friend {margin-top:5px;font-weight:650;overflow-wrap:anywhere}
+.roll-friend .tm-party-icon {height:34px;width:34px;flex:none}
+.roll-panel .roll-heading button {min-height:44px;border-color:var(--accent)}
+.roll-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:10px}
+.roll-grid button {display:grid;place-items:center;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 2px;color:var(--ink);font-weight:650;font-size:13px;position:relative}
+.roll-grid button>span:last-of-type {overflow-wrap:anywhere;max-width:100%}
+.roll-grid .tm-party-icon {width:52px;height:52px;max-width:100%}
+.roll-grid button[aria-pressed=true] {background:var(--raised);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.roll-grid svg {position:absolute;right:3px;top:3px;color:var(--accent);background:var(--panel);border-radius:50%}
+.roll-result {margin-top:10px}
+.roll-buttons {margin:7px 0 10px;flex-wrap:wrap}
+.roll-panel .roll-buttons button {width:auto;flex:1 0 auto;min-height:44px;margin:0;padding-inline:9px}
+.roll-result input {display:block;width:100%;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--page);color:var(--text);border-radius:8px;padding:8px;font-size:16px;margin-top:6px}
+@media(max-width:660px) {
+  .roll-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .roll-panel {padding:10px}
+  .roll-grid button {font-size:12px}
+}
