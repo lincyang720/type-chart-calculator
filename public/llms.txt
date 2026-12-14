@@ -6,6 +6,7 @@ TypeMatchup helps players and guide writers understand Pokemon weaknesses, resis
 
 ## Primary Pages
 
+- [TypeMatchup Picks](https://www.typematchup.org/picks): Pick three favorites from a collection of 20 Pokémon and compare with a friend by link. No account required.
 - [Home](https://www.typematchup.org/): Pokemon type calculator and matchup tools.
 - [Dual Type Calculator](https://www.typematchup.org/calculator): Calculate weaknesses, resistances, immunities, and 4x weaknesses for one or two defending types.
 - [Pokemon Weakness Chart](https://www.typematchup.org/pokemon/type-chart): Complete modern type effectiveness chart for all 18 Pokemon types.

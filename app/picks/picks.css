@@ -1,0 +1,45 @@
+.picks-wrap .tm-banner>div {max-width:800px;min-height:170px}
+.picks-panel,.picks-info {max-width:750px;width:calc(100% - 28px);margin:22px auto;padding:22px;border-radius:20px}
+.picks-panel {background:linear-gradient(150deg,var(--raised),var(--panel));border:1px solid var(--line);box-shadow:0 8px 32px #05081713}
+.picks-wrap h2 {font-weight:700;font-size:clamp(21px,4vw,26px)}
+.picks-head,.picks-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.picks-head {justify-content:space-between}
+.picks-head strong {color:var(--accent)}
+.picks-wrap p {font-size:15px;color:var(--text);margin:9px 0 14px;line-height:1.6}
+.picks-grid,.picks-trio {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.picks-grid button {position:relative;display:grid;place-items:center;align-content:center;gap:2px;min-height:114px;color:var(--ink);font-weight:650;font-size:15px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--tone,#89d7ff) 21%,transparent),transparent 78%),var(--panel)}
+.picks-grid button:nth-child(6n+1){--tone:#ffc647}
+.picks-grid button:nth-child(6n+2){--tone:#b885ff}
+.picks-grid button:nth-child(6n+3){--tone:#f488ba}
+.picks-grid button:nth-child(6n+4){--tone:#dfac76}
+.picks-grid button:nth-child(6n+6){--tone:#ff7642}
+.picks-grid button svg {position:absolute;right:8px;top:9px;color:var(--muted)}
+.picks-grid button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent)}
+.picks-grid button[aria-pressed=true] svg,.picks-info a {color:var(--accent)}
+.picks-wrap button:disabled {opacity:.58;cursor:default}
+.picks-wrap .tm-party-icon {width:64px;height:64px;filter:drop-shadow(0 4px 3px #08091638)}
+.picks-actions button {min-height:44px}
+.picks-card {background:linear-gradient(140deg,#0a1429b8,#14233b30 65%,#0e162aca),url(/ridge.webp) center/cover;border:1px solid #528478;border-radius:16px;margin:16px 0 22px;color:#f4fbff;font-weight:700;padding:14px 18px 0;text-shadow:0 2px 3px #030c1f;font-family:var(--head)}
+.picks-card b {color:#76f6cf}
+.picks-trio {margin-top:10px;gap:7px}
+.picks-trio>span {border:1px solid #efffff47;background:#081424bd;display:grid;justify-items:center;padding:8px 0;border-radius:12px}
+.picks-info {padding:10px 2px 32px}
+.picks-info a {text-decoration:underline;text-underline-offset:3px}
+.picks-panel input {width:100%;font-size:16px;padding:10px;border:1px solid var(--line)}
+@media(max-width:600px) {
+ .picks-wrap .tm-banner>div {min-height:134px;padding-block:16px}
+ .picks-wrap .tm-banner h1 {font-size:27px;max-width:90%}
+ .picks-wrap .tm-banner p {display:block;max-width:77%;font-size:13px}
+ .picks-panel {padding:14px;margin-top:14px}
+ .picks-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+ .picks-grid button {min-height:97px;font-size:14px}
+ .picks-grid .tm-party-icon {width:54px;height:54px}
+ .picks-card {padding:12px 8px 0}
+ .picks-trio {gap:4px;font-size:clamp(11px,3vw,15px)}
+ .picks-trio .tm-party-icon {width:48px;height:48px}
+ .picks-actions button {flex:auto;padding-inline:8px;width:auto}
+ .picks-wrap p {font-size:14px}
+}
+.picks-head h2 {scroll-margin-top:92px}
+.picks-grid button {scroll-margin-block:85px 115px}
+.picks-sticky {position:sticky;bottom:0;padding:10px 0 13px;background:var(--panel);box-shadow:0 -5px 12px var(--panel);z-index:1}
