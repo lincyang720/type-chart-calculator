@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 slug: every-4x-weakness-gen-9
 title: "Every 4× Weakness in Gen 9 (And How to Play Around Them)"
 description: "All 53 dual-type pairs that take 4× on the Gen 6–9 chart, grouped by the attack, with Gen 9 Pokémon and the switch, Tera, or hazard play."

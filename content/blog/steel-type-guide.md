@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 title: "Steel Type Pokemon - The Ultimate Defensive Typing Guide"
 slug: "steel-type-guide"
 date: "2026-03-07"

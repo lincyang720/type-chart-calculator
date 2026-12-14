@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 slug: fav-pokemon-of-each-type
 title: "Fav Pokémon of Each Type: One Standout Pick for All 18 Types"
 description: "A practical fav Pokémon of each type list with one standout pick for all 18 Pokémon types, dual-type notes, and a simple way to choose your own favorite."

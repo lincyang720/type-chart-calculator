@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Pokémon Champions Season M-5 and Worlds Incineroar Matchups"
 slug: pokemon-champions-regulation-mb-type-matchups
 title: "Pokémon Champions Season M-5 and Worlds Incineroar: Type Matchup Guide"
 description: "Review the historical Season M-5 rewards and 2026 Worlds Incineroar alongside a clear Fire/Dark type-chart baseline for Pokémon Champions."

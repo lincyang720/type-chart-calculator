@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 slug: pokemon-counter-chart
 title: "Pokémon Counter Chart: Best Attacking Types for Every Type"
 description: "Use this Pokémon counter chart to find the attacking types that hit each defending type super effectively, then check dual-type matchups before choosing a Pokémon."

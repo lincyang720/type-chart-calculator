@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 slug: tera-type-type-chart
 title: "Tera Type + Type Chart: When Tera Flips the Matchup"
 description: "When Terastallization removes a 4×, opens a new weakness, or adds STAB. Garchomp, Water/Ground, and Steel/Fairy on the Generation 6–9 chart."

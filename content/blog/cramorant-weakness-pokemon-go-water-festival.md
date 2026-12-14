@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Cramorant Weaknesses and Counters in Pokémon GO"
 slug: cramorant-weakness-pokemon-go-water-festival
 title: "Cramorant Weakness Guide: Water/Flying Form Mechanics and Battle Checks"
 description: "A deeper Water/Flying matchup guide for Cramorant: why Electric is the first weakness to test, when Rock is only a fallback, and how its form-change mechanic affects battle planning."

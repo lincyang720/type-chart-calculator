@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Best Tera Raid Counters by Type in Pokémon Scarlet & Violet"
 slug: best-counters-tera-raid-type
 title: "Best Counters for Every Tera Raid Type - Pokemon Scarlet Violet 2026"
 description: "Complete guide to countering every Tera Raid type in Pokemon Scarlet and Violet. Best Pokemon, moves, and strategies for 5-star and 6-star raids."

@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 slug: how-to-read-dual-type-chart
 title: "How to Read a Dual-Type Chart (with 4× Examples)"
 description: "Read a Pokémon dual-type chart by multiplying the two defensive matchups. Worked 4× examples for Charizard, Heatran, Water/Ground, and Steel/Fairy, plus the calculator."

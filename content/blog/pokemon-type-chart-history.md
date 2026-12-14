@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 slug: pokemon-type-chart-history
 title: "How to Use the Pokemon Type Chart: A Practical Matchup Guide"
 description: "Stop memorizing the type chart and start reading it. A practical, battle-tested guide to reading any matchup, building team coverage, and avoiding the mistakes that cost battles."

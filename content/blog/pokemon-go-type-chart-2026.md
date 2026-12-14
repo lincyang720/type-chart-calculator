@@ -1,4 +1,5 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
 title: "Pokemon GO Type Chart 2026 - Quick Reference Guide"
 slug: "pokemon-go-type-chart-2026"
 date: "2026-03-01"

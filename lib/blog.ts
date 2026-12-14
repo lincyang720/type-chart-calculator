@@ -7,6 +7,7 @@ export interface BlogPost {
   title: string;
   date: string;
   updated?: string;
+  seoUpdated?: string;
   author: string;
   description: string;
   image?: string;
@@ -49,6 +50,7 @@ export function getBlogPosts(): BlogPost[] {
         slug,
         title: asString(data.title, 'Untitled'),
         date: asString(data.date),
+        seoUpdated: asString(data.seoUpdated) || undefined,
         updated: asString(data.updated) || undefined,
         author: asString(data.author, 'TypeMatchup'),
         description: asString(data.description),

@@ -1,4 +1,6 @@
 ---
+seoUpdated: "2026-12-14T06:54:42Z"
+searchTitle: "Mewtwo Weaknesses and Best Counters in Pokémon GO"
 slug: mewtwo-weakness-pokemon-go-10th-anniversary-2026
 title: "Mewtwo Weakness in Pokémon GO: Psychic Counters and Research Context"
 description: "A practical Mewtwo weakness guide for Pokémon GO: Psychic-type counters, Bug/Ghost/Dark timing, resource decisions, and historical 10th Anniversary research context."
