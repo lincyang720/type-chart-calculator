@@ -199,7 +199,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // Track substantial content changes only. Do not stamp all URLs at build time.
   const reviewed: Record<string, string> = {
-    '/team-builder': '2026-12-14T09:12:07Z',
+    '/team-builder': '2026-12-15T08:47:23Z',
     '/privacy': '2026-12-14T09:12:07Z',
     '/': '2026-12-14T06:18:45Z',
     '/calculator': '2026-12-14T06:18:45Z',

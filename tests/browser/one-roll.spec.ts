@@ -24,9 +24,13 @@ test('one roll survives a two-way exchange without changing either team or sendi
   const original=await lineup(page);
   await expect(page.getByRole('button',{name:'Choose one'})).toBeInViewport();
   await click(page,'Choose one');
+  await expect(page.locator('.roll-next')).toHaveCount(0);
   await cards(page).first().click();
+  await expect(page.locator('.roll-next')).toContainText('battle partner');
+  expect(await copied(page)).toBe('undefined');
   await click(page,'Copy challenge');
   expect(await copied(page)).toContain(original[0]);
+  expect(await copied(page)).toContain('send me your pick');
   const link=(await copied(page)).split(' ').pop()!;
   expect(link).toContain('/team-builder#squad=');
   expect(link).toMatch(/&keep=1$/);
@@ -41,7 +45,10 @@ test('one roll survives a two-way exchange without changing either team or sendi
   await expect(other.getByRole('button',{name:'Roll my six'})).toHaveCount(0);
   const own=await cards(other).allInnerTexts();
   await cards(other).nth(2).click();
+  await expect(other.locator('.roll-next')).toContainText('friend who invited you');
   await click(other,'Copy my reply');
+  expect(await copied(other)).toContain('You kept '+original[0]);
+  expect(await copied(other)).toContain('I kept '+own[2]);
   const reply=(await copied(other)).split(' ').pop()!;
   await other.getByRole('button',{name:/Check my team/}).click();
   await other.getByRole('link',{name:/Edit team/}).first().click();
@@ -58,6 +65,7 @@ test('one roll survives a two-way exchange without changing either team or sendi
   await expect(other.locator('.roll-friend')).toContainText(own[2]);
   await other.close();
   await click(page,'Shuffle 6');
+  await expect(page.locator('.roll-next')).toHaveCount(0);
   await expect(page.getByLabel('Challenge link')).toHaveCount(0);
 });
 
