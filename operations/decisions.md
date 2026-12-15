@@ -246,3 +246,31 @@ Windsor/GSC 取 www 资源、美国、Web，关闭 fresh data。12-02 至 12-06 
 三个目标词五天内由 2 次点击增至 16 次（+14），曝光由 289 增至 451，查询均排进入前三的数量均为 0。两个队伍参照词合计仍为 3 次点击。覆盖页承接目标词全部 16 次点击，手机和桌面各 8 次，平板 0 次。两个队伍词的 3 次点击均落在队伍计算器。分页面曝光与资源级曝光的聚合方式不同。[逐词、逐页、逐设备明细](2026-12-08-coverage-page-device.csv)
 
 继续观察。发布前 28 天基准为 32 次点击、0 个前三词。12-02 至 12-29 全窗终版数据齐备后再计算 28 天点击净增。此次等长五日比较包含节日和需求变化，无法单独归因于新增进攻模式。
+
+### 2026-12-15 · 覆盖计算器第二周复核（EXP-20261201-01）
+
+**页面均排仍为 6.5，未达到 ≤5。** 复用可核对的 6.5 记录口径：精确 www 覆盖页、Web、所有国家和设备、所有查询、滚动 28 天。11-15 至 12-12 的同日早先记录为 439 点击、约 1.35 万曝光、均排 6.5。原生 GSC 最新完整 28 天表止于 12-13，11-16 至 12-13 为 431 点击、13,528 曝光、均排 6.5（界面显示一位小数）。两窗重叠 27 天。同一后窗仅筛美国时，页面均排为 7.4。另一个有原始记录的全球窗口 11-14 至 12-11 为 433 / 13,320、均排 6.56，在 GSC 界面显示 6.6。这些是页面指标。[全球页面明细](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&start_date=20261116&end_date=20261213&breakdown=page&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION)
+
+**美国目标查询。** Windsor 因账户配额暂停读取，改用已登录的 Google Search Console 原生效果报告。取 www URL 前缀、美国、Web、所有设备，读取精确查询行。为比较等长且星期构成相同的窗口，取 11-18 至 11-29 对 12-02 至 12-13，各 12 天。前窗含感恩节。原生 28 天报告最新日期为 12-13，本轮略去 12-14、12-15。
+
+| 查询 | 点击 前 → 后 | 曝光 前 → 后 | 均排 前 → 后 |
+| --- | ---: | ---: | ---: |
+| type coverage calculator | 2 → 10 | 281 → 260 | 6.4 → 5.4 |
+| pokemon type coverage calculator | 4 → 11 | 278 → 395 | 6.9 → 6.5 |
+| pokemon coverage calculator | 2 → 7 | 88 → 309 | 9.1 → 6.8 |
+| pokemon team weakness calculator（参照） | 3 → 1 | 175 → 214 | 7.7 → 6.9 |
+| pokemon team type calculator（参照） | 9 → 4 | 201 → 145 | 6.6 → 9.0 |
+
+三词点击 8 → 28（净增 20），曝光 647 → 964，均排前三词数 0 → 0。12-07 至 12-13 新增的完整一周贡献 12 次点击。原定上线前 28 天基线是 32 点击、0 个前三；12-02 至 12-29 后窗仍待完整。两个参照词从 12 次点击降到 5 次，本期 5 次均由 /pokemon/team-calculator 承接。[美国查询明细](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&start_date=20261202&end_date=20261213&country=usa&query=*calculator&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION)
+
+每行按精确查询切换网页和设备维度。下表每格依次为点击 / 曝光 / 均排，设备维度为资源级。三个目标词的 28 次点击全部落在覆盖页，其中桌面 16 次、手机 12 次。首词另有博客 2 次曝光、单招式工具 1 次曝光，第二词另有特性属性表 2 次曝光，均为 0 点击。资源和网页曝光分别聚合。
+
+| 查询 | 主落地页（指标） | 桌面 | 手机 | 平板 |
+| --- | --- | --- | --- | --- |
+| type coverage calculator | 覆盖页 10 / 259 / 5.3 | 5 / 138 / 6.0 | 5 / 116 / 4.9 | 0 / 6 / 3.0 |
+| pokemon type coverage calculator | 覆盖页 11 / 393 / 6.5 | 8 / 256 / 6.7 | 3 / 135 / 6.1 | 0 / 4 / 5.8 |
+| pokemon coverage calculator | 覆盖页 7 / 309 / 6.8 | 3 / 172 / 7.0 | 4 / 135 / 6.5 | 0 / 2 / 6.0 |
+| pokemon team weakness calculator | 队伍页 1 / 213 / 6.9 | 1 / 107 / 7.0 | 0 / 103 / 6.8 | 0 / 4 / 6.2 |
+| pokemon team type calculator | 队伍页 4 / 129 / 7.8 | 2 / 102 / 9.5 | 2 / 43 / 7.9 | 未返回 |
+
+**技术与决策。** 12-15 查阅 GSC 网址检查报告，显示已收录，Google 选择所检查的网址为规范网址。报告所列手机 Googlebot 最近成功抓取时间为 12-01 22:14:03。按当前主分支的用例验收正式域名，桌面和手机宽度共 6 项通过，涵盖最高倍率与四项上限、模式切换、六成员防守分享还原和招式推荐。12-14 的进攻默认入口及推荐功能更新晚于数据截止日，12-15 的队伍页标题变更也影响后续参照解释。继续观察，现有数据无法隔离功能、搜索需求或本月外链的独立贡献。[索引报告](https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&id=G6XUoZuZDCSH3RZ9-0nzpw)
