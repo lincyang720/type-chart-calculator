@@ -73,3 +73,14 @@ test('allow propagation, then fail closed on persistent errors', async t => {
   assert.equal(attempts, 2);
   await assert.rejects(waitForSite(site, build, async () => { throw Error('offline'); }, pause), /Stop before/);
 });
+
+test('allow Cloudflare preview noindex without weakening production checks', async t => {
+  t.mock.method(console, 'log', () => {});
+  const request = async url => {
+    const res = await respond()(site + new URL(url).pathname);
+    res.headers.set('x-robots-tag', 'noindex');
+    return res;
+  };
+  await checkSite('https://preview.example', build, request);
+  await assert.rejects(checkSite(site, build, request), /disallows indexing/);
+});

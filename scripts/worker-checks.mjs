@@ -51,7 +51,8 @@ export async function checkSite(origin, build, request = fetch) {
   async function read(path) {
     const res = await request(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
     assert.equal(res.status, 200, path + ' HTTP ' + res.status);
-    assert(!/noindex/i.test(res.headers.get('x-robots-tag') ?? ''), path + ' disallows indexing');
+    // Workers version previews carry a platform noindex header.
+    if (origin === site) assert(!/noindex/i.test(res.headers.get('x-robots-tag') ?? ''), path + ' disallows indexing');
     if (path === '/sitemap.xml') assert.match(res.headers.get('content-type') ?? '', /^(application|text)\/xml\b/i);
     return res.text();
   }
