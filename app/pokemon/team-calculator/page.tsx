@@ -5,7 +5,7 @@ import TeamTypeCalculator from '@/components/TeamTypeCalculator';
 import AssistantEntryCta from '@/components/AssistantEntryCta';
 
 export const metadata: Metadata = {
-  title: 'Pokemon Team Calculator - Check Team Weaknesses',
+  title: 'Pokemon Team Weakness Calculator – Check All 6 Pokémon',
   description:
     'Build a six-member Pokemon team and check shared type weaknesses, resistances, immunities, and defensive coverage gaps with a free team calculator.',
   keywords: [
