@@ -61,11 +61,13 @@ export default function OneRoll({members, received, friendPick}: Props) {
     setLink(location.origin + '/team-builder#squad=' + encodeURIComponent(code) + '&keep=' + (index + 1));
     usage.action(received ? 'reply_pick' : 'pick');
   }
-  const invitation = 'I kept ' + chosen?.name + '. One roll, six Pokémon. Who would you keep?';
+  const invitation = friendPick
+    ? `You kept ${friendPick.name}. I kept ${chosen?.name}! Here's my six:`
+    : `I kept ${chosen?.name}. Roll six, pick one and send me your pick!`;
   async function copy() {
     try {
       await navigator.clipboard.writeText(invitation + ' ' + link);
-      setStatus(received ? 'Copied. Send your pick back or invite another friend.' : 'Copied. Send your challenge to a friend.');
+      setStatus(received ? 'Copied. Paste your pick into the chat where you got this link.' : 'Copied. Paste the challenge into your chat with your battle partner.');
       usage.action(received ? 'reply_copied' : 'copied');
     } catch {
       setStatus('Select and copy the challenge link below.');
@@ -97,9 +99,12 @@ export default function OneRoll({members, received, friendPick}: Props) {
       </div>
       {chosen && <div className="roll-result" key={link}>
         <strong aria-live="polite"><Star size={15} aria-hidden/>{friendPick?.id===chosen.id ? 'You both kept ' : 'You kept '}{chosen.name}!</strong>
+        <p className="roll-next">{received
+          ? 'Send your pick back to the friend who invited you.'
+          : 'Challenge your usual battle partner to roll six and pick one.'}</p>
         <div className="roll-buttons">
           <button type="button" className="tm-sample" onClick={copy}><Copy size={15} aria-hidden/>{received?'Copy my reply':'Copy challenge'}</button>
-          {native && <button type="button" className="tm-try" onClick={share}><Share2 size={16} aria-hidden/>Share</button>}
+          {native && <button type="button" className="tm-try" onClick={share}><Share2 size={16} aria-hidden/>{received ? 'Send back' : 'Share'}</button>}
         </div>
         <p role="status">{status || 'Anyone with this link can see your six and your pick. No moves are included.'}</p>
         <input aria-label="Challenge link" readOnly value={link} onFocus={e=>e.currentTarget.select()}/>
