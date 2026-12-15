@@ -297,3 +297,13 @@ Owner request for post-result guidance. No SEO query or GSC baseline applies. GA
 只将文档标题从「Pokemon Team Calculator - Check Team Weaknesses」改为「Pokemon Team Weakness Calculator – Check All 6 Pokémon」。假设提前点明弱点检查和六个位置能帮助搜索者识别用途。保留 H1、正文、描述、分享标题、canonical、广告、工具逻辑与其他页面。展示量和排名同时下降，且 12/14 有工具更新，不能单独归因。
 
 Google 重抓后按相同查询、国家、设备和相近排名比较完整周的点击和 CTR。12/24 初查，积累 2–4 周再判断。关注 team type 查询损失，用未改标题的 /type-coverage-calculator 辅助观察趋势。若主要查询持续受损，复核实际搜索标题并用 PR 恢复旧标题。负责人为 TypeMatchup 维护者，PR、正式版本、发布时间及收录回执记入维护记录。效果待观察。
+
+## 2026-12-15 · EXP-20261215-02 · 双属性表搜索标题分时对照
+
+[双属性表](https://www.typematchup.org/dual-type-chart)使用同一规范网址。假设在标题中明确 4× 弱点筛选功能，可以帮助查询双属性表的玩家识别用途。只改文档标题，保留描述、分享卡片、H1、结构化数据、表格、广告和统计。所有访客与爬虫在同一阶段收到相同版本，无随机分流。
+
+- A 版「Dual Type Chart — All 153 Pokémon Combinations」取 2026-11-15 至 12-12。
+- B 版「Pokémon Dual Type Chart – 153 Combos & 4× Weaknesses」预留抓取间隔后，取 2026-12-20 至 2027-01-16。每次比较 A 末尾与 B 开始后相同数量的完整周，均为周日至周六。
+- [Google Search Console 基线](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&page=%21https%3A%2F%2Fwww.typematchup.org%2Fdual-type-chart&start_date=20261115&end_date=20261212&breakdown=query&metrics=CLICKS%2CIMPRESSIONS%2CCTR%2CPOSITION)取 www 资源网页搜索、全部国家和设备。整页 260 次点击、约 1.77 万展示、CTR 1.5%、均排 6.4。两条固定查询分别为 dual type chart 27/1193、2.3%、均排 3.0 和 pokemon dual type chart 36/957、3.8%、均排 2.7。合计 63/2150，CTR 2.93%。弱点长尾 pokemon dual type weakness chart 8/60，仅辅助观察。
+- 主指标为两条固定查询合计点击除以合计展示，同时查看每个词与整页的点击、排名、设备差异。/type-effectiveness-calculator 的标题稳定，用于参考同期趋势。页内功能在 12/14 更新，12/15 曾有缓存故障。假期、查询结构、Google 重写标题、重抓时间及排名都可能影响 CTR。
+- 周报只用 GSC 终版数据。首周看趋势，满 28 天复核。检查 Google 抓取副本，若 B 未被抓取、排名差异明显或样本不足，保留待观察。仅在相近排名下两词点击和 CTR 持续改善且整页未受损时考虑保留，持续恶化则复核并通过 PR 恢复 A。维护者记录 PR 及发布时间，不自动切换或宣布胜者。

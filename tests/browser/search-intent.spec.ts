@@ -6,6 +6,12 @@ test.beforeEach(async ({ page }) => {
 
 test('find a pair from the chart, check a species, then carry exactly two partners into a team', async ({ page }) => {
   await page.goto('/dual-type-chart');
+  await expect(page).toHaveTitle('Pokémon Dual Type Chart – 153 Combos & 4× Weaknesses');
+  await expect(page.locator('h1')).toHaveText('Dual Type Chart');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.typematchup.org/dual-type-chart');
+  for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+    await expect(page.locator(selector)).toHaveAttribute('content', 'Dual Type Chart — All 153 Pokémon Combinations');
+  }
   await page.getByLabel('Include type').selectOption('water');
   await expect(page.getByText(/Showing 17 of 153/)).toBeVisible();
   await page.getByLabel('Has a 4× weakness').check();
