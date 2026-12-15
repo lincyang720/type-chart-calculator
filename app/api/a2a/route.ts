@@ -13,7 +13,8 @@ export const dynamic = 'force-dynamic';
 // In "Is Steel weak to Fire?" the defender comes before the attack.
 // In "What is Water/Ground weak to?" there is no named attack.
 const DEFENDER_FIRST = /\b(?:weak\s+to|resists?|immune\s+to)\b/i;
-const MATCHUP_HINT = /\b(against|vs|super[- ]?effective|not very|hit|damage|multiplier)\b/i;
+const ATTACKER_FIRST = /\b(?:against|vs|versus|hits?)\b/i;
+const MATCHUP_HINT = /\b(super[- ]?effective|not very|damage|multiplier)\b/i;
 
 function lookupPokemon(prompt: string): string | undefined {
   const words = ` ${prompt.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
@@ -76,10 +77,13 @@ function answer(prompt: string): { text: string; state: 'completed' | 'input-req
         '"Is Ice super effective against Dragon/Flying?" or "What is Water/Ground weak to?"',
     };
   }
-  const direction = DEFENDER_FIRST.exec(prompt);
+  // Deduplicate within each side only. Fire against Fire/Steel has two distinct roles for Fire.
+  const defenderFirst = DEFENDER_FIRST.exec(prompt);
+  const direction = defenderFirst ?? ATTACKER_FIRST.exec(prompt);
   if (direction) {
-    const defenders = findTypesInText(prompt.slice(0, direction.index));
-    const attacks = findTypesInText(prompt.slice(direction.index + direction[0].length));
+    const left = findTypesInText(prompt.slice(0, direction.index));
+    const right = findTypesInText(prompt.slice(direction.index + direction[0].length));
+    const [attacks, defenders] = defenderFirst ? [right, left] : [left, right];
     if (defenders.length && attacks.length) {
       return { state: 'completed', text: summarizeMatchup(attacks[0], defenders.slice(0, 2)) };
     }

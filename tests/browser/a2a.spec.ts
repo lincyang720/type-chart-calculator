@@ -34,6 +34,10 @@ test('A2A advertises the RPC route and answers all five published examples', asy
   expect(prompts.sort()).toEqual([...examples.keys()].sort());
   for (const text of prompts) expect(await ask(text)).toMatch(examples.get(text)!);
 
+  expect(await ask('What is the multiplier for Fire against Fire/Steel?')).toContain('Fire against Fire/Steel: 1x');
+  expect(await ask('Ice vs Dragon/Ice')).toContain('Ice against Dragon/Ice: 1x');
+  expect(await ask('Is Ghost super effective against Ghost?')).toContain('Ghost against Ghost: 2x');
+  expect(await ask('What works against Water/Ground?')).toContain('4x weak to: Grass');
   expect(await ask('Is Water/Ground weak to Grass?')).toContain('Grass against Water/Ground: 4x');
   expect(await ask('Does Steel resist Fire?')).toContain('Fire against Steel: 2x');
   expect(await ask('What is Ghost immune to?')).toContain('0x immune to: Normal, Fighting');
