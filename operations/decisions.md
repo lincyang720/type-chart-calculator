@@ -283,3 +283,17 @@ The coverage page received 433 clicks on 13,320 impressions (3.25%, position 6.5
 ## 2026-12-15 · roll-next-1215 · local preview
 
 Owner request for post-result guidance. No SEO query or GSC baseline applies. GA4 12/14–15 showed ordinary team usage, no confirmed roll replies. After a deliberate pick, suggest inviting a regular opponent, or returning a pick to the challenger. Preserve ordinary squad links, sharing permissions, consent, titles, ads, Picks and the existing observation window. Compare same-device and source cohorts after release, looking for real recipient draws and replies, and watch for reduced pick completion. Copies alone cannot identify new friends. Approved for production after verification. No randomized split. Revert this scoped change to restore the previous prompt.
+
+## 2026-12-15 · EXP-20261215-01 · Team Calculator 搜索标题
+
+[Google Search Console 网页搜索对比](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&page=%21https%3A%2F%2Fwww.typematchup.org%2Fpokemon%2Fteam-calculator&start_date=20261205&end_date=20261211&compare_start_date=20261128&compare_end_date=20261204&metrics=CLICKS%2CIMPRESSIONS%2CCTR%2CPOSITION)取 www 资源、所有国家和设备。两列依次为点击、展示、CTR、平均排名。查询行均限于[组队计算器](https://www.typematchup.org/pokemon/team-calculator)。
+
+| 范围 | 11/28–12/04 | 12/05–12/11 |
+|---|---|---|
+| 页面合计 | 124 / 2230 / 5.6% / 6.6 | 60 / 1800 / 3.3% / 7.2 |
+| pokemon team weakness calculator | 19 / 268 / 7.1% / 5.5 | 5 / 186 / 2.7% / 6.0 |
+| pokemon team type calculator | 12 / 207 / 5.8% / 5.9 | 5 / 132 / 3.8% / 7.2 |
+
+只将文档标题从「Pokemon Team Calculator - Check Team Weaknesses」改为「Pokemon Team Weakness Calculator – Check All 6 Pokémon」。假设提前点明弱点检查和六个位置能帮助搜索者识别用途。保留 H1、正文、描述、分享标题、canonical、广告、工具逻辑与其他页面。展示量和排名同时下降，且 12/14 有工具更新，不能单独归因。
+
+Google 重抓后按相同查询、国家、设备和相近排名比较完整周的点击和 CTR。12/24 初查，积累 2–4 周再判断。关注 team type 查询损失，用未改标题的 /type-coverage-calculator 辅助观察趋势。若主要查询持续受损，复核实际搜索标题并用 PR 恢复旧标题。负责人为 TypeMatchup 维护者，PR、正式版本、发布时间及收录回执记入维护记录。效果待观察。
