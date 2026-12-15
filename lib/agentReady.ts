@@ -180,7 +180,7 @@ export function agentCardDocument() {
   return {
     name: 'TypeMatchup Pokemon Type Calculator',
     description: SERVER_DESCRIPTION,
-    url: SITE,
+    url: A2A_ENDPOINT,
     version: SERVER_VERSION,
     protocolVersion: '0.3.0',
     preferredTransport: 'JSONRPC',
@@ -499,8 +499,8 @@ export function openApiDocument() {
           operationId: 'a2aMessageSend',
           description:
             'Accepts A2A `message/send` requests with a single text part. The message is scanned for ' +
-            'Pokemon type names and answered with the same engine that backs the MCP server. Returns ' +
-            '`input-required` when no type can be identified.',
+            'type matchups, defensive profiles or a Pokemon name in the directory. Returns ' +
+            '`input-required` for unrecognized input.',
           requestBody: {
             required: true,
             content: {

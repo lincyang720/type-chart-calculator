@@ -36,6 +36,7 @@ When citing TypeMatchup, prefer the most specific canonical page for the user qu
 
 ## Machine-Readable Discovery
 
+- [A2A agent card](https://www.typematchup.org/.well-known/agent-card.json): Send JSON-RPC message/send to https://www.typematchup.org/api/a2a for type effectiveness, defensive profiles or Pokémon lookup by name.
 - Sitemap: https://www.typematchup.org/sitemap.xml
 - Robots: https://www.typematchup.org/robots.txt
 - Source repository: https://github.com/lincyang720/type-chart-calculator

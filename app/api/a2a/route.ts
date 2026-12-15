@@ -1,25 +1,33 @@
+import pokemonData from '@/data/pokemon.json';
 import { TypeId } from '@/lib/types';
 import {
   calculateDualTypeWeaknesses,
   calculateMultiplier,
   getEffectivenessLabel,
 } from '@/lib/typeCalculations';
-import { findTypesInText, typeName, typeNames } from '@/lib/typeFacts';
+import { findTypesInText, isTypeId, typeName, typeNames } from '@/lib/typeFacts';
 import { SERVER_VERSION } from '@/lib/agentReady';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * Minimal A2A (Agent2Agent) JSON-RPC endpoint.
- *
- * It is deliberately narrow: `message/send` with a single text part. The message is
- * scanned for Pokemon type names in order of appearance, and the answer is produced
- * by the same calculation engine the site and the MCP server use — so this is a real
- * responder, not a stub. When no type can be identified it returns `input-required`
- * rather than inventing an answer.
- */
+// In "Is Steel weak to Fire?" the defender comes before the attack.
+// In "What is Water/Ground weak to?" there is no named attack.
+const DEFENDER_FIRST = /\b(?:weak\s+to|resists?|immune\s+to)\b/i;
+const MATCHUP_HINT = /\b(against|vs|super[- ]?effective|not very|hit|damage|multiplier)\b/i;
 
-const MATCHUP_HINT = /\b(against|super[- ]?effective|not very|resist|weak to|hit|damage|multiplier)\b/i;
+function lookupPokemon(prompt: string): string | undefined {
+  const words = ` ${prompt.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
+  const matches = pokemonData.pokemon.filter(p => words.includes(` ${p.id.replace(/-/g, ' ')} `));
+  if (matches.length !== 1) return;
+  const p = matches[0];
+  const types = typeNames(p.types.filter(isTypeId)).join('/');
+  const stats = Object.entries(p.baseStats).map(([stat, value]) => `${stat} ${value}`);
+  return [
+    `${p.name}: ${types} (Generation ${p.generation}).`,
+    `Abilities: ${p.abilities.join(', ')}.`,
+    `Base stats: ${stats.join(', ')}.`,
+  ].join('\n');
+}
 
 type JsonRpc = { jsonrpc?: string; id?: unknown; method?: string; params?: Record<string, unknown> };
 
@@ -40,6 +48,7 @@ function summarizeProfile(ids: TypeId[]): string {
     `Defensive profile for ${ids.map(typeName).join('/')}:`,
     fmt('4x weak to', p.quadrupleWeak),
     fmt('2x weak to', p.doubleWeak),
+    fmt('1x neutral', p.normal),
     fmt('0.5x resists', p.doubleResist),
     fmt('0.25x resists', p.quadrupleResist),
     fmt('0x immune to', p.immune),
@@ -58,14 +67,25 @@ function summarizeMatchup(attacking: TypeId, defending: TypeId[]): string {
 function answer(prompt: string): { text: string; state: 'completed' | 'input-required' } {
   const found = findTypesInText(prompt);
   if (found.length === 0) {
+    const pokemon = lookupPokemon(prompt);
+    if (pokemon) return { state: 'completed', text: pokemon };
     return {
       state: 'input-required',
       text:
-        'Name one or two Pokemon types and I will compute the matchup. Example: ' +
+        'Name a Pokemon in the directory or give me the types to check. Example: ' +
         '"Is Ice super effective against Dragon/Flying?" or "What is Water/Ground weak to?"',
     };
   }
-  if (found.length === 1) return { state: 'completed', text: summarizeProfile([found[0]]) };
+  const direction = DEFENDER_FIRST.exec(prompt);
+  if (direction) {
+    const defenders = findTypesInText(prompt.slice(0, direction.index));
+    const attacks = findTypesInText(prompt.slice(direction.index + direction[0].length));
+    if (defenders.length && attacks.length) {
+      return { state: 'completed', text: summarizeMatchup(attacks[0], defenders.slice(0, 2)) };
+    }
+    return { state: 'completed', text: summarizeProfile(found.slice(0, 2)) };
+  }
+  if (found.length === 1) return { state: 'completed', text: summarizeProfile(found) };
   if (MATCHUP_HINT.test(prompt)) {
     return { state: 'completed', text: summarizeMatchup(found[0], found.slice(1, 3)) };
   }
