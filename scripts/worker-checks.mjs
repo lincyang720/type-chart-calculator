@@ -62,7 +62,8 @@ export async function checkSite(origin, build, request = fetch) {
     `Sitemap: expected ${build.paths.length}, got ${paths.length}. Missing: ${missing.slice(0, 4).join(', ')}`);
   await Promise.all(probes.map(async path => {
     const html = await read(path);
-    assert(html.includes('<!--' + build.id + '-->'), path + ' served a different build');
+    // Next normalizes hyphens in the HTML comment. The embedded RSC payload keeps the original ID.
+    assert(html.includes(String.raw`\"b\":\"${build.id}\"`), path + ' served a different build');
     assert(/<h1[ >]/.test(html) && html.includes('rel="canonical" href="' + site + path + '"'),
       path + ' missing H1 or canonical');
   }));

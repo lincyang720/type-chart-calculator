@@ -9,7 +9,7 @@ const routes = ['/', '/sitemap.xml', '/types/dark', '/types/ghost', '/types/stee
   '/pokemon/garchomp', '/blog/every-4x-weakness-gen-9', '/pokemon/team-calculator'];
 const pages = routes.filter(path => path !== '/sitemap.xml');
 const xml = paths => '<urlset>' + paths.map(p => '<url><loc>' + site + p + '</loc></url>').join('') + '</urlset>';
-const build = { id: 'abc', paths: [...pages].sort() };
+const build = { id: 'a-bc', paths: [...pages].sort() };
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'worker-checks-'));
@@ -21,9 +21,9 @@ function fixture(t) {
   put('.next/BUILD_ID', build.id);
   put('.next/prerender-manifest.json', JSON.stringify({ routes: Object.fromEntries(routes.map(p => [p, {}])) }));
   put('.next/server/app/sitemap.xml.body', xml(pages));
-  put('.open-next/server-functions/default/handler.mjs', 'build=abc');
+  put('.open-next/server-functions/default/handler.mjs', 'build=a-bc');
   for (const p of routes) {
-    const file = 'abc' + (p === '/' ? '/index' : p) + '.cache';
+    const file = build.id + (p === '/' ? '/index' : p) + '.cache';
     const content = p === '/sitemap.xml' ? JSON.stringify({ body: xml(pages) }) : 'cached';
     put('.open-next/cache/' + file, content);
     put('.open-next/assets/cdn-cgi/_next_cache/' + file, content);
@@ -34,7 +34,7 @@ function fixture(t) {
 test('reject missing or stale ASSETS even when the OpenNext source cache is present', t => {
   const { root, put } = fixture(t);
   assert.equal(checkAssets(root).id, build.id);
-  const file = '.open-next/assets/cdn-cgi/_next_cache/abc/types/dark.cache';
+  const file = '.open-next/assets/cdn-cgi/_next_cache/a-bc/types/dark.cache';
   put(file, 'older');
   assert.throws(() => checkAssets(root), /stale uploaded cache/);
   rmSync(join(root, file));
@@ -47,9 +47,9 @@ test('reject a local sitemap missing the article section', t => {
   assert.throws(() => checkAssets(root), /missing prerendered blog/);
 });
 
-const respond = (paths = pages, status = 200, id = 'abc') => async url => url.endsWith('/sitemap.xml')
+const respond = (paths = pages, status = 200, id = build.id) => async url => url.endsWith('/sitemap.xml')
   ? new Response(xml(paths), { headers: { 'content-type': 'application/xml' } })
-  : new Response(`<!--${id}--><link rel="canonical" href="${url}"><h1>Test</h1>`, { status });
+  : new Response(`<!--${id.replaceAll("-", "_")}--><script>${JSON.stringify(JSON.stringify({ b: id }))}</script><link rel="canonical" href="${url}"><h1>Test</h1>`, { status });
 
 test('reject partial sitemaps and same-size substitutions', async () => {
   for (const paths of [pages.slice(1), [...pages.slice(1), '/other']]) {
