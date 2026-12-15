@@ -19,6 +19,8 @@ class FakeGsc:
         if dimensions == ["date"]:
             days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
             return {"rows": [{"keys": [d.isoformat()]} for d in days if d != self.missing_day]}
+        if dimensions == ["device"]:
+            return {"rows": []}
         filters = dict(filters or [])
         if dimensions == ["page"] and filters.get("page") == self.no_page:
             return {"rows": []}
@@ -63,6 +65,49 @@ class WeeklyReportTests(unittest.TestCase):
     def test_invalid_gsc_row_is_rejected(self):
         with self.assertRaises(ValueError):
             mod.read_metrics({"rows": [{"keys": ["x"], "clicks": 9, "impressions": 2, "position": 5}]}, "x")
+
+
+class ChartTitleTests(unittest.TestCase):
+    def test_only_four_complete_weeks_with_matching_weekdays(self):
+        for day in [date(2026, 12, 20), date(2027, 1, 24)]:
+            self.assertEqual(mod.title_experiment(None, day), "")
+        first = mod.title_experiment(FakeGsc(), date(2026, 12, 27))
+        self.assertIn("A 2026-12-06 至 2026-12-12，B 2026-12-20 至 2026-12-26", first)
+        last = mod.title_experiment(FakeGsc(), date(2027, 1, 17))
+        self.assertIn("A 2026-11-15 至 2026-12-12，B 2026-12-20 至 2027-01-16", last)
+        self.assertIn("整页 MOBILE | 未返回", last)
+
+    def test_missing_day_is_not_treated_as_zero(self):
+        with self.assertRaisesRegex(RuntimeError, "Missing finalized"):
+            mod.title_experiment(FakeGsc(missing_day=date(2027, 1, 1)), date(2027, 1, 17))
+
+    def test_query_totals_are_weighted_and_scoped_to_the_chart(self):
+        class Api(FakeGsc):
+            missing = False
+
+            def query(self, start, end, dimensions, filters=None):
+                if dimensions not in (["query"], ["device"]):
+                    return super().query(start, end, dimensions, filters)
+                if dict(filters)["page"] != mod.PROPERTY + "dual-type-chart":
+                    raise ValueError("Unexpected page")
+                term = dict(filters).get("query", "MOBILE")
+                if term == "dual type chart":
+                    if self.missing:
+                        return {"rows": []}
+                    clicks, impressions, position = 27, 1193, 3
+                else:
+                    clicks, impressions, position = 36, 957, 2.7
+                if start >= date(2026, 12, 20):
+                    clicks += 1
+                return {"rows": [{"keys": [term], "impressions": impressions,
+                                  "clicks": clicks, "position": position}]}
+
+        api = Api()
+        report = mod.title_experiment(api, date(2027, 1, 17))
+        self.assertIn("2150 | 63 | 2.930% | 2.87 | 2150 | 65 | 3.023% | 2.87 | +0.093", report)
+        self.assertIn("整页 MOBILE | 957 | 36", report)
+        api.missing = True
+        self.assertIn("核心两词合计 | 未返回", mod.title_experiment(api, date(2027, 1, 17)))
 
 
 if __name__ == "__main__":

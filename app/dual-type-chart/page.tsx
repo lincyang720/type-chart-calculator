@@ -17,7 +17,7 @@ const title = 'Dual Type Chart — All 153 Pokémon Combinations';
 const description = 'Interactive dual type chart for all 153 Pokémon combinations. Sort by weakness count and inspect 4× weaknesses, resistances, immunities, and example Pokémon.';
 
 export const metadata: Metadata = {
-  title,
+  title: 'Pokémon Dual Type Chart – 153 Combos & 4× Weaknesses',
   description,
   alternates: { canonical: '/dual-type-chart' },
   openGraph: {

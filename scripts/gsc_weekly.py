@@ -214,6 +214,66 @@ def render(previous, current, pages, terms):
     return "\n".join(lines)
 
 
+def title_experiment(api, through: date):
+    """Compare matching Sunday–Saturday windows, ending after four complete B weeks."""
+    a_end, b_start = date(2026, 12, 12), date(2026, 12, 20)
+    weeks = ((through - b_start).days + 1) // 7
+    if not 1 <= weeks <= 4:
+        return ""
+    span = timedelta(days=7 * weeks - 1)
+    a = (a_end - span, a_end)
+    b = (b_start, b_start + span)
+    target = PROPERTY + "dual-type-chart"
+    reference = PROPERTY + "type-effectiveness-calculator"
+    terms = ("dual type chart", "pokemon dual type chart")
+
+    def period(start, end):
+        validate_date_coverage(api.query(start, end, ["date"]), start, end)
+        result = {}
+        for term in terms:
+            filters = [("page", target), ("query", term)]
+            result[term] = read_metrics(api.query(start, end, ["query"], filters), term)
+        for label, url in (("双属性表整页", target), ("参考页 type-effectiveness-calculator", reference)):
+            result[label] = read_metrics(api.query(start, end, ["page"], [("page", url)]), url)
+        devices = api.query(start, end, ["device"], [("page", target)])
+        by_device = {row["keys"][0].upper(): row for row in devices.get("rows", [])}
+        for device in ("MOBILE", "DESKTOP"):
+            row = by_device.get(device)
+            result["整页 " + device] = read_metrics({"rows": [row]}) if row else None
+        return result
+
+    def combined(record):
+        rows = [record[q] for q in terms]
+        if any(r is None or not r["impressions"] for r in rows):
+            return None
+        impressions = sum(r["impressions"] for r in rows)
+        return {
+            "clicks": sum(r["clicks"] for r in rows),
+            "impressions": impressions,
+            "position": sum(r["position"] * r["impressions"] for r in rows) / impressions,
+        }
+
+    old, new = period(*a), period(*b)
+    lines = [
+        "", "### EXP-20261215-02 · 双属性表搜索标题分时对照", "",
+        f"A {a[0]} 至 {a[1]}，B {b[0]} 至 {b[1]}，各 {weeks} 个完整周。",
+        "两词合计用总点击除以总曝光，排名按曝光加权。设备分项仅统计双属性表页面。",
+        "请核实 Google 重抓时间，结合排名、节假日和参考页趋势解读。分时观察无法单独证明标题效果。", "",
+        "| 范围 | A 曝光 | 点击 | CTR | 排名 | B 曝光 | 点击 | CTR | 排名 | CTR 变化（百分点） |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    pairs = [("核心两词合计", combined(old), combined(new))]
+    pairs.extend((key, old[key], new[key]) for key in old)
+    for label, before, after in pairs:
+        delta = "未取得"
+        if before and after and before["impressions"] and after["impressions"]:
+            diff = after["clicks"] / after["impressions"] - before["clicks"] / before["impressions"]
+            delta = f"{100 * diff:+.3f}"
+        cells = [label, *display_metrics(before), *display_metrics(after), delta]
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
 def append_report(path: Path, rendered: str):
     marker = rendered.splitlines()[0]
     if path.exists():
@@ -246,6 +306,12 @@ def main():
     api = SearchConsole(os.environ["GSC_SERVICE_ACCOUNT_JSON"], property_url)
     pages, terms = collect(api, previous, current)
     rendered = render(previous, current, pages, terms)
+    try:
+        rendered += title_experiment(api, current[1])
+    except Exception as exc:
+        # Keep the existing weekly review independent of the optional experiment.
+        print(f"Title comparison unavailable ({type(exc).__name__})", file=sys.stderr)
+        rendered += "\nEXP-20261215-02 本期对比数据不完整，暂不判断。\n"
     if args.dry_run:
         print(rendered)
         return
