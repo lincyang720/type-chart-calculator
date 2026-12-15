@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const site = 'https://www.typematchup.org/';
+import { checkSite, readBuild, site as origin } from './worker-checks.mjs';
+
+const site = origin + '/';
 const sitemap = site + 'sitemap.xml';
 const args = process.argv.slice(2);
 const submit = args.includes('--submit');
@@ -20,9 +22,10 @@ async function read(url) {
   assert(!/noindex/i.test(response.headers.get('x-robots-tag') ?? ''), url);
   return response.text();
 }
-const [xml, robots, discovery, keyFile] = await Promise.all(
-  ['sitemap.xml', 'robots.txt', 'llms.txt', 'key.txt'].map(p => read(site + p))
+const [robots, discovery, keyFile] = await Promise.all(
+  ['robots.txt', 'llms.txt', 'key.txt'].map(p => read(site + p))
 );
+const xml = await checkSite(origin, readBuild());
 assert(robots.includes('Sitemap: ' + sitemap));
 assert.match(robots, /User-Agent:\s*\*\s+Allow:\s*\/\s/i);
 assert(!/^Disallow:\s*\//im.test(robots), 'Review new crawler restrictions manually before submission');

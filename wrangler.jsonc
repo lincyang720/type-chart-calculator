@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "type-chart-calculator",
   "main": ".open-next/worker.js",
+  "build": { "command": "node scripts/check-worker.mjs assets" },
   "compatibility_date": "2026-11-28",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
