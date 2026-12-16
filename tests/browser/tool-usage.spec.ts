@@ -169,3 +169,22 @@ test('defensive summary measures the edited answer separately from the report', 
   await expect(answer).toHaveCount(0);
   expect((await events(page)).filter(e => e === 'defense_summary_visible')).toHaveLength(1);
 });
+
+test('the attack summary stays in view while choosing the last row on a small phone', async ({ page }) => {
+  await page.setViewportSize({width: 320, height: 568});
+  await page.goto('/type-coverage-calculator');
+  const move = (name: string) => page.getByRole('checkbox', { name, exact: true });
+  const result = page.locator('.tm-move-feedback p');
+  await move('Normal').check();
+  await move('Fighting').check();
+  await expect(result).toContainText('5 of 18');
+  await move('Fairy').evaluate(el => el.closest('label')!.scrollIntoView({block: 'center'}));
+  await move('Fairy').check();
+  await expect(result).toContainText('7 of 18');
+  await expect(result).toBeInViewport({ratio: 1});
+  await expect.poll(() => events(page)).toContain('moves_visible');
+  await page.getByRole('radio', {name: 'Check my team'}).check();
+  await expect(result).toBeHidden();
+  await page.getByRole('radio', {name: 'Check my moves'}).check();
+  await expect(move('Fairy')).toBeChecked();
+});

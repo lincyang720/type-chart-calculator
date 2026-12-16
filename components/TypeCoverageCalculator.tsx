@@ -46,39 +46,41 @@ function MoveCoverage() {
       <p className="mt-1 text-gray-600">
         Test up to 4 moves against single and dual types.
       </p>
-      <div className="tm-move-feedback">
-        <div aria-live="polite">
-          {matchups.length ? (
-            <p ref={usage.target} className="font-semibold">
-              Super effective against {matchups.filter(row => row.best > 1).length} of {TYPE_ORDER.length} single types
-            </p>
-          ) : <span>Select a type to start.</span>}
+      <div className="tm-move-picker">
+        <div className="tm-move-feedback">
+          <div aria-live="polite">
+            {matchups.length ? (
+              <p ref={usage.target} className="font-semibold">
+                Super effective against {matchups.filter(row => row.best > 1).length} of {TYPE_ORDER.length} single types
+              </p>
+            ) : <span>Select a type to start.</span>}
+          </div>
+          {moves.length > 0 ? (
+            <button type="button" onClick={() => { usage.edited(false); setMoves([]); }}>Clear moves</button>
+          ) : (
+            <button type="button" onClick={() => { usage.action('sample'); setMoves(['ice', 'electric']); }}>Try Ice + Electric</button>
+          )}
         </div>
-        {moves.length > 0 ? (
-          <button type="button" onClick={() => { usage.edited(false); setMoves([]); }}>Clear moves</button>
-        ) : (
-          <button type="button" onClick={() => { usage.action('sample'); setMoves(['ice', 'electric']); }}>Try Ice + Electric</button>
-        )}
-      </div>
 
-      <fieldset>
-        <legend className="mb-2 font-semibold">Move types ({moves.length}/{MAX_MOVE_TYPES})</legend>
-        <div className="tm-attack-grid">
-          {TYPE_ORDER.map(type => (
-            <label key={type} className="tm-attack-choice">
-              <input
-                type="checkbox"
-                aria-label={displayType(type)}
-                checked={moves.includes(type)}
-                disabled={moves.length === MAX_MOVE_TYPES && !moves.includes(type)}
-                onChange={() => toggleMove(type)}
-                className="tm-coverage-input"
-              />
-              <TypeSymbol id={type}/>{displayType(type)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+        <fieldset>
+          <legend className="mb-2 font-semibold">Move types ({moves.length}/{MAX_MOVE_TYPES})</legend>
+          <div className="tm-attack-grid">
+            {TYPE_ORDER.map(type => (
+              <label key={type} className="tm-attack-choice">
+                <input
+                  type="checkbox"
+                  aria-label={displayType(type)}
+                  checked={moves.includes(type)}
+                  disabled={moves.length === MAX_MOVE_TYPES && !moves.includes(type)}
+                  onChange={() => toggleMove(type)}
+                  className="tm-coverage-input"
+                />
+                <TypeSymbol id={type}/>{displayType(type)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
       <div aria-live="polite" className="mt-4">
         {suggestions.length > 0 && (
           <section aria-label="Suggested moves" className="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4">
