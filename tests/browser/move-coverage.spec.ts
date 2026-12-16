@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import typePageCopy from '../../lib/typePageCopy.json';
 import attackChart from '../../data/typeChart.json';
 
 const path = '/type-coverage-calculator';
@@ -108,14 +109,18 @@ test('partners explain uncovered threats and disappear when all slots are used',
   await expect(suggestions).toHaveCount(0);
 });
 
-test('Dark keeps answer-first social copy and H1 while testing only the search title', async ({ page }) => {
-  await page.goto('/types/dark');
-  await expect(page).toHaveTitle('Dark Type Weakness Calculator – Counters & 4× Matchups');
-  const answer = 'Fighting, Bug and Fairy: What Beats Dark Types (2×)';
-  await expect(page.locator('h1')).toHaveText(answer);
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', answer);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.typematchup.org/types/dark');
-});
+for (const type of ['dark', 'bug', 'fighting'] as const) {
+  test(`${type} uses its search copy without changing the social card`, async ({ page }) => {
+    const copy = typePageCopy[type];
+    await page.goto(`/types/${type}`);
+    await expect(page).toHaveTitle(copy.metadataTitle);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', copy.metadataDescription);
+    await expect(page.locator('h1')).toHaveText(copy.heading);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', copy.title);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', copy.description);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.typematchup.org/types/${type}`);
+  });
+}
 
 test('the default is a blank move picker and examples are opt-in', async ({ page }) => {
   await page.goto(path);
