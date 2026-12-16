@@ -307,3 +307,9 @@ Google 重抓后按相同查询、国家、设备和相近排名比较完整周�
 - [Google Search Console 基线](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&page=%21https%3A%2F%2Fwww.typematchup.org%2Fdual-type-chart&start_date=20261115&end_date=20261212&breakdown=query&metrics=CLICKS%2CIMPRESSIONS%2CCTR%2CPOSITION)取 www 资源网页搜索、全部国家和设备。整页 260 次点击、约 1.77 万展示、CTR 1.5%、均排 6.4。两条固定查询分别为 dual type chart 27/1193、2.3%、均排 3.0 和 pokemon dual type chart 36/957、3.8%、均排 2.7。合计 63/2150，CTR 2.93%。弱点长尾 pokemon dual type weakness chart 8/60，仅辅助观察。
 - 主指标为两条固定查询合计点击除以合计展示，同时查看每个词与整页的点击、排名、设备差异。/type-effectiveness-calculator 的标题稳定，用于参考同期趋势。页内功能在 12/14 更新，12/15 曾有缓存故障。假期、查询结构、Google 重写标题、重抓时间及排名都可能影响 CTR。
 - 周报只用 GSC 终版数据。首周看趋势，满 28 天复核。检查 Google 抓取副本，若 B 未被抓取、排名差异明显或样本不足，保留待观察。仅在相近排名下两词点击和 CTR 持续改善且整页未受损时考虑保留，持续恶化则复核并通过 PR 恢复 A。维护者记录 PR 及发布时间，不自动切换或宣布胜者。
+
+## 2026-12-16 · EXP-20261216-01 · 三个单属性页的搜索点击率
+
+站长提供 2026-11-18 至 12-15 的 GSC 页面基线。按点击、展示、CTR、均排记录，Dark 为 21 / 88,526 / 0.02% / 6.8，Bug 为 18 / 65,124 / 0.03% / 6.9，Fighting 为 13 / 52,559 / 0.02% / 8.2。查询意图分别是 dark type weakness、bug type weakness、fighting type weakness。只改三页文档标题、搜索摘要和 H1，检验直接列出克制属性时的点击表现。保留社交分享文案、正文、链接及索引设置。此次结束 EXP-20261214-01 的 Dark 单标题观察，Bug 同时退出旧对照组。
+
+12 月 30 日由站长及 Codex 复盘 www 的 GSC 网页搜索，默认全球、全部设备，记录实际筛选。按基线期单属性页展示量选除实验页外的前七页作固定对照。以 12 月 16–29 日为 14 天窗口，标记上线当日、重新抓取和数据延迟。以点击合计除以展示合计计算组别 CTR，并检查排名、点击和对照组同期变化。数据缺失时不判胜负。若相近排名下点击率和点击持续下降，通过 PR 回退本次改动并重新验证。

@@ -55,12 +55,12 @@ const TEAM_BUILDER_ANCHORS: Record<TypeId, string> = {
 const typeChart = typeChartData as TypeChart;
 const defensiveTypeChart = defensiveTypeChartData as DefensiveTypeChart;
 
-// Dark keeps its answer-first H1 and social title while testing a different document title.
+// Search copy and H1 can vary independently of the social card.
 const ANSWER_FIRST_TYPE_IDS: ReadonlySet<TypeId> = new Set([
   'ghost', 'dragon', 'poison', 'electric', 'fairy', 'psychic', 'flying', 'ice', 'steel',
 ]);
 
-function singleTypeHeadings(typeId: TypeId, copy: { title: string; metadataTitle?: string }) {
+function singleTypeHeadings(typeId: TypeId, copy: { title: string; metadataTitle?: string; heading?: string }) {
   const metadataTitle = copy.metadataTitle
     ?? (typeId === 'ghost'
       ? 'Ghost Type Weakness & Ghost Weakness Chart (Gen 9)'
@@ -68,7 +68,7 @@ function singleTypeHeadings(typeId: TypeId, copy: { title: string; metadataTitle
   if (ANSWER_FIRST_TYPE_IDS.has(typeId)) {
     return { metadataTitle, socialTitle: metadataTitle, heading: metadataTitle };
   }
-  return { metadataTitle, socialTitle: copy.title, heading: copy.title };
+  return { metadataTitle, socialTitle: copy.title, heading: copy.heading ?? copy.title };
 }
 
 function getTypeName(typeId: string) {
@@ -178,7 +178,7 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
 
   return {
     title: metadataTitle,
-    description,
+    description: 'metadataDescription' in copy ? copy.metadataDescription : description,
     keywords,
     alternates: { canonical: `/types/${typeId}` },
     openGraph: {

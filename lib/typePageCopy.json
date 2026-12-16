@@ -32,6 +32,9 @@
     "intro": "Ice-type Pokémon are weak to Fire, Fighting, Rock, and Steel moves, each dealing 2× damage against a pure Ice defender."
   },
   "fighting": {
+    "metadataTitle": "Fighting Type Weakness in Pokémon: Fairy, Flying & Psychic",
+    "metadataDescription": "Fighting Pokémon are weak to Fairy, Flying and Psychic (2×). See why Ghost is immune, which dual types hit 4×, and the best counters.",
+    "heading": "Fighting Type Weakness: Fairy, Flying & Psychic Counters (2×)",
     "title": "Fighting Type Weakness: Immunity Traps & Counter List",
     "description": "Fighting type weakness guide for the immunity trap, counter Pokémon and moves, 4× dual typings, and every Fighting species we track in this dataset.",
     "intro": "Fighting coverage fails in a different way from a resisted hit. The immunity case, the counter Pokémon, and the 4× species are separated on this page."
@@ -60,7 +63,9 @@
     "intro": "Psychic-type Pokémon are weak to Bug, Ghost, and Dark moves, each dealing 2× damage against a pure Psychic defender."
   },
   "bug": {
-    "metadataTitle": "Bug Type Weakness: 3 Types in Scarlet & Violet",
+    "metadataTitle": "Bug Type Weakness in Pokémon: Fire, Flying & Rock Counters",
+    "metadataDescription": "Bug Pokémon are weak to Fire, Flying and Rock (2× each). Check 4× dual types, the best Bug counters and every tracked species.",
+    "heading": "Bug Type Weakness: Fire, Flying & Rock Counters (2×)",
     "title": "Bug Type Weakness: Generation Shifts, Counters & 4×",
     "description": "Bug type weakness on the modern chart: counter Pokémon, stable 4× pairs, every tracked Bug species, and a dual-type calculator you can run here.",
     "intro": "Bug’s chart row changed when new types arrived, and a Bug Pokémon still needs a second plan. Counters, 4× pairs, and tracked species are listed from the current 18-type chart."
@@ -83,7 +88,9 @@
     "intro": "Dragon-type Pokémon are weak to Ice, Dragon, and Fairy moves, each dealing 2× damage against a pure Dragon defender."
   },
   "dark": {
-    "metadataTitle": "Dark Type Weakness Calculator – Counters & 4× Matchups",
+    "metadataTitle": "Dark Type Weakness in Pokémon: Fighting, Bug & Fairy",
+    "metadataDescription": "Dark Pokémon take 2× from Fighting, Bug and Fairy, and Psychic does nothing. See every Dark weakness, dual-type 4× cases, and the best counters.",
+    "heading": "Dark Type Weakness: Fighting, Bug & Fairy Counters (2×)",
     "title": "Fighting, Bug and Fairy: What Beats Dark Types (2×)",
     "description": "Dark Pokémon are weak to Fighting, Bug, and Fairy (2× each) and immune to Psychic. They resist Ghost and Dark. Counters and dual-type changes are on this page.",
     "intro": "Dark-type Pokémon are weak to Fighting, Bug, and Fairy moves, each dealing 2× damage against a pure Dark defender."
