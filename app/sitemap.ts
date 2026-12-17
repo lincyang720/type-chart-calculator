@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://www.typematchup.org';
 
   const staticPages = [
-    { url: `${baseUrl}/picks`, lastModified: '2026-12-14T09:12:07Z' },
+    { url: `${baseUrl}/picks`, lastModified: '2026-12-17' },
     { url: `${baseUrl}/eeveelutions` },
     { url: `${baseUrl}/assistant`, lastModified: '2026-12-14T06:54:42Z' },
     {

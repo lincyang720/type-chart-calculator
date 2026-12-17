@@ -38,6 +38,7 @@ export default function Picks() {
   const [message,setMessage]=useState('');
   const [manualText,setManualText]=useState('');
   const [native,setNative]=useState(false);
+  const gearLink=useRef<HTMLAnchorElement>(null);
   const heading=useRef<HTMLHeadingElement>(null);
   const friend: readonly string[]=entry.friend;
   const matches=mine.filter(id=>friend.includes(id));
@@ -67,6 +68,27 @@ export default function Picks() {
     document.addEventListener('visibilitychange',record);
     return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',record);};
   },[entry]);
+
+  // Keep the optional offer out of comparison replies and return trips from GO Gear.
+  const offer = done && (entry.source==='guide' || entry.source==='direct') && mine.includes('pikachu')
+    && Date.now() < Date.UTC(2028,0,1);
+  useEffect(()=>{
+    const link=gearLink.current;
+    if(!offer || !link || !window.IntersectionObserver)return;
+    const observer=new IntersectionObserver(entries=>{
+      if(!document.hidden && entries[entries.length-1].intersectionRatio>=0.5){
+        usage.action('gear_visible');
+        observer.disconnect();
+      }
+    },{threshold:0.5});
+    function watch(){
+      observer.disconnect();
+      if(!document.hidden)observer.observe(link!);
+    }
+    watch();
+    document.addEventListener('visibilitychange',watch);
+    return ()=>{observer.disconnect();document.removeEventListener('visibilitychange',watch);};
+  },[offer]);
 
   function toggle(id:string) {
     usage.action('start');
@@ -148,6 +170,15 @@ export default function Picks() {
       <p role="status">{message||'Anyone with this link can see your three picks.'}</p>
       {manualText&&<textarea aria-label="Message with card link" readOnly value={manualText} rows={4} onFocus={e=>e.currentTarget.select()}/>}
       <input aria-label="My card link" value={link} readOnly onFocus={e=>e.currentTarget.select()}/>
+      {offer && <aside className="picks-gear" aria-label="TypeMatchup GO Gear">
+        <small>TypeMatchup / GO Gear</small>
+        <h3>Picked Pikachu? Match your GO avatar.</h3>
+        <p>Find the official code for Pikachu Classic Clogs in Pokémon GO.</p>
+        <a href="https://pokemongocrocs.com/?utm_source=typematchup&amp;utm_medium=referral&amp;utm_campaign=picks_gear#code-pikachu"
+          target="_blank" rel="noopener" referrerPolicy="origin" ref={gearLink}
+          onClick={()=>usage.action('gear_open')}>See the Pikachu code ↗</a>
+        <p>Independent guide on pokemongocrocs.com. Your card stays open here.</p>
+      </aside>}
     </>}
   </section>;
 }
