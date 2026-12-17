@@ -1,80 +1,114 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { TypeId } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ChevronDown, UsersRound } from 'lucide-react';
+import type { TypeId } from '@/lib/types';
 import { calculateMultiplier } from '@/lib/typeCalculations';
-import { TYPE_ORDER, displayType, formatChartMultiplier, formatTypeList } from '@/lib/typeLabels';
+import { TYPE_ORDER, displayType, formatChartMultiplier } from '@/lib/typeLabels';
+import { useToolUsage } from '@/lib/useToolUsage';
+import { TypeSymbol } from './TypeSymbol';
+import styles from './TypeMiniCalculator.module.css';
 
-const MULTIPLIER_CLASS: Record<string, string> = {
-  '4': 'bg-red-700 text-white',
-  '2': 'bg-red-100 text-red-900',
-  '1': 'bg-gray-100 text-gray-800',
-  '0.5': 'bg-green-100 text-green-900',
-  '0.25': 'bg-green-300 text-green-950',
-  '0': 'bg-gray-800 text-white',
+// Examples for one-tap exploration. The select always offers all 17 alternatives.
+const examples: Record<TypeId, TypeId[]> = {
+  normal: ['ghost', 'flying', 'psychic'], fire: ['flying', 'steel', 'ghost'],
+  water: ['ground', 'flying', 'steel'], electric: ['flying', 'steel', 'water'],
+  grass: ['ice', 'poison', 'steel'], ice: ['rock', 'water', 'ground'],
+  fighting: ['dark', 'steel', 'ghost'], poison: ['rock', 'dark', 'ground'],
+  ground: ['water', 'dragon', 'flying'], flying: ['fire', 'water', 'steel'],
+  psychic: ['dark', 'fairy', 'steel'], bug: ['steel', 'flying', 'rock'],
+  rock: ['ground', 'steel', 'dark'], ghost: ['dark', 'normal', 'fire'],
+  dragon: ['ground', 'flying', 'steel'], dark: ['fighting', 'ghost', 'steel'],
+  steel: ['fire', 'fairy', 'flying'], fairy: ['steel', 'water', 'psychic'],
 };
 
-export default function TypeMiniCalculator({
-  typeId,
-  typeName,
-}: {
-  typeId: TypeId;
-  typeName: string;
-}) {
-  const [secondType, setSecondType] = useState<TypeId | ''>('');
-  const defendingTypes = secondType ? [typeId, secondType] : [typeId];
-  const rows = TYPE_ORDER.map(attackingType => ({
-    attackingType,
-    multiplier: calculateMultiplier(attackingType, defendingTypes),
-  }));
-  const quad = rows.filter(row => row.multiplier === 4).map(row => row.attackingType);
-  const weak = rows.filter(row => row.multiplier === 2).map(row => row.attackingType);
-  const immune = rows.filter(row => row.multiplier === 0).map(row => row.attackingType);
-  const defenderLabel = secondType ? `${typeName}/${displayType(secondType)}` : `pure ${typeName}`;
-  const calculatorHref = secondType
-    ? `/calculator?type1=${typeId}&type2=${secondType}`
-    : `/calculator?type1=${typeId}`;
+export default function TypeMiniCalculator({ typeId, typeName }: { typeId: TypeId; typeName: string }) {
+  const [second, setSecond] = useState<TypeId | ''>('');
+  const usage = useToolUsage('type_pair');
+  useEffect(() => {
+    const read = () => {
+      const value = new URLSearchParams(location.search).get('second');
+      setSecond(TYPE_ORDER.find(id => id === value && id !== typeId) ?? '');
+    };
+    read();
+    window.addEventListener('popstate', read);
+    return () => window.removeEventListener('popstate', read);
+  }, [typeId]);
 
+  function choose(value: TypeId | '') {
+    if (value === second) return;
+    setSecond(value);
+    usage.edited(Boolean(value));
+    const url = new URL(location.href);
+    if (value) url.searchParams.set('second', value);
+    else url.searchParams.delete('second');
+    window.history.replaceState(window.history.state, '', url);
+  }
+
+  const types = second ? [typeId, second] : [typeId];
+  const label = types.map(displayType).join('/');
+  const query = 'type1=' + typeId + (second ? '&type2=' + second : '');
+  const rows = TYPE_ORDER.map(id => ({ id, hit: calculateMultiplier(id, types) }));
+  const changed = second && rows.find(({ id, hit }) => hit <= 1 && calculateMultiplier(id, [typeId]) === 2);
   return (
-    <div id="type-calculator" className="scroll-mt-6 rounded-lg border border-blue-200 bg-white p-4 shadow-lg sm:p-6">
-      <h2 className="text-2xl font-bold text-gray-900">Interactive {typeName} weakness calculator</h2>
-      <p className="mt-2 text-gray-700">
-        Add a second type to see 4× stacks, cancelled weaknesses, and immunities. The grid uses the Generation 6–9 chart, before abilities, items, or Terastallization.
-      </p>
-      <label htmlFor={`${typeId}-second-type`} className="mt-4 block text-sm font-semibold text-gray-800">
-        Second type on the defender
-      </label>
-      <select
-        id={`${typeId}-second-type`}
-        value={secondType}
-        onChange={event => setSecondType(event.target.value as TypeId | '')}
-        className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:max-w-sm"
-      >
-        <option value="">Pure {typeName}</option>
-        {TYPE_ORDER.filter(option => option !== typeId).map(option => (
-          <option key={option} value={option}>{displayType(option)}</option>
-        ))}
-      </select>
+    <section id="type-calculator" className={styles.panel} aria-label={typeName + ' weakness calculator'}>
+      <div className={styles.controls}>
+        <h2>Check a second type</h2>
+        <div className={styles.picker}>
+          <strong><TypeSymbol id={typeId} />{typeName}</strong>
+          <span aria-hidden="true">+</span>
+          <select id={typeId + '-second-type'} aria-label="Second type on the defender"
+            value={second} onChange={event => choose(event.target.value as TypeId | '')}>
+            <option value="">No second type</option>
+            {TYPE_ORDER.filter(id => id !== typeId).map(id =>
+              <option key={id} value={id}>{displayType(id)}</option>)}
+          </select>
+        </div>
+        <div className={styles.examples}>
+          {examples[typeId].map(id =>
+            <button key={id} type="button" aria-pressed={second === id}
+              onClick={() => choose(second === id ? '' : id)}>
+              <TypeSymbol id={id} />{displayType(id)}
+            </button>)}
+        </div>
+        <p>Gen 6–9 · No abilities, items or Tera.</p>
+      </div>
 
-      <p className="mt-4 text-gray-800">
-        <strong>{defenderLabel}:</strong>{' '}
-        {quad.length > 0 && <>4× from {formatTypeList(quad)}. </>}
-        {weak.length > 0 ? <>2× from {formatTypeList(weak)}. </> : <>No 2× weakness. </>}
-        {immune.length > 0 && <>Immune to {formatTypeList(immune)}.</>}
-      </p>
+      <div className={styles.output}>
+        <div className={styles.top}>
+          <h3>{label} defense</h3>
+          {second && <button type="button" onClick={() => choose('')}>Reset</button>}
+        </div>
+        <div aria-live="polite" aria-atomic="true" ref={usage.target}>
+          <span className="sr-only">{label} damage taken</span>
+          {[4, 2, 0].map(n => {
+            const matches = rows.filter(row => row.hit === n);
+            if (!matches.length && n === 0) return null;
+            return <div className={styles.row} key={n} data-hit={n}>
+              <b>{n}×</b>
+              <div>{matches.length ? matches.map(({ id }) =>
+                <span key={id}><TypeSymbol id={id} />{displayType(id)}</span>)
+                : <em>{n === 4 ? 'No 4× weakness' : 'No 2× weakness'}</em>}</div>
+            </div>;
+          })}
+          {changed && <p>{displayType(changed.id)} drops from 2× to {formatChartMultiplier(changed.hit)}.</p>}
+        </div>
+        <a className={styles.team} href={'/pokemon/team-calculator?' + query}
+          onClick={() => usage.action(second ? 'open_team' : 'open_single_team')}>
+          <UsersRound size={18} aria-hidden />Check team weaknesses<ArrowRight size={17} aria-hidden />
+        </a>
+        <p>Starts with {label} in slot 1. Add up to five teammates.</p>
+      </div>
 
-      <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label={`Damage multiplier from each attacking type against ${defenderLabel}`}>
-        {rows.map(row => (
-          <li key={row.attackingType} className={`rounded px-2 py-2 text-center ${MULTIPLIER_CLASS[String(row.multiplier)] ?? 'bg-gray-100'}`}>
-            <span className="block text-xs font-medium">{displayType(row.attackingType)}</span>
-            <span className="block text-sm font-bold">{formatChartMultiplier(row.multiplier)}</span>
-          </li>
-        ))}
-      </ul>
-      <Link href={calculatorHref} className="mt-4 inline-block font-semibold text-blue-700 hover:underline">
-        Open this matchup in the full type calculator
-      </Link>
-    </div>
+      <details className={styles.chart}>
+        <summary>All 18 attack types <ChevronDown size={16} aria-hidden /></summary>
+        <ul aria-label={'Damage taken by ' + label}>
+          {rows.map(({ id, hit }) => <li key={id} data-hit={hit}>
+            {displayType(id)} <b>{formatChartMultiplier(hit)}</b>
+          </li>)}
+        </ul>
+        <a href={'/calculator?' + query}>Check abilities and Tera for {label} →</a>
+      </details>
+    </section>
   );
 }

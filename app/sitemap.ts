@@ -109,6 +109,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const typePages = ALL_TYPES.map(type => ({
     url: `${baseUrl}/types/${type}`,
+    lastModified: '2026-12-17',
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }));
