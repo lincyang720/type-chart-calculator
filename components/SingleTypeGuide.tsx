@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import TypeBadge from '@/components/TypeBadge';
+import TypeResultAd from '@/components/TypeResultAd';
 import TypeMiniCalculator from '@/components/TypeMiniCalculator';
 import {
   CounterRow,
@@ -53,6 +54,9 @@ export default function SingleTypeGuide({ model, intro }: { model: SingleTypeGui
   return (
     <div className="mb-6 space-y-6">
       <TypeMiniCalculator typeId={typeId} typeName={typeName} />
+      {process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&
+        process.env.NEXT_PUBLIC_ADSENSE_CMP_READY === 'true' &&
+        process.env.NEXT_PUBLIC_VISUAL_PREVIEW !== 'true' && <TypeResultAd />}
       <section className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-gray-800 sm:p-5" aria-labelledby="quick-answer-heading">
         <h2 id="quick-answer-heading" className="text-lg font-bold text-gray-900">Pure {typeName} · Quick answer</h2>
         <p className="mt-2">{intro}</p>
