@@ -1,3 +1,4 @@
+import { toolCopy } from '@/lib/toolCopy';
 import ToolBanner from '@/components/ToolBanner';
 import Link from 'next/link';
 import TypeBadge from '@/components/TypeBadge';
@@ -5,19 +6,19 @@ import { TypeId } from '@/lib/types';
 import JsonLd, { WebApplicationSchema } from '@/components/SEO/JsonLd';
 import DualTypeCalculator from '@/components/DualTypeCalculator';
 import { Metadata } from 'next';
-import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from '@/lib/seo';
+import { SITE_URL } from '@/lib/seo';
 import TypeMatchupAssistant from '@/components/TypeMatchupAssistant';
 import { formatBlogDate, getLatestBlogPosts } from '@/lib/blog';
 
 // Static generation for better SEO and performance
 
 export const metadata: Metadata = {
-  title: 'Pokemon Type Calculator & Weakness Calculator',
-  description: 'Pokemon type calculator for instant matchups. Check weaknesses, resistances and immunities for any single or dual type — free, no sign-up.',
+  title: toolCopy.home.title,
+  description: toolCopy.home.description,
   openGraph: {
     siteName: 'TypeMatchup',
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
+    title: toolCopy.home.title,
+    description: toolCopy.home.description,
     url: SITE_URL,
     type: 'website',
     images: [
@@ -31,8 +32,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
+    title: toolCopy.home.title,
+    description: toolCopy.home.description,
     images: ['/og-image.png'],
   },
   alternates: {
@@ -87,7 +88,7 @@ const homepageFaqSchema = {
       name: 'Does Tera type change weaknesses in Scarlet and Violet?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "Yes. Terastallization replaces the Pokémon's defensive typing with its Tera type. Select that Tera type alone in the calculator to check its new defensive weaknesses and resistances.",
+        text: "Yes. Terastallization replaces the Pokémon's defensive typing with its Tera type. Choose a regular Tera type to see the new weaknesses and resistances. Stellar is excluded.",
       },
     },
   ],
@@ -100,11 +101,12 @@ export default function Home() {
     <>
       <WebApplicationSchema />
       <JsonLd data={homepageFaqSchema} />
-      <ToolBanner title="Pokémon Type Calculator">Pick one or two types to see weaknesses, resistances and immunities.</ToolBanner>
+      <ToolBanner title={toolCopy.home.heading}>Check weaknesses and immunities for one or two types. Try an Ability or Tera type.</ToolBanner>
       <div className="container mx-auto px-4 tm-toolmain">
         <section id="calculator" className="mb-8 scroll-mt-6">
-          <DualTypeCalculator />
+          <DualTypeCalculator advanced />
         </section>
+        <PopularPairs />
 
         <Link href="/team-builder" className="tm-expedition-link mb-8">
           <span><strong>Pokémon Team Builder</strong>Build a team or import from Showdown to check weaknesses and try new moves.</span>
@@ -155,66 +157,6 @@ export default function Home() {
 
         <section id="assistant" className="mb-12 scroll-mt-6">
           <TypeMatchupAssistant />
-        </section>
-
-        <section className="mb-12 grid gap-8 lg:grid-cols-[1.25fr_1fr]" aria-labelledby="how-calculator-works">
-          <article className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
-            <h2 id="how-calculator-works" className="text-2xl sm:text-3xl font-bold mb-4">
-              How the Pokemon Type Matchup Calculator Works
-            </h2>
-            <div className="space-y-4 text-gray-700 leading-relaxed">
-              <p>
-                Every damaging Pokémon move has a type, and that type is compared with the defending Pokémon&apos;s type
-                before damage is resolved. A super-effective interaction normally doubles type-based damage, a resistance
-                halves it, and an immunity reduces it to zero. These relationships matter when choosing an attack,
-                predicting a switch, preparing for a raid, or checking whether several team members share a weakness.
-              </p>
-              <p>
-                Select the defender&apos;s primary type and add a secondary type when needed. Results update immediately and
-                group all 18 attacking types by their final multiplier. For a dual-type Pokémon, both interactions are
-                multiplied: two weaknesses produce 4× effectiveness, two resistances produce ¼× effectiveness, and a
-                weakness plus a resistance cancel to neutral 1× damage. Related guides beneath the result add examples,
-                counterplay, and team-building context.
-              </p>
-              <p>
-                This tool uses the modern 18-type chart from current main-series games. Earlier generations can differ
-                because Fairy did not exist before Generation VI and some Steel interactions changed. Abilities, items,
-                Terastallization, weather, move effects, stats, and Same-Type Attack Bonus can also change the practical
-                outcome. Use the Type Effectiveness Calculator when you need to test one move and optionally include STAB.
-              </p>
-              <p>
-                <Link href="/pokemon/type-chart" className="font-semibold text-blue-700 hover:underline">
-                  Read the complete Pokémon type chart guide →
-                </Link>
-              </p>
-            </div>
-          </article>
-
-          <section className="rounded-xl border border-blue-200 bg-blue-50 p-5 sm:p-7" aria-labelledby="homepage-faq">
-            <h2 id="homepage-faq" className="text-2xl sm:text-3xl font-bold mb-5">Frequently Asked Questions</h2>
-            <div className="space-y-5 text-gray-700">
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">What is a dual-type Pokémon?</h3>
-                <p>A dual-type Pokémon has two defensive types at once. The game multiplies both interactions, creating 4× weaknesses, ¼× resistances, or neutralized matchups.</p>
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">How does STAB affect type matchups?</h3>
-                <p>Same-Type Attack Bonus normally adds a 1.5× modifier when a move matches one of its user&apos;s types. STAB is separate from the defender&apos;s effectiveness multiplier.</p>
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Does this calculator work for Pokémon GO?</h3>
-                <p>It identifies the underlying type relationships, but Pokémon GO uses different damage multipliers and battle systems. Use our GO-specific guides for exact event and counter advice.</p>
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">What types are immune to each other?</h3>
-                <p>Examples include Normal against Ghost, Ghost against Normal and Fighting, Ground against Electric, Flying against Ground, Dark against Psychic, Fairy against Dragon, and Steel against Poison.</p>
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Does Tera type change weaknesses in Scarlet and Violet?</h3>
-                <p>Yes. Terastallization replaces the Pokémon&apos;s defensive typing with its Tera type. Select that Tera type alone in the calculator to check its new defensive weaknesses and resistances.</p>
-              </div>
-            </div>
-          </section>
         </section>
 
         <section className="mb-12">
@@ -303,69 +245,7 @@ export default function Home() {
         </section>
 
         {/* Popular Combinations Section */}
-        <section className="mb-12">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-6">Popular Type Matchup Examples</h2>
-          <p className="text-gray-600 mb-6">
-            Explore common dual-type combinations and see how the Pokemon type matchup calculator explains their strengths and counters.
-          </p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Link href="/types/fire-flying" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
-              <div className="flex gap-2 mb-2">
-                <TypeBadge typeId="fire" size="sm" />
-                <TypeBadge typeId="flying" size="sm" />
-              </div>
-              <h3 className="font-semibold text-gray-800">Fire/Flying</h3>
-              <p className="text-sm text-gray-600">Charizard, Moltres, Talonflame</p>
-            </Link>
-            <Link href="/types/water-ground" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
-              <div className="flex gap-2 mb-2">
-                <TypeBadge typeId="water" size="sm" />
-                <TypeBadge typeId="ground" size="sm" />
-              </div>
-              <h3 className="font-semibold text-gray-800">Water/Ground</h3>
-              <p className="text-sm text-gray-600">Swampert, Gastrodon, Quagsire</p>
-            </Link>
-            <Link href="/types/steel-fairy" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
-              <div className="flex gap-2 mb-2">
-                <TypeBadge typeId="steel" size="sm" />
-                <TypeBadge typeId="fairy" size="sm" />
-              </div>
-              <h3 className="font-semibold text-gray-800">Steel/Fairy</h3>
-              <p className="text-sm text-gray-600">Magearna, Zacian, Klefki</p>
-            </Link>
-            <Link href="/types/dragon-flying" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
-              <div className="flex gap-2 mb-2">
-                <TypeBadge typeId="dragon" size="sm" />
-                <TypeBadge typeId="flying" size="sm" />
-              </div>
-              <h3 className="font-semibold text-gray-800">Dragon/Flying</h3>
-              <p className="text-sm text-gray-600">Dragonite, Salamence, Rayquaza</p>
-            </Link>
-            <Link href="/types/grass-poison" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
-              <div className="flex gap-2 mb-2">
-                <TypeBadge typeId="grass" size="sm" />
-                <TypeBadge typeId="poison" size="sm" />
-              </div>
-              <h3 className="font-semibold text-gray-800">Grass/Poison</h3>
-              <p className="text-sm text-gray-600">Venusaur, Vileplume, Roserade</p>
-            </Link>
-            <Link href="/types/electric-steel" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
-              <div className="flex gap-2 mb-2">
-                <TypeBadge typeId="electric" size="sm" />
-                <TypeBadge typeId="steel" size="sm" />
-              </div>
-              <h3 className="font-semibold text-gray-800">Electric/Steel</h3>
-              <p className="text-sm text-gray-600">Magnezone, Togedemaru</p>
-            </Link>
-          </div>
-          <div className="text-center mt-6">
-            <Link href="/types" className="text-blue-600 font-semibold hover:underline">
-              View All 153 Combinations →
-            </Link>
-          </div>
-        </section>
 
-        {/* Popular Pokemon Section */}
         <section className="mb-12">
           <h2 className="text-2xl sm:text-3xl font-bold mb-6">Pokemon Weakness Calculator Shortcuts</h2>
           <p className="text-gray-600 mb-6">
@@ -399,7 +279,7 @@ export default function Home() {
           </div>
           <div className="text-center mt-6">
             <Link href="/pokemon" className="text-blue-600 font-semibold hover:underline">
-              View All Pokemon →
+              Full Pokémon Weakness & Counter Index →
             </Link>
           </div>
         </section>
@@ -456,6 +336,7 @@ export default function Home() {
         </section>
 
         {/* SEO Content Section */}
+        <HomeFAQ />
         <section className="mb-12 prose max-w-none">
           <h2 className="text-3xl font-bold mb-6">Pokemon Type Matchup Calculator Guide</h2>
           <div className="bg-gray-50 rounded-lg p-6 text-gray-700">
@@ -531,7 +412,124 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="mb-12" aria-labelledby="how-calculator-works">
+          <article className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
+            <h2 id="how-calculator-works" className="text-2xl sm:text-3xl font-bold mb-4">
+              How the Pokemon Type Matchup Calculator Works
+            </h2>
+            <div className="space-y-4 text-gray-700 leading-relaxed">
+              <p>
+                Every damaging Pokémon move has a type, and that type is compared with the defending Pokémon&apos;s type
+                before damage is resolved. A super-effective interaction normally doubles type-based damage, a resistance
+                halves it, and an immunity reduces it to zero. These relationships matter when choosing an attack,
+                predicting a switch, preparing for a raid, or checking whether several team members share a weakness.
+              </p>
+              <p>
+                Select the defender&apos;s primary type and add a secondary type when needed. Results update immediately and
+                group all 18 attacking types by their final multiplier. For a dual-type Pokémon, both interactions are
+                multiplied: two weaknesses produce 4× effectiveness, two resistances produce ¼× effectiveness, and a
+                weakness plus a resistance cancel to neutral 1× damage. Related guides beneath the result add examples,
+                counterplay, and team-building context.
+              </p>
+              <p>
+                This tool uses the modern 18-type chart from current main-series games. Earlier generations can differ
+                because Fairy did not exist before Generation VI and some Steel interactions changed. Abilities, items,
+                Terastallization, weather, move effects, stats, and Same-Type Attack Bonus can also change the practical
+                outcome. Use the Type Effectiveness Calculator when you need to test one move and optionally include STAB.
+              </p>
+              <p>
+                <Link href="/pokemon/type-chart" className="font-semibold text-blue-700 hover:underline">
+                  Read the complete Pokémon type chart guide →
+                </Link>
+              </p>
+            </div>
+          </article>
+
+        </section>
       </div>
     </>
+  );
+}
+
+
+function PopularPairs() {
+  return (
+    <section className="mb-12">
+      <h2 className="text-2xl sm:text-3xl font-bold mb-6">Popular Type Matchup Examples</h2>
+      <p className="text-gray-600 mb-6">
+        Explore common dual-type combinations and see how the Pokemon type matchup calculator explains their strengths and counters.
+      </p>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <Link href="/types/fire-flying" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
+          <div className="flex gap-2 mb-2">
+            <TypeBadge typeId="fire" size="sm" />
+            <TypeBadge typeId="flying" size="sm" />
+          </div>
+          <h3 className="font-semibold text-gray-800">Fire/Flying</h3>
+          <p className="text-sm text-gray-600">Charizard, Moltres, Talonflame</p>
+        </Link>
+        <Link href="/types/water-ground" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
+          <div className="flex gap-2 mb-2">
+            <TypeBadge typeId="water" size="sm" />
+            <TypeBadge typeId="ground" size="sm" />
+          </div>
+          <h3 className="font-semibold text-gray-800">Water/Ground</h3>
+          <p className="text-sm text-gray-600">Swampert, Gastrodon, Quagsire</p>
+        </Link>
+        <Link href="/types/steel-fairy" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
+          <div className="flex gap-2 mb-2">
+            <TypeBadge typeId="steel" size="sm" />
+            <TypeBadge typeId="fairy" size="sm" />
+          </div>
+          <h3 className="font-semibold text-gray-800">Steel/Fairy</h3>
+          <p className="text-sm text-gray-600">Magearna, Zacian, Klefki</p>
+        </Link>
+        <Link href="/types/dragon-flying" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
+          <div className="flex gap-2 mb-2">
+            <TypeBadge typeId="dragon" size="sm" />
+            <TypeBadge typeId="flying" size="sm" />
+          </div>
+          <h3 className="font-semibold text-gray-800">Dragon/Flying</h3>
+          <p className="text-sm text-gray-600">Dragonite, Salamence, Rayquaza</p>
+        </Link>
+        <Link href="/types/grass-poison" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
+          <div className="flex gap-2 mb-2">
+            <TypeBadge typeId="grass" size="sm" />
+            <TypeBadge typeId="poison" size="sm" />
+          </div>
+          <h3 className="font-semibold text-gray-800">Grass/Poison</h3>
+          <p className="text-sm text-gray-600">Venusaur, Vileplume, Roserade</p>
+        </Link>
+        <Link href="/types/electric-steel" className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition-shadow">
+          <div className="flex gap-2 mb-2">
+            <TypeBadge typeId="electric" size="sm" />
+            <TypeBadge typeId="steel" size="sm" />
+          </div>
+          <h3 className="font-semibold text-gray-800">Electric/Steel</h3>
+          <p className="text-sm text-gray-600">Magnezone, Togedemaru</p>
+        </Link>
+      </div>
+      <div className="text-center mt-6">
+        <Link href="/dual-type-chart" className="text-blue-600 font-semibold hover:underline">
+          Explore All 153 Dual-Type Weakness Charts →
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function HomeFAQ() {
+  return (
+    <section className="rounded-xl border border-blue-200 bg-blue-50 p-5 sm:p-7" aria-labelledby="homepage-faq">
+      <h2 id="homepage-faq" className="text-2xl sm:text-3xl font-bold mb-5">Frequently Asked Questions</h2>
+      <div className="space-y-5 text-gray-700">
+        {homepageFaqSchema.mainEntity.map(({name, acceptedAnswer}) => (
+          <div key={name}>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">{name}</h3>
+            <p>{acceptedAnswer.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

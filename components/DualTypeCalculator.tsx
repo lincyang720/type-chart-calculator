@@ -5,7 +5,8 @@ import { useToolUsage } from '@/lib/useToolUsage';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { TypeId } from '@/lib/types';
-import { calculateDualTypeWeaknesses, calculateMultiplier, formatMultiplier } from '@/lib/typeCalculations';
+import { formatMultiplier } from '@/lib/typeCalculations';
+import { defenseAbilities, defenseBreakdown, parseAbility, type DefenseAbility } from '@/lib/defenseOptions';
 import TypeBadge from './TypeBadge';
 import { ArrowUpRight, Check, ChevronDown, Copy, Layers3, RotateCcw, Shield } from 'lucide-react';
 import { TypeSymbol, typeStyle } from './TypeSymbol';
@@ -25,7 +26,9 @@ function getCombinationSlug(type1: TypeId, type2: TypeId) {
     : `${type2}-${type1}`;
 }
 
-export default function DualTypeCalculator() {
+export default function DualTypeCalculator({ advanced = false }: { advanced?: boolean }) {
+  const [ability, setAbility] = useState<DefenseAbility>('');
+  const [tera, setTera] = useState<TypeId | ''>('');
   const usage = useToolUsage('matchup');
   // Default to Fire/Flying (like Charizard) as an example
   const [type1, setType1] = useState<TypeId>('fire');
@@ -37,6 +40,10 @@ export default function DualTypeCalculator() {
     const requestedType1 = searchParams.get('type1');
     const requestedType2 = searchParams.get('type2');
 
+    if (advanced) {
+      setAbility(parseAbility(searchParams.get('ability')));
+      setTera(ALL_TYPES.find(id => id === searchParams.get('tera')) ?? '');
+    }
     if (requestedType1 && ALL_TYPES.includes(requestedType1 as TypeId)) {
       setType1(requestedType1 as TypeId);
       setType2(
@@ -45,32 +52,42 @@ export default function DualTypeCalculator() {
           : ''
       );
     }
-  }, []);
+  }, [advanced]);
 
-  const selectTypes = (nextType1: TypeId, nextType2: TypeId | '', reset = false) => {
+  const selectTypes = (
+    nextType1: TypeId, nextType2: TypeId | '', reset = false,
+    nextAbility: DefenseAbility = reset ? '' : ability, nextTera: TypeId | '' = reset ? '' : tera
+  ) => {
     if (reset) usage.edited(false);
-    else if (nextType1 !== type1 || nextType2 !== type2) usage.edited();
+    else if (nextType1 !== type1 || nextType2 !== type2 || nextAbility !== ability || nextTera !== tera) usage.edited();
+    setAbility(nextAbility);
+    setTera(nextTera);
+    setCopyState('idle');
     setType1(nextType1);
     setType2(nextType2);
     const url = new URL(window.location.href);
     url.searchParams.set('type1', nextType1);
     if (nextType2) url.searchParams.set('type2', nextType2);
     else url.searchParams.delete('type2');
+    if (advanced) {
+      if (nextAbility) url.searchParams.set('ability', nextAbility);
+      else url.searchParams.delete('ability');
+      if (nextTera) url.searchParams.set('tera', nextTera);
+      else url.searchParams.delete('tera');
+    }
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
   };
 
-  const weaknesses = calculateDualTypeWeaknesses(
-    type1,
-    type2 ? (type2 as TypeId) : undefined
-  );
   const selectedTypes = type2 ? [type1, type2] : [type1];
-  const matchupBreakdown = useMemo(() => ALL_TYPES.map(attackingType => {
-    const firstFactor = calculateMultiplier(attackingType, [type1]);
-    const secondFactor = type2 ? calculateMultiplier(attackingType, [type2]) : undefined;
-    const total = secondFactor === undefined ? firstFactor : firstFactor * secondFactor;
-
-    return { attackingType, firstFactor, secondFactor, total };
-  }), [type1, type2]);
+  const activeRule = defenseAbilities.find(rule => rule.id === ability);
+  const first = tera || type1;
+  const second = tera ? '' : type2;
+  const matchupBreakdown = useMemo(() => defenseBreakdown(ALL_TYPES, first, second, ability), [first, second, ability]);
+  const hits = (factor: number) => matchupBreakdown.filter(row => row.total === factor).map(row => row.attackingType);
+  const weaknesses = {
+    quadrupleWeak: hits(4), doubleWeak: hits(2), normal: hits(1),
+    doubleResist: hits(0.5), quadrupleResist: hits(0.25), eighthResist: hits(0.125), immune: hits(0),
+  };
   const matchingPokemon = pokemonData.pokemon
     .filter(pokemon => (
       pokemon.types.length === selectedTypes.length &&
@@ -133,6 +150,7 @@ export default function DualTypeCalculator() {
     { factor: '2×', title: 'Weak', types: weaknesses.doubleWeak, tone: 'warn' },
     { factor: '½×', title: 'Resistant', types: weaknesses.doubleResist, tone: 'good' },
     { factor: '¼×', title: 'Very resistant', types: weaknesses.quadrupleResist, tone: 'best' },
+    ...(weaknesses.eighthResist.length ? [{ factor: '⅛×', title: 'Reduced', types: weaknesses.eighthResist, tone: 'best' }] : []),
     { factor: '0×', title: 'Immune', types: weaknesses.immune, tone: 'immune' },
   ];
   const target = selectedTypes.map(displayType).join(' / ');
@@ -147,9 +165,41 @@ export default function DualTypeCalculator() {
             <button className="tm-action" onClick={() => selectTypes('fire','flying', true)}><RotateCcw/>Reset</button>
           </div>
           <p className="tm-help">Select up to two types. Pick a third to start a new pair.</p>
+          {advanced && (
+            <div className="tm-defense-options">
+              <label>Ability
+                <select value={ability} onChange={e => selectTypes(type1, type2, false, parseAbility(e.target.value))}>
+                  <option value="">None</option>
+                  {defenseAbilities.map(rule => <option key={rule.id} value={rule.id}>{rule.name}</option>)}
+                </select>
+              </label>
+              <label>Tera type
+                <select value={tera} onChange={e => selectTypes(type1, type2, false, ability, e.target.value as TypeId | '')}>
+                  <option value="">No Tera</option>
+                  {ALL_TYPES.map(id => <option key={id} value={id}>{displayType(id)}</option>)}
+                </select>
+              </label>
+              {(ability || tera) && <p role="status">
+                {tera && <>Tera {displayType(tera)} replaces {target} for defense. </>}
+                {activeRule && <>{activeRule.name} · {activeRule.description}</>}
+              </p>}
+            </div>
+          )}
           <p className="tm-immediate" aria-hidden="true">
-            <span className="tm-pair-name">{target}</span> {biggest ? <><strong>{biggest.factor} weakness</strong> {biggest.types.map(displayType).join(', ')}</> : 'No weaknesses'}
+            <span className="tm-pair-name">{tera ? displayType(tera) : target}</span> {biggest ? <><strong>{biggest.factor} weakness</strong> {biggest.types.map(displayType).join(', ')}</> : 'No weaknesses'}
           </p>
+          {advanced && (
+            <div className="tm-phone-options">
+              <select aria-label="Popular pairs" value="" onChange={e => {
+                const pair = quickExamples.find(example => example.name === e.target.value);
+                if (pair) selectTypes(pair.type1, pair.type2);
+              }}>
+                <option value="" disabled>Popular pairs</option>
+                {quickExamples.map(pair => <option key={pair.name}>{pair.name}</option>)}
+              </select>
+              <a href="#damage-taken">Full chart <ChevronDown size={16}/></a>
+            </div>
+          )}
           <div className="tm-type-grid">
             {ALL_TYPES.map(id => (
               <button key={id} type="button" style={typeStyle(id)} aria-pressed={selectedTypes.includes(id)}
@@ -166,7 +216,7 @@ export default function DualTypeCalculator() {
               </button>)}</div>
           </div>
         </section>
-        <section className="tm-panel tm-results" aria-label="Defensive matchups">
+        <section id={advanced ? "damage-taken" : undefined} className="tm-panel tm-results" aria-label="Defensive matchups">
           <div className="tm-panel-head">
             <h2><Shield/>Damage taken</h2>
             <button className="tm-action" type="button" onClick={copyShareLink} aria-live="polite">
@@ -175,8 +225,9 @@ export default function DualTypeCalculator() {
             </button>
           </div>
           <div className="tm-versus" aria-live="polite">
-            <TypeBadge typeId={type1} size="lg"/>
-            {type2 && <><span>+</span><TypeBadge typeId={type2} size="lg"/></>}
+            {tera && <span>Tera</span>}<TypeBadge typeId={first} size="lg"/>
+            {second && <><span>+</span><TypeBadge typeId={second} size="lg"/></>}
+            {ability && <span>{activeRule?.name}</span>}
             <span className="sr-only">{biggest ? formatTypeList(biggest.types) + ' deal ' + biggest.factor + ' damage.' : 'No weaknesses'}</span>
           </div>
           <div ref={usage.target} className="tm-rowset">
@@ -194,10 +245,11 @@ export default function DualTypeCalculator() {
         </section>
       </div>
       <div className="tm-detail">
+        {(tera || ability) && <p className="tm-help">Team tools and guides below use the original {target} typing without modifiers.</p>}
         <div className="tm-extra">
           <p>Modern main-series chart. Pokémon GO and older generations may differ.</p>
           <Link href={'/assistant?question=' + encodeURIComponent('What beats ' + target + '?')}>Ask assistant <ArrowUpRight size={15}/></Link>
-          <Link href={'/pokemon/type-chart-with-abilities?type1=' + type1 + (type2 ? '&type2=' + type2 : '')}>Check abilities <ArrowUpRight size={15}/></Link>
+          <Link href={'/pokemon/type-chart-with-abilities?type1=' + type1 + (type2 ? '&type2=' + type2 : '')}>{advanced ? "More abilities" : "Check abilities"} <ArrowUpRight size={15}/></Link>
         </div>
         <details className="mt-5 rounded-lg border border-gray-200 bg-gray-50 p-4">
           <summary className="cursor-pointer font-semibold text-gray-800">
@@ -205,15 +257,17 @@ export default function DualTypeCalculator() {
           </summary>
           <p className="mt-2 text-sm text-gray-600">
             Each factor is the attacking type&apos;s effectiveness against one selected defending type.
-            For dual types, multiply the factors to get the final result.
+            Multiply the factors for the final result.
+            {advanced && ' Tera replaces both defensive types. This models ordinary attacks with active abilities. Special moves, ability bypass, field effects and Stellar Tera are excluded.'}
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[28rem] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-300 text-gray-700">
                     <th scope="col" className="sticky left-0 bg-gray-50 py-2 pr-3">Attacking type</th>
-                  <th scope="col" className="py-2 pr-3">{typesData.types.find(type => type.id === type1)?.name}</th>
-                  {type2 && <th scope="col" className="py-2 pr-3">{typesData.types.find(type => type.id === type2)?.name}</th>}
+                  <th scope="col" className="py-2 pr-3">{typesData.types.find(type => type.id === first)?.name}</th>
+                  {second && <th scope="col" className="py-2 pr-3">{typesData.types.find(type => type.id === second)?.name}</th>}
+                  {ability && <th scope="col" className="py-2 pr-3">{activeRule?.name}</th>}
                   <th scope="col" className="py-2">Final multiplier</th>
                 </tr>
               </thead>
@@ -224,7 +278,8 @@ export default function DualTypeCalculator() {
                       {typesData.types.find(type => type.id === row.attackingType)?.name}
                     </th>
                     <td className="py-2 pr-3">{formatMultiplier(row.firstFactor)}</td>
-                    {type2 && <td className="py-2 pr-3">{formatMultiplier(row.secondFactor ?? 1)}</td>}
+                    {second && <td className="py-2 pr-3">{formatMultiplier(row.secondFactor ?? 1)}</td>}
+                    {ability && <td className="py-2 pr-3">{formatMultiplier(row.abilityFactor)}</td>}
                     <td className="py-2 font-semibold">{formatMultiplier(row.total)}</td>
                   </tr>
                 ))}
@@ -239,7 +294,7 @@ export default function DualTypeCalculator() {
             <p>
               This selection has {weaknesses.quadrupleWeak.length + weaknesses.doubleWeak.length} damaging type
               {weaknesses.quadrupleWeak.length + weaknesses.doubleWeak.length === 1 ? ' weakness' : ' weaknesses'} and{' '}
-              {weaknesses.doubleResist.length + weaknesses.quadrupleResist.length + weaknesses.immune.length} defensive
+              {weaknesses.doubleResist.length + weaknesses.quadrupleResist.length + weaknesses.eighthResist.length + weaknesses.immune.length} defensive
               resistances or immunities. Prioritize any 4x weakness first because both defending types amplify that attack.
             </p>
             <p>

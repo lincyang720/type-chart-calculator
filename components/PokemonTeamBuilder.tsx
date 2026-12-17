@@ -144,7 +144,7 @@ function titleCase(type: TypeId) {
   return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
-export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPokemon[] }) {
+export default function PokemonTeamBuilder({ pokemon, importFirst = false }: { pokemon: TeamBuilderPokemon[]; importFirst?: boolean }) {
   const usage = useToolUsage('builder');
   const [team, setTeam] = useState<(string | null)[]>(EMPTY_TEAM);
   const [draft, setDraft] = useState<DraftEntry | null>(null);
@@ -406,6 +406,31 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
     return String(value) + '×';
   };
 
+  const importer = (
+    <details className="tm-import mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3" open={importOpen}
+      onToggle={event => setImportOpen(event.currentTarget.open)}>
+      <summary className="cursor-pointer py-3 font-semibold text-blue-700"><Upload aria-hidden="true" size={16}/>Import a Pokémon Showdown team</summary>
+      <p id="paste-help" className="mb-2 text-sm text-gray-600">Paste one team export with a blank line between sets. Include up to four moves per member. Attacks determine offensive coverage. Species and form determine defense.</p>
+      <textarea aria-label="Showdown team export" aria-describedby="paste-help" autoComplete="off" spellCheck={false}
+        rows={5} className="w-full border px-3 py-2 font-mono text-sm" placeholder={'Pikachu @ Light Ball\nAbility: Static\n- Thunderbolt\n\nRotom-Wash'}
+        value={paste} onChange={e => setPaste(e.target.value)} />
+      <div role="status" className="my-2 text-sm font-semibold">
+        {parsed.error || parsed.team.map(p => p.name).join(' · ')}
+      </div>
+      {parsed.team.length > 0 && <p className="mb-3 text-sm text-gray-600">
+        {parsed.sets.flat().filter(m => m && attackType(m)).length} damaging moves recognized. Review excluded moves in the report.
+      </p>}
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <button type="button" disabled={!parsed.team.length} onClick={() => loadTeam()}
+          className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50">
+          {filled.length ? 'Replace team' : 'Load team'}{parsed.team.length ? ' (' + parsed.team.length + ')' : ''}
+        </button>
+        <button type="button" className="min-h-11 underline" onClick={() => setPaste('')}>Clear text</button>
+        <span className="text-xs text-gray-600">Parsed in your browser. No upload needed.</span>
+      </div>
+    </details>
+  );
+
   return (
     <div className="space-y-5">
       <section aria-labelledby="roster-heading" className="tm-roster rounded-xl border border-blue-200 bg-white p-3 shadow-sm sm:p-5">
@@ -449,6 +474,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
         </div> : <p className="mb-4 text-sm text-gray-700">Tap a card to see its weaknesses. We can fill the other five spots.</p>}
         {linkError && <p role="alert" className="mb-3 text-sm">This team link is invalid or incomplete. Your team has not changed.</p>}
         <TeamLibrary current={{team,sets}} load={snapshot=>restoreTeam(snapshot)} action={usage.action}/>
+        {importFirst && <div className="mb-4">{importer}</div>}
         {needed>0 && <details className="tm-draw-filter">
           <summary>Random filters <span>{generation ? 'Gen '+generation : 'All gens'} · {drawType ? titleCase(drawType) : 'All types'}</span></summary>
           <div className="tm-tools">
@@ -507,28 +533,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
           {!!filled.length && <button type="button" onClick={() => {
             usage.edited(false); setDraft(null); setSlots(FIXED); setPreviousRandom(null); setImportedMoves(false); setBeforeDraft(null); setSets(blankMoves()); setTeam([...EMPTY_TEAM]); returnToTeam();
           }} className="mt-2 block min-h-11 w-full text-sm font-semibold text-gray-700 underline">Clear team</button>}
-        <details className="tm-import mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3" open={importOpen}
-          onToggle={event => setImportOpen(event.currentTarget.open)}>
-          <summary className="cursor-pointer py-3 font-semibold text-blue-700"><Upload aria-hidden="true" size={16}/>Import a Pokémon Showdown team</summary>
-          <p id="paste-help" className="mb-2 text-sm text-gray-600">Paste one team export with a blank line between sets. Include up to four moves per member. Attacks determine offensive coverage. Species and form determine defense.</p>
-          <textarea aria-label="Showdown team export" aria-describedby="paste-help" autoComplete="off" spellCheck={false}
-            rows={5} className="w-full border px-3 py-2 font-mono text-sm" placeholder={'Pikachu @ Light Ball\nAbility: Static\n- Thunderbolt\n\nRotom-Wash'}
-            value={paste} onChange={e => setPaste(e.target.value)} />
-          <div role="status" className="my-2 text-sm font-semibold">
-            {parsed.error || parsed.team.map(p => p.name).join(' · ')}
-          </div>
-          {parsed.team.length > 0 && <p className="mb-3 text-sm text-gray-600">
-            {parsed.sets.flat().filter(m => m && attackType(m)).length} damaging moves recognized. Review excluded moves in the report.
-          </p>}
-          <div className="mb-3 flex flex-wrap items-center gap-3">
-            <button type="button" disabled={!parsed.team.length} onClick={() => loadTeam()}
-              className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white disabled:opacity-50">
-              {filled.length ? 'Replace team' : 'Load team'}{parsed.team.length ? ' (' + parsed.team.length + ')' : ''}
-            </button>
-            <button type="button" className="min-h-11 underline" onClick={() => setPaste('')}>Clear text</button>
-            <span className="text-xs text-gray-600">Parsed in your browser. No upload needed.</span>
-          </div>
-        </details>
+        {!importFirst && importer}
       </section>
 
       {filled.length > 0 && <section aria-live="polite" aria-labelledby="coverage-heading" className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-5">

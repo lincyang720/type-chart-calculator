@@ -132,6 +132,7 @@ export function getAllMatchups(defendingTypes: TypeId[]): TypeMatchup[] {
  */
 export function formatMultiplier(multiplier: number): string {
   if (multiplier === 0) return '0×';
+  if (multiplier === 0.125) return '⅛×';
   if (multiplier === 0.25) return '¼×';
   if (multiplier === 0.5) return '½×';
   if (multiplier === 1) return '1×';
