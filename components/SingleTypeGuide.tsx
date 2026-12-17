@@ -47,14 +47,16 @@ function SpeciesNames({ row }: { row: TypingRow }) {
   );
 }
 
-export default function SingleTypeGuide({ model }: { model: SingleTypeGuideModel }) {
+export default function SingleTypeGuide({ model, intro }: { model: SingleTypeGuideModel; intro: string }) {
   const { typeName, typeId } = model;
 
   return (
     <div className="mb-6 space-y-6">
+      <TypeMiniCalculator typeId={typeId} typeName={typeName} />
       <section className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-gray-800 sm:p-5" aria-labelledby="quick-answer-heading">
-        <h2 id="quick-answer-heading" className="text-lg font-bold text-gray-900">Quick answer</h2>
-        <p className="mt-2">{model.shortAnswer}</p>
+        <h2 id="quick-answer-heading" className="text-lg font-bold text-gray-900">Pure {typeName} · Quick answer</h2>
+        <p className="mt-2">{intro}</p>
+        {intro !== model.shortAnswer && <p className="mt-2">{model.shortAnswer}</p>}
         <p className="mt-2">
           {model.resistsTo.length > 0
             ? `Resists ${formatTypeList(model.resistsTo)}.`
@@ -79,8 +81,6 @@ export default function SingleTypeGuide({ model }: { model: SingleTypeGuideModel
           <a href="#faq" className="hover:underline">FAQ</a>
         </nav>
       </section>
-
-      <TypeMiniCalculator typeId={typeId} typeName={typeName} />
 
       <section id="counters" className="scroll-mt-6 rounded-lg bg-white p-4 shadow-lg sm:p-6" aria-labelledby="counters-heading">
         <h2 id="counters-heading" className="text-2xl font-bold">Best {typeName} counters in this dataset</h2>

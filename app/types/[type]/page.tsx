@@ -248,7 +248,7 @@ export default async function TypePage({ params }: { params: Promise<{ type: str
   }).slice(0, 6);
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-4 sm:py-8">
       {/* FAQ Schema JSON-LD */}
       <script
         type="application/ld+json"
@@ -265,19 +265,17 @@ export default async function TypePage({ params }: { params: Promise<{ type: str
         }}
       />
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <Link href="/types" className="text-blue-600 hover:underline mb-4 inline-block">
-            ← Back to All Types
-          </Link>
-          <div className="flex flex-col items-start sm:flex-row sm:items-center gap-4 mb-4">
-            <TypeBadge typeId={typeId} size="lg" />
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">{heading}</h1>
+        <header className="mb-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <Link href="/types" className="text-blue-600 hover:underline text-sm font-semibold">
+              ← All types
+            </Link>
+            <TypeBadge typeId={typeId} size="sm" />
           </div>
-          <p className="text-lg text-gray-700">{copy.intro}</p>
-        </div>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">{heading}</h1>
+        </header>
 
-        <SingleTypeGuide model={guideModel} />
+        <SingleTypeGuide key={typeId} model={guideModel} intro={copy.intro} />
 
         {typeId === 'fire' && (
           <article className="bg-white rounded-lg shadow-lg p-6 mb-6 prose max-w-none text-gray-700">
