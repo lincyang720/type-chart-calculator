@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState, type DragEvent } from 'react';
 import Link from 'next/link';
 import { blankMoves, attackType } from '@/lib/teamOffense';
 import { draftTeam } from '@/lib/nextTeammate';
+import TeamSwap from './TeamSwap';
+import { readDraft, uniqueTeam, type DraftEntry } from '@/lib/typeDraft';
 import OneRoll from './OneRoll';
 import TeamLibrary from './TeamLibrary';
 import {unpackTeam, type Snapshot} from '@/lib/teamSnapshot';
@@ -145,6 +147,7 @@ function titleCase(type: TypeId) {
 export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPokemon[] }) {
   const usage = useToolUsage('builder');
   const [team, setTeam] = useState<(string | null)[]>(EMPTY_TEAM);
+  const [draft, setDraft] = useState<DraftEntry | null>(null);
   const [incoming, setIncoming] = useState<{team: Snapshot['team']; pick: number | null} | null>(null);
   const received = incoming?.team === team;
   const [generation, setGeneration] = useState(0);
@@ -165,6 +168,12 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   const candidates = useMemo(() => pokemon.map(p => findPokemon(p.id === 'zacian' ? 'zacian-crowned' : p.id)!).filter(Boolean), [pokemon]);
   const members = useMemo(() => team.map(id => id ? findPokemon(id) ?? null : null), [team]);
   const filled = useMemo(() => members.filter((member): member is TeamBuilderPokemon => Boolean(member)), [members]);
+  // Keep a customized challenge shareable, but never describe a multi-edit as a single swap.
+  const showDraft = draft && uniqueTeam(filled) && (
+    draft.kind === 'build' ||
+    (draft.kind === 'swap' && draft.original.filter((p,i) => p.id !== team[i]).length <= 1) ||
+    (draft.kind === 'reply' && draft.members.every((p,i) => p.id === team[i]))
+  );
   const replacementSuggestions = useMemo(
     () => filled.length === 6 ? suggestReplacements(filled, candidates) : [],
     [filled, candidates],
@@ -178,6 +187,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
   const eligible = useMemo(()=>drawPool(members,generation,drawType),[members,generation,drawType]);
   const tooFew = eligible.length < needed;
   function restoreTeam(snapshot:Snapshot,shared=false) {
+    setDraft(null);
     setTeam(snapshot.team);setSets(snapshot.sets);
     setBeforeDraft(null);setPreviousRandom(null);setSlots(FIXED);
     setImportedMoves(snapshot.sets.some(set=>set.some(Boolean)));
@@ -188,6 +198,21 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
 
   function openSharedTeam(onEntry: boolean) {
     // Report anchors must not discard a friend's roll or a pending reply.
+    if (location.hash.startsWith('#build=') || location.hash.startsWith('#swap=')) {
+      const entry = readDraft(location.hash);
+      if (!entry) { setLinkError(true); return; }
+      if (!onEntry && (filled.length || paste.trim()) && !window.confirm('Replace your current team with this lineup?')) {
+        history.replaceState(history.state, '', location.pathname + location.search);
+        return;
+      }
+      const seed = EMPTY_TEAM.map((_,i) => entry.members[i] ?? null);
+      const lineup = entry.kind === 'build' ? draftTeam(seed, candidates) : seed;
+      const ids = lineup.map(p => p?.id ?? null);
+      restoreTeam({team: ids, sets: blankMoves()}, true);
+      if (entry.kind === 'build') setBeforeDraft(seed.map(p=>p?.id ?? null));
+      setDraft(entry);
+      return;
+    }
     if (!location.hash.startsWith('#squad=')) return;
     const params = new URLSearchParams(location.hash.slice(1));
     const snapshot = unpackTeam(params.get('squad'));
@@ -228,6 +253,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
     if (!change.some(Boolean)) return;
     const next = randomDraft(members, change, Math.random, eligible);
     if (!next.length) return;
+    setDraft(null);
     setPreviousRandom({team,slots});
     setSlots(slots.map((slot,i) => change[i] ? 'shuffle' : slot));
     setTeam(next.map(p => p.id));
@@ -295,7 +321,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
 
   function clear(index: number) {
     usage.edited(filled.length > 1);
-    if (filled.length === 1) setImportedMoves(false);
+    if (filled.length === 1) { setImportedMoves(false); setDraft(null); }
     resetMoves(index);
     setTeam(current => current.map((id, i) => i === index ? null : id));
   }
@@ -308,9 +334,14 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
     });
   }
 
+  useEffect(() => {
+    if (draft) showReport();
+  }, [draft]);
+
   function loadTeam(sample = false) {
     const data = sample ? parseShowdown(EXAMPLE) : parsed;
     if (!data.team.length) return;
+    setDraft(null);
     setBeforeDraft(null);
     setSlots(FIXED);
     setPreviousRandom(null);
@@ -474,7 +505,7 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
           <Search aria-hidden="true" size={16}/>Browse all Pokémon</button>}
         {filled.length === 6 && <p className="mt-4 text-sm text-gray-700">Tap a card to change a teammate.</p>}
           {!!filled.length && <button type="button" onClick={() => {
-            usage.edited(false); setSlots(FIXED); setPreviousRandom(null); setImportedMoves(false); setBeforeDraft(null); setSets(blankMoves()); setTeam([...EMPTY_TEAM]); returnToTeam();
+            usage.edited(false); setDraft(null); setSlots(FIXED); setPreviousRandom(null); setImportedMoves(false); setBeforeDraft(null); setSets(blankMoves()); setTeam([...EMPTY_TEAM]); returnToTeam();
           }} className="mt-2 block min-h-11 w-full text-sm font-semibold text-gray-700 underline">Clear team</button>}
         <details className="tm-import mt-3 rounded-lg border border-gray-200 bg-gray-50 px-3" open={importOpen}
           onToggle={event => setImportOpen(event.currentTarget.open)}>
@@ -513,6 +544,16 @@ export default function PokemonTeamBuilder({ pokemon }: { pokemon: TeamBuilderPo
                 {' '}{exposed.length ? 'No teammate resists or blocks ' + exposed.map(row => titleCase(row.attack)).join(', ') + '.' : 'Each current weakness has at least one resistant or immune teammate.'}
               </p>
             </div>
+            {showDraft && (
+              <TeamSwap key={team.join(',') + draft.kind} entry={draft} members={filled}
+                swap={(index, id) => {
+                  const ids = draft.original.map((p,i) => i === index ? id : p.id);
+                  setSets(current => current.map((set,i) => team[i] === ids[i] ? set : [null,null,null,null]));
+                  setTeam(ids);
+                  showReport();
+                  usage.edited();
+                }} />
+            )}
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-blue-700">
               {filled.length < 6 && <a href="#partner-heading">Next teammate ↓</a>}
               <a href="#offense-heading">Move coverage ↓</a>

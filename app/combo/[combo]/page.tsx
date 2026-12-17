@@ -1,3 +1,5 @@
+import TypeTeamLink from '@/components/TypeTeamLink';
+import { typeLeads } from '@/lib/typeDraft';
 import WaterGroundGuide from '@/components/WaterGroundGuide';
 import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -1886,6 +1888,7 @@ export async function DualTypeContent({ params }: { params: Promise<{ combo: str
   const priorityGuide = isPriorityDualTypeGuide(resolvedParams.combo);
   const isWaterGround = resolvedParams.combo === 'water-ground';
   const batch6 = BATCH6_CONTENT[resolvedParams.combo];
+  const lead = typeLeads[resolvedParams.combo];
 
   if (!type1Data || !type2Data) {
     notFound();
@@ -1939,6 +1942,9 @@ export async function DualTypeContent({ params }: { params: Promise<{ combo: str
         {comboWording && (
           <p className="mt-4 text-lg text-gray-700 mx-auto max-w-3xl">{comboWording.intro}</p>
         )}
+        {lead && comboWording && <div className="mx-auto max-w-3xl text-left">
+          <TypeTeamLink name={lead} />
+        </div>}
         {isThinTheoreticalCombination(resolvedParams.combo) && (
           <aside className="mx-auto mt-6 max-w-3xl rounded-lg border border-amber-200 bg-amber-50 p-4 text-left text-gray-800">
             <h2 className="text-lg font-semibold text-gray-900 mb-2">Unused combination</h2>
@@ -2008,6 +2014,7 @@ export async function DualTypeContent({ params }: { params: Promise<{ combo: str
             </p>
           </div>
         </div>
+        {lead && !comboWording && <TypeTeamLink name={lead} />}
       </div>}
 
       {guide && (
