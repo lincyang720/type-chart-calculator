@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import PartyIcon from './PartyIcon';
 import { X } from 'lucide-react';
-import { browseRoster, chineseName, speciesNumber, type TeamPokemon } from '@/lib/teamRoster';
+import { browseRoster, speciesNumber, type TeamPokemon } from '@/lib/teamRoster';
 import { TYPE_ORDER, displayType } from '@/lib/typeLabels';
 import type { TypeId } from '@/lib/types';
 import { TypeSymbol } from './TypeSymbol';
@@ -58,7 +58,7 @@ export default function RosterPicker({index, members, pick, close}: Props) {
           aria-label={p.name + ' · ' + p.types.map(displayType).join(' / ')}>
           <PartyIcon id={p.id}/>
           <span className="tm-pick-label">{p.name}
-            <small>#{String(speciesNumber(p.id)).padStart(4,'0')} <span lang="zh-Hans">{chineseName(p.id)}</span></small>
+            <small>#{String(speciesNumber(p.id)).padStart(4,'0')}</small>
           </span><span className="ml-auto flex gap-1">{p.types.map(t => <TypeSymbol key={t} id={t}/>)}</span>
         </button>)}
         {matches.length > limit && <button className="text-blue-700" type="button" onClick={() => setLimit(limit+48)}>Show more ↓</button>}

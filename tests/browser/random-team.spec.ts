@@ -69,7 +69,10 @@ test('manual picks, imported moves and hand-edited attacks survive subsequent ra
 test('picker handles national numbers and Chinese names and explains a switch', async ({page})=>{
   await page.getByRole('button',{name:'Browse all Pokémon'}).click();
   const dialog=page.getByRole('dialog');
+  await expect(dialog.locator('[lang^=zh]')).toHaveCount(0);
+  await expect(dialog).not.toContainText(/\p{Script=Han}/u);
   await dialog.getByRole('searchbox').fill('皮卡丘');
+  await expect(dialog).not.toContainText(/\p{Script=Han}/u);
   await dialog.getByRole('button',{name:/^Pikachu /}).click();
   await page.getByRole('button',{name:'Choose Pokémon for slot 2'}).click();
   await dialog.getByRole('searchbox').fill('823');
