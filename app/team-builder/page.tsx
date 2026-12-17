@@ -1,3 +1,5 @@
+import { toolCopy } from '@/lib/toolCopy';
+import { PageTrail, Questions } from '@/components/SEO/ToolSchema';
 import type { Metadata } from 'next';
 import ToolBanner from '@/components/ToolBanner';
 import Link from 'next/link';
@@ -6,12 +8,12 @@ import PokemonTeamBuilder, { type TeamBuilderPokemon } from '@/components/Pokemo
 import type { TypeId } from '@/lib/types';
 
 export const metadata: Metadata = {
-  title: 'Pokemon Team Builder – Find Your Next Teammate',
-  description: 'Build a random Pokémon team, keep favorites and shuffle the rest. Check weaknesses, find teammates or import a Showdown team to compare moves.',
+  title: toolCopy.team.title,
+  description: toolCopy.team.description,
   alternates: { canonical: '/team-builder' },
   openGraph: {
-    title: 'Pokemon Team Builder – Find Your Next Teammate',
-    description: 'Compare teammates for your open slots. See which weaknesses each pick covers and what it leaves exposed.',
+    title: toolCopy.team.title,
+    description: toolCopy.team.description,
     url: 'https://www.typematchup.org/team-builder',
     type: 'website',
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
@@ -21,6 +23,11 @@ export const metadata: Metadata = {
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
 };
+
+const teamFaq = [
+  {question: 'Can I import a Pokémon Showdown team?', answer: 'Open the Showdown import option and paste the exported team text. Check the recognized team members before comparing weaknesses and moves.'},
+  {question: 'How do I spot a defensive gap?', answer: 'Look for an attack type that hits a teammate super effectively and that no other member resists or ignores. Try a replacement and check the team again.'},
+];
 
 const TYPE_IDS = new Set<string>([
   'normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison',
@@ -35,9 +42,10 @@ const pokemon: TeamBuilderPokemon[] = pokemonData.pokemon
 
 export default function TeamBuilderPage() {
   return (
-    <div className="container mx-auto px-4 tm-toolmain tm-builder">
-      <ToolBanner title="Pokémon Team Builder">Pick one Pokémon to see its weaknesses and find teammates that cover them.</ToolBanner>
-      <PokemonTeamBuilder pokemon={pokemon} />
+    <div className="container mx-auto px-4 tm-toolmain tm-builder" data-showdown>
+      <PageTrail category="Pokémon" parent="/pokemon" name="Team Builder" path="/team-builder" />
+      <ToolBanner title={toolCopy.team.heading}>Pick one Pokémon to see its weaknesses and find teammates that cover them.</ToolBanner>
+      <PokemonTeamBuilder pokemon={pokemon} importFirst />
       <section className="mt-10 max-w-4xl space-y-3 text-gray-700">
         <h2 className="text-2xl font-bold text-gray-900">How does the random Pokémon team generator work?</h2>
         <p>Choose Random team to draw six different species. Tap a lock to keep a favorite, then shuffle the rest. If you already have teammates, Random fill draws only for empty slots. Your own picks and imported sets stay in place. Undo random restores the previous draw.</p>
@@ -68,6 +76,11 @@ export default function TeamBuilderPage() {
         <p>Coverage gaps highlight attack types where at least one Pokémon is weak and no teammate has a resistance or immunity. This is a typing overview, not a full battle prediction. The defensive matrix ignores abilities, items and moves. No format legality checks are applied.</p>
         <p>Species and form typings are based on the <a className="underline" href="https://play.pokemonshowdown.com/data/pokedex.json">Pokémon Showdown Pokédex</a>. Only the selected form is evaluated. For example, Zacian is Fairy and Zacian-Crowned is Fairy/Steel.</p>
         <p>Need manual type combinations? Visit the <Link href="/pokemon/team-calculator" className="font-semibold text-blue-700 underline">Pokemon Team Calculator</Link>, or use the <Link href="/pokemon/type-chart" className="font-semibold text-blue-700 underline">Pokemon Type Chart</Link> for every type matchup.</p>
+      </section>
+      <section className="my-8 max-w-4xl space-y-4">
+        <Questions items={teamFaq} />
+        <h2 className="text-xl font-bold">Frequently asked questions</h2>
+        {teamFaq.map(item => <div key={item.question}><h3 className="font-semibold">{item.question}</h3><p>{item.answer}</p></div>)}
       </section>
     </div>
   );

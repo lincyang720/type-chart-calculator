@@ -313,3 +313,8 @@ Google 重抓后按相同查询、国家、设备和相近排名比较完整周�
 站长提供 2026-11-18 至 12-15 的 GSC 页面基线。按点击、展示、CTR、均排记录，Dark 为 21 / 88,526 / 0.02% / 6.8，Bug 为 18 / 65,124 / 0.03% / 6.9，Fighting 为 13 / 52,559 / 0.02% / 8.2。查询意图分别是 dark type weakness、bug type weakness、fighting type weakness。只改三页文档标题、搜索摘要和 H1，检验直接列出克制属性时的点击表现。保留社交分享文案、正文、链接及索引设置。此次结束 EXP-20261214-01 的 Dark 单标题观察，Bug 同时退出旧对照组。
 
 12 月 30 日由站长及 Codex 复盘 www 的 GSC 网页搜索，默认全球、全部设备，记录实际筛选。按基线期单属性页展示量选除实验页外的前七页作固定对照。以 12 月 16–29 日为 14 天窗口，标记上线当日、重新抓取和数据延迟。以点击合计除以展示合计计算组别 CTR，并检查排名、点击和对照组同期变化。数据缺失时不判胜负。若相近排名下点击率和点击持续下降，通过 PR 回退本次改动并重新验证。
+
+## 2026-12-17 · EXP-20261217-TOOLS · Three tool pages
+
+Ad-supported product validation. Google Search Console www Web all countries and devices 2026-11-18 through 12-15. Homepage 62 clicks / 8741 impressions (0.71%, position 9.9), /calculator 35 / 2433 (1.44%, 8.7), /team-builder 53 / 1327 (3.99%, 9.6). Ship the three tool experiences from the isolated preview only. Test whether specific defensive options and visible Showdown import improve qualified clicks and mobile result visibility. These changes overlap prior team experiments. Record the change date and do not claim an isolated title effect.
+Owner and Codex. Track the PR and deployment in the release log. Compare complete 14-day periods after recrawl by device, queries and rank, with unchanged coverage and team calculators as trend references. Check RPM separately. Revert via PR if results or comparable clicks fall persistently. Preserve ad settings and the Dec 30 single-type experiment.
