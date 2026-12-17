@@ -71,3 +71,51 @@ test('separate friend views, comparisons and clipboard errors with analytics con
   expect(log.map(e=>e[1])).toEqual(['picks_friend_open','picks_start','picks_compare','picks_manual_copy']);
   expect(JSON.stringify(log)).not.toMatch(/#v1|pikachu|eevee/);
 });
+
+test('GO Gear follows a completed Pikachu card, never an inbound pair, friend reply or unrelated card',async({page})=>{
+  const offer=page.getByRole('link',{name:/See the Pikachu code/});
+  const tap=async(...names:string[])=>{for(const name of names) await button(page,name).click();};
+  await page.goto('/picks#pair=pikachu');
+  await expect(button(page,'Pikachu')).toHaveAttribute('aria-pressed','true');
+  await tap('Lapras','Eevee','Make my card');
+  await expect(offer).toHaveCount(0);
+  await page.goto('/picks#v1=25.94.39');
+  await tap('Pikachu','Lapras','Eevee','Compare picks');
+  await expect(offer).toHaveCount(0);
+  await page.goto('/picks');
+  await tap('Eevee','Lapras','Arcanine','Make my card');
+  await expect(offer).toHaveCount(0);
+  await tap('Edit picks','Lapras','Pikachu');
+  await expect(offer).toHaveCount(0);
+  await tap('Make my card');
+  await expect(offer).toBeVisible();
+  await tap('Edit picks');
+  await expect(offer).toHaveCount(0);
+  expect(await events(page)).toEqual([]);
+});
+
+test('GO Gear opens the public code in a new tab and leaves the private card intact',async({page,context})=>{
+  await page.addInitScript(()=>{
+    localStorage.setItem('typematchup-analytics-consent','accepted');
+    (window as any).googlefc={callbackQueue:{push:(c:any)=>c.CONSENT_MODE_DATA_READY?.()},
+      getGoogleConsentModeValues:()=>({analyticsStoragePurposeConsentStatus:1})};
+  });
+  await context.route('https://pokemongocrocs.com/**',r=>r.fulfill({contentType:'text/html',body:'<code id="code-pikachu">test</code>'}));
+  await page.goto('/picks#guide');
+  await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  for(const name of ['Pikachu','Eevee','Lapras','Make my card']) await button(page,name).click();
+  const offer=page.getByRole('link',{name:/See the Pikachu code/});
+  const before=await page.getByLabel('My card link').inputValue();
+  await offer.scrollIntoViewIfNeeded();
+  await expect.poll(async()=>(await events(page)).map(e=>e[1])).toContain('picks_gear_visible');
+  const [other]=await Promise.all([page.waitForEvent('popup'),offer.click()]);
+  await other.waitForLoadState('domcontentloaded');
+  expect(other.url()).toBe('https://pokemongocrocs.com/?utm_source=typematchup&utm_medium=referral&utm_campaign=picks_gear#code-pikachu');
+  expect(await other.evaluate(()=>window.opener===null)).toBe(true);
+  await other.close();
+  expect(await page.getByLabel('My card link').inputValue()).toBe(before);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+  const log=await events(page);
+  expect(log.map(e=>e[1])).toContain('picks_gear_open');
+  expect(JSON.stringify(log)).not.toMatch(/#v1|pikachu|eevee|lapras/i);
+});

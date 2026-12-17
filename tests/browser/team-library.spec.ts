@@ -7,7 +7,8 @@ test('validates the full lineup, normalized move names and filter eligibility',(
   const team=['pikachu',null,'rotomwash',null,null,null];
   const sets=blankMoves();
   sets[0]=parseShowdown('Pikachu\n- Thunderbolt\n- Volt Switch\n- Protect\n- PrivateText').sets[0];
-  sets[0][0]!.override='skip';
+  // Imported moves share dictionary entries across tests in this worker.
+  sets[0][0]={...sets[0][0]!,override:'skip'};
   sets[2][2]={kind:'grass',name:'Manual attack'};
   const code=packTeam({team,sets});
   expect(unpackTeam(code)).toEqual({team,sets});
