@@ -149,3 +149,36 @@ test('a valid shared team beats a query preset and malformed links leave the pic
   await page.goto(path + '?type1=bad#team=bad');
   await expect(page.getByRole('radio', { name: 'Check my moves' })).toBeChecked();
 });
+
+test('the Ice and Electric example compares a third type without editing player choices', async ({ page }) => {
+  await page.goto(path);
+  const example = page.getByRole('region', { name: 'Ice and Electric example' });
+  const fire = page.getByRole('checkbox', { name: 'Fire', exact: true });
+  await fire.check();
+  for (const [choice, count, steel, water] of [
+    ['Ground', '112', '4×', '1×'], ['Grass', '73', '½×', '4×'], ['None', '62', '½×', '1×'],
+  ]) {
+    const button = example.getByRole('button', { name: choice, exact: true });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(example).toContainText(count + ' of 153');
+    await expect(example).toContainText('Electric/Steel' + steel);
+    await expect(example).toContainText('Water/Ground' + water);
+    await expect(fire).toBeChecked();
+    await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1);
+  }
+  await example.getByRole('link', { name: /Check your own/ }).click();
+  await expect(page.locator('#coverage-tool')).toBeInViewport();
+});
+
+test('the comparison uses the theme foreground for inactive options and results', async ({ page }) => {
+  await page.goto(path);
+  const example = page.getByRole('region', { name: 'Ice and Electric example' });
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+    const ink = await page.locator('body').evaluate(el => getComputedStyle(el).color);
+    await expect(example.getByRole('button', { name: 'Grass' })).toHaveCSS('color', ink);
+    await expect(example.getByText('62 of 153')).toHaveCSS('color', ink);
+    await expect(example.getByText('½×', { exact: true })).toHaveCSS('color', ink);
+  }
+});

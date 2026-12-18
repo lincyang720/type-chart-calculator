@@ -207,7 +207,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/privacy': '2026-12-14T09:12:07Z',
     '/': '2026-12-17',
     '/calculator': '2026-12-17',
-    '/type-coverage-calculator': '2026-12-16',
+    '/type-coverage-calculator': '2026-12-18',
     '/pokemon/team-calculator': '2026-12-14',
     '/pokemon/type-chart': '2026-12-14',
     '/types/water-ground': '2026-12-14',

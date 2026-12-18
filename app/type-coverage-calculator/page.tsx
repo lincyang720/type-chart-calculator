@@ -1,3 +1,4 @@
+import CoverageExample from '@/components/CoverageExample';
 import ToolBanner from '@/components/ToolBanner';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -61,32 +62,34 @@ export default function Page() {
         ],
       }} />
 
-      <div className="mx-auto max-w-full">
+      <div id="coverage-tool" className="mx-auto max-w-full scroll-mt-24">
         <TypeCoverageCalculator />
       </div>
 
       <article className="prose mx-auto mt-12 max-w-4xl">
         <h2>What Is Pokemon Type Coverage?</h2>
         <p>
-          A Pokemon type coverage calculator checks how the 18 attacking types line up against a team of up to six
-          members. Type coverage describes how well that team handles those attacks. Defensive coverage asks which
-          attacks threaten several members and whether another teammate resists or ignores those attacks. Offensive
-          coverage asks which opponents your moves can hit super effectively. For example, Normal moves deal no damage to a pure Ghost defender. Adding a Dark move gives you a 2× hit.
+          Pick up to four move types to find defenders that resist or block every move, or check a team of up to six Pokémon for shared weaknesses.
+          Offensive coverage tells you what you can hit. Defensive coverage tells you which attacks your team can take.
         </p>
 
         <h2>How to Use This Type Coverage Calculator</h2>
         <p>
-          <strong>Check my moves</strong> opens the offensive move coverage tool. Pick a move type or try Ice + Electric.
-          To find shared weaknesses, select <strong>Check my team</strong> for defensive team coverage.
-          You can switch between the two without losing your choices.
+          <strong>Check my moves.</strong> Choose your attacking types. Open the dual-type results and look for pairs
+          that take less than 1× from every move. Try another attack type to cover those gaps.
         </p>
-        <ol>
-          <li>Add up to six team members by selecting each member&apos;s current defensive type or dual typing.</li>
-          <li>Review the table to see how many members are weak, resistant, or immune to every attacking type.</li>
-          <li>Start with coverage gaps, especially attacks that threaten two or more members without a resistance or immunity.</li>
-          <li>Replace a team member, change a planned Tera type, or add a partner that can switch into the biggest threat.</li>
-          <li>Run the analysis again and confirm that your key weaknesses now have a realistic defensive answer.</li>
-        </ol>
+        <p>
+          <strong>Check my team.</strong> Enter the current type or types of each teammate. Find an attack that hits
+          several members for 2× or 4×. Check whether a teammate can resist or block it before swapping a team member.
+          You can switch modes without losing your choices.
+        </p>
+
+        <h2>Which dual types resist my moves?</h2>
+        <p>
+          Fire/Electric, Electric/Ice and Electric/Steel each take only ½× from both Ice and Electric.
+          Add Ground to hit every pair for at least neutral damage. Choose Grass if you need a 4× hit against Water/Ground.
+        </p>
+        <CoverageExample />
 
         <h2>Shared Weaknesses and Coverage Gaps</h2>
         <p>
@@ -106,13 +109,6 @@ export default function Page() {
           <Link href="/types/ice">Ice type weakness</Link>, and{' '}
           <Link href="/types/steel">Steel type weakness</Link>.
           Treat the highlighted gaps as priorities, then consider each teammate&apos;s bulk, speed, recovery, and role.
-        </p>
-
-        <h2>Which dual types resist my moves?</h2>
-        <p>
-          Select Check my moves and try Electric and Ice. Electric fails against Ground, and Water offsets
-          Ground’s Ice weakness. Your best hit against <Link href="/types/water-ground">Water/Ground</Link> is 1×.
-          Add Grass to turn it into a 4× hit. Open a result group to find the other pairs you still cannot hit effectively.
         </p>
 
         <h2>Offensive vs Defensive Coverage</h2>
