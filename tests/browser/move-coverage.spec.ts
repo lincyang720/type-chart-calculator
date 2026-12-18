@@ -170,3 +170,15 @@ test('the Ice and Electric example compares a third type without editing player 
   await example.getByRole('link', { name: /Check your own/ }).click();
   await expect(page.locator('#coverage-tool')).toBeInViewport();
 });
+
+test('the comparison uses the theme foreground for inactive options and results', async ({ page }) => {
+  await page.goto(path);
+  const example = page.getByRole('region', { name: 'Ice and Electric example' });
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+    const ink = await page.locator('body').evaluate(el => getComputedStyle(el).color);
+    await expect(example.getByRole('button', { name: 'Grass' })).toHaveCSS('color', ink);
+    await expect(example.getByText('62 of 153')).toHaveCSS('color', ink);
+    await expect(example.getByText('½×', { exact: true })).toHaveCSS('color', ink);
+  }
+});

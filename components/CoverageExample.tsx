@@ -29,7 +29,7 @@ export default function CoverageExample() {
   const [index, setIndex] = useState(0);
   const result = examples[index];
   return (
-    <section aria-label="Ice and Electric example" className="not-prose my-5 rounded-xl border border-slate-300 bg-white p-4 text-slate-900 sm:p-6">
+    <section aria-label="Ice and Electric example" className="not-prose my-5 rounded-xl border border-slate-300 bg-white p-4 text-gray-900 sm:p-6">
       <h3 className="text-lg font-bold">Pick one extra move type for Ice + Electric</h3>
       <div className="my-4 grid grid-cols-3 gap-2" role="group" aria-label="Third move type">
         {choices.map((name, i) => (
