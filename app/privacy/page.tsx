@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
     <div className="container mx-auto px-4 py-10">
       <article className="max-w-3xl mx-auto prose prose-gray">
         <h1>Privacy Policy</h1>
-        <p><strong>Last updated:</strong> December 14, 2026</p>
+        <p><strong>Last updated:</strong> December 19, 2026</p>
         <p>
           TypeMatchup operates the website at typematchup.org. This Privacy Policy explains what information may be
           collected when you use the site, why it is used, and the choices available to you. By using TypeMatchup, you
@@ -89,7 +89,7 @@ export default function PrivacyPolicyPage() {
           choices instead of our separate analytics prompt. Google Analytics loads only after the CMP reports
           analytics consent granted; Vercel Analytics is disabled in this mode. Google
           AdSense and its advertising partners may set advertising cookies for ad delivery, fraud prevention, frequency
-          capping, personalization where permitted, and performance measurement. Essential hosting, security, and payment
+          capping, personalization where permitted, and performance measurement. Essential hosting and security
           providers may process technical information needed to deliver their services.
         </p>
         <p>
@@ -107,17 +107,12 @@ export default function PrivacyPolicyPage() {
           accepting, rejecting, or managing non-essential purposes. Withdrawing consent does not affect processing that
           occurred before the change.
         </p>
-        <p>
-          The Support page may load PayPal services when you choose to make a contribution. PayPal processes payment and
-          transaction information under its own privacy policy. TypeMatchup does not receive or store your complete card
-          or bank account details.
-        </p>
 
         <h2>Data Retention and Sharing</h2>
         <p>
           Analytics and server records are retained only as long as reasonably needed for the purposes described above or
           as required by law. We do not sell personal information. Information may be shared with service providers that
-          operate hosting, analytics, advertising, or payment functions, or when disclosure is required to comply with law
+          operate hosting, analytics, or advertising functions, or when disclosure is required to comply with law
           and protect the rights and security of users and the service.
         </p>
 

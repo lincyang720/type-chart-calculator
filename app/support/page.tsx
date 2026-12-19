@@ -2,24 +2,23 @@ import Link from 'next/link';
 
 import JsonLd from '@/components/SEO/JsonLd';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
-import SupportContributionClient from './SupportContributionClient';
 
 const supportUrl = `${SITE_URL}/support`;
 const githubUrl = 'https://github.com/lincyang720/type-chart-calculator';
 const pokemonPokedexUrl = 'https://www.pokemon.com/us/pokedex';
 const publishedDate = '2026-08-29';
-const modifiedDate = '2026-08-29';
+const modifiedDate = '2026-12-19';
 
 const supportFaqItems = [
   {
-    question: 'What does supporting TypeMatchup fund?',
+    question: 'How does TypeMatchup cover its costs?',
     answer:
-      'Contributions help cover hosting, maintenance, data review, accessibility work, privacy tooling, and new Pokemon type matchup features.',
+      'Advertising helps pay for hosting and maintenance. All tools are available without an account or subscription.',
   },
   {
     question: 'Is TypeMatchup free to use?',
     answer:
-      'Yes. The calculators, type chart, Pokemon pages, blog guides, and embeddable widget are free to use. Contributions are optional.',
+      'Yes. The calculators, type chart, Pokemon pages, blog guides, and embeddable widget are free to use.',
   },
   {
     question: 'Is TypeMatchup an official Pokemon website?',
@@ -66,7 +65,7 @@ const supportPageSchema = {
       url: supportUrl,
       name: `Support ${SITE_NAME}`,
       description:
-        'Support TypeMatchup and learn how contributions fund the free Pokemon type matchup calculator, data reviews, hosting, accessibility, privacy, and editorial maintenance.',
+        'Report a calculation error, share a matchup, or suggest a correction to the Pokemon type data used by TypeMatchup.',
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': `${SITE_URL}/#organization` },
       author: { '@id': `${SITE_URL}/about#editor` },
@@ -82,7 +81,7 @@ const supportPageSchema = {
       '@id': `${supportUrl}#article`,
       headline: 'Support TypeMatchup',
       description:
-        'How optional contributions help keep TypeMatchup free, accurate, accessible, and independently maintained.',
+        'How to report an incorrect matchup and help improve the type calculators.',
       author: { '@id': `${SITE_URL}/about#editor` },
       publisher: { '@id': `${SITE_URL}/#organization` },
       mainEntityOfPage: { '@id': `${supportUrl}#webpage` },
@@ -105,25 +104,6 @@ const supportPageSchema = {
   ],
 };
 
-function CheckIcon() {
-  return (
-    <svg
-      className="w-5 h-5 text-blue-600 mr-2 mt-0.5 flex-shrink-0"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M5 13l4 4L19 7"
-      />
-    </svg>
-  );
-}
-
 export default function SupportPage() {
   return (
     <div className="container mx-auto px-4 py-12">
@@ -135,56 +115,28 @@ export default function SupportPage() {
           </p>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">Support TypeMatchup</h1>
           <p className="text-lg sm:text-xl text-gray-600">
-            Help keep TypeMatchup free, fast, and useful for players, guide writers, students, and creators.
+            Found a matchup that looks wrong? Help us reproduce it and check the calculation.
           </p>
           <p className="mt-4 text-sm text-gray-500">
-            By TypeMatchup Editorial Team · Published August 29, 2026 · Last reviewed August 29, 2026
+            By TypeMatchup Editorial Team · Published August 29, 2026 · Last reviewed December 19, 2026
           </p>
         </header>
 
-        <section className="bg-white rounded-lg shadow-lg p-8 mb-8" aria-labelledby="contribution-heading">
-          <div className="mb-6">
-            <h2 id="contribution-heading" className="text-xl sm:text-2xl font-semibold mb-4">
-              Make an Optional Contribution
-            </h2>
-            <p className="text-gray-600 mb-4">
-              TypeMatchup is built as a free reference for Pokemon type matchups, defensive weaknesses, resistances,
-              immunities, dual-type combinations, and team-planning checks. If the site saved you time while building a
-              team, writing a guide, preparing for a raid, or double-checking a matchup, a small contribution helps keep
-              the project maintained.
-            </p>
-            <p className="text-gray-600">
-              Donations are optional and do not unlock hidden features. They simply support the ongoing work behind the
-              public calculators, editorial guides, embed widget, data reviews, privacy controls, and infrastructure that
-              keep the site available to everyone.
-            </p>
-          </div>
-
-          <SupportContributionClient />
-        </section>
-
-        <section className="bg-blue-50 rounded-lg p-6 mb-8" aria-labelledby="why-support-heading">
-          <h2 id="why-support-heading" className="text-lg sm:text-xl font-semibold mb-4">
-            Why Support Us?
+        <section className="bg-white rounded-lg shadow-lg p-6 mb-8" aria-labelledby="report-heading">
+          <h2 id="report-heading" className="text-xl sm:text-2xl font-semibold mb-4">
+            Report a matchup error
           </h2>
-          <ul className="space-y-3 text-gray-700">
-            <li className="flex items-start">
-              <CheckIcon />
-              <span>Keep the core Pokemon type chart, matchup calculator, team calculator, and battle tools free for everyone.</span>
-            </li>
-            <li className="flex items-start">
-              <CheckIcon />
-              <span>Cover hosting, monitoring, maintenance, analytics consent tooling, and accessibility improvements.</span>
-            </li>
-            <li className="flex items-start">
-              <CheckIcon />
-              <span>Fund new features such as better Pokemon pages, clearer dual-type explanations, and guide-writer resources.</span>
-            </li>
-            <li className="flex items-start">
-              <CheckIcon />
-              <span>Support open-source development and transparent correction workflows for the underlying type data.</span>
-            </li>
-          </ul>
+          <p className="text-gray-700 mb-4">
+            Include the page link, the attacking move type, both defending types if applicable, and the result you saw.
+            Mention any ability or special rule that could change the outcome.
+          </p>
+          <p className="text-gray-700 mb-5">
+            For example, if an Ice move shows 2× against Dragon/Flying, tell us you expected 4× because both
+            types are weak to Ice.
+          </p>
+          <Link href="/contact" className="inline-block rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800">
+            Contact TypeMatchup
+          </Link>
         </section>
 
         <section className="bg-white rounded-lg shadow-lg p-6 mb-8" aria-labelledby="data-trust-heading">
