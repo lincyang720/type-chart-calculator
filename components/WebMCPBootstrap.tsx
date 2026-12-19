@@ -1,7 +1,7 @@
 /**
  * WebMCP bootstrap.
  *
- * Registers read-only browser tools through `navigator.modelContext` so an in-page
+ * Registers read-only browser tools through the browser's native WebMCP registry so an in-page
  * agent can answer type-matchup questions without scraping the DOM.
  *
  * Design constraints:
@@ -14,9 +14,11 @@
 const WEBMCP_SCRIPT = `
 (function () {
   try {
-    var MCP = 'https://www.typematchup.org/api/mcp';
+    var MCP = '/api/mcp';
+    var nativeContext = document.modelContext;
+    var hasNativeRegistry = nativeContext && typeof nativeContext.registerTool === 'function';
 
-    if (!navigator.modelContext) {
+    if (!hasNativeRegistry && !navigator.modelContext) {
       var ctx = {
         tools: [],
         registerTool: function (t) { ctx.tools.push(t); return t; },
@@ -91,13 +93,20 @@ const WEBMCP_SCRIPT = `
       }
     ];
 
-    var mc = navigator.modelContext;
-    if (typeof mc.provideContext === 'function') {
+    var mc = hasNativeRegistry ? nativeContext : navigator.modelContext;
+    if (!hasNativeRegistry && typeof mc.provideContext === 'function') {
       mc.provideContext({ tools: tools });
+      return;
     }
-    if (mc.tools && typeof mc.registerTool === 'function') {
+    if (typeof mc.registerTool === 'function') {
       for (var i = 0; i < tools.length; i++) {
-        if (mc.tools.indexOf(tools[i]) === -1) { mc.registerTool(tools[i]); }
+        try {
+          Promise.resolve(mc.registerTool(tools[i])).catch(function () {
+            /* A rejected registration must not affect the page. */
+          });
+        } catch (e) {
+          /* Continue registering other tools after a synchronous failure. */
+        }
       }
     }
   } catch (e) {
