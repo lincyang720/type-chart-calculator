@@ -1,20 +1,22 @@
 import { Metadata } from 'next';
 
+const description = 'Report an incorrect Pokemon type matchup, suggest a correction, or share the free TypeMatchup calculator with other players.';
+
 export const metadata: Metadata = {
   title: 'Support TypeMatchup',
-  description: 'Help keep TypeMatchup free. Support development and maintenance with an optional contribution via PayPal.',
-  keywords: 'support, donate, contribute, paypal, free tool',
+  description,
+  keywords: 'support, report errors, Pokemon type matchup, feedback',
   openGraph: {
     siteName: 'TypeMatchup',
     title: 'Support TypeMatchup',
-    description: 'Help keep TypeMatchup free. Support development with an optional contribution.',
+    description,
     url: 'https://www.typematchup.org/support',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Support TypeMatchup',
-    description: 'Help keep TypeMatchup free. Support development with an optional contribution.',
+    description,
   },
   alternates: {
     canonical: '/support',

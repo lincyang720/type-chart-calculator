@@ -20,7 +20,7 @@ TypeMatchup helps players and guide writers understand Pokemon weaknesses, resis
 - [Blog](https://www.typematchup.org/blog): Editorial Pokemon type matchup guides and strategy explainers.
 - [About](https://www.typematchup.org/about): How TypeMatchup works and how calculations are reviewed.
 - [Contact](https://www.typematchup.org/contact): Corrections, bug reports, privacy requests, and partnership inquiries.
-- [Support](https://www.typematchup.org/support): Optional contributions and maintenance transparency.
+- [Support](https://www.typematchup.org/support): Report a matchup error or suggest a correction to the type data.
 
 ## Citation Guidance
 
