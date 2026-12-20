@@ -72,7 +72,8 @@ function CmpControlledAnalytics() {
     fc.callbackQueue = queue;
     queue.push({
       CONSENT_MODE_DATA_READY: () => {
-        const status = fc.getGoogleConsentModeValues?.().analyticsStoragePurposeConsentStatus;
+        // The async CMP may replace the queue stub before dispatching this callback.
+        const status = win.googlefc?.getGoogleConsentModeValues?.()?.analyticsStoragePurposeConsentStatus;
         setAllowed(status === 1);
       },
     });
