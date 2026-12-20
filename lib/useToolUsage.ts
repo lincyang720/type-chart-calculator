@@ -1,32 +1,11 @@
 'use client';
 
+import { sender, measurementId as destination } from './analyticsConsent';
 import { useEffect, useRef, useState } from 'react';
 
 type Tool = 'type_pair' | 'draft' | 'roll' | 'picks' | 'matchup' | 'team' | 'builder' | 'defense' | 'moves' | 'dual' | 'matrix' | 'water_ground';
 type Action = 'open_single_team' | 'gear_visible' | 'gear_open' | 'entry_visible' | 'reply_open' | 'invite_visible' | 'reply_visible' | 'swap_visible' | 'squad_open' | 'draw' | 'pick' | 'reply_pick' | 'reply_copied' | 'reply_share' | 'invite_copied' | 'pair_open' | 'guide_open' | 'friend_open' | 'start' | 'card' | 'copied' | 'manual_copy' | 'save' | 'restore' | 'draw_filter' | 'random_team' | 'random_fill' | 'shuffle' | 'keep' | 'undo_random' | 'quick_pick' | 'browse_pick' | 'sample' | 'auto_fill' | 'undo_fill' | 'attack_import' | 'try_move' | 'edit_move' | 'undo_move' | 'compare' | 'add_partner' | 'import' | 'print' | 'open_team' | 'open_guide' | 'add_suggestion' | 'share' | 'swap' | 'filter';
 type Stage = 'report_open' | 'table_visible' | 'summary_visible' | 'result' | 'visible' | 'refine' | Action;
-const destination = 'G-37RP6M77TC';
-const cmpActive = process.env.NEXT_PUBLIC_ADSENSE_ENABLED === 'true' &&
-  process.env.NEXT_PUBLIC_ADSENSE_CMP_READY === 'true';
-
-// Use only the existing analytics loader. A tag left behind after revocation is insufficient.
-function sender() {
-  try {
-    const win = window as Window & {
-      gtag?: (...args: unknown[]) => void;
-      googlefc?: { getGoogleConsentModeValues?: () => { analyticsStoragePurposeConsentStatus: number } };
-      'ga-disable-G-37RP6M77TC'?: boolean;
-    };
-    if (!document.getElementById('google-analytics-script') || win['ga-disable-G-37RP6M77TC']) return;
-    const allowed = cmpActive
-      ? win.googlefc?.getGoogleConsentModeValues?.().analyticsStoragePurposeConsentStatus === 1
-      : localStorage.getItem('typematchup-analytics-consent') === 'accepted';
-    if (allowed && typeof win.gtag === 'function') return win.gtag;
-  } catch {
-    // Unavailable storage or CMP must not block the calculator.
-  }
-}
-
 export function useToolUsage(tool: Tool) {
   const sent = useRef(new Set<Stage>());
   const [revision, setRevision] = useState(0);

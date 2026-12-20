@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
     <div className="container mx-auto px-4 py-10">
       <article className="max-w-3xl mx-auto prose prose-gray">
         <h1>Privacy Policy</h1>
-        <p><strong>Last updated:</strong> December 19, 2026</p>
+        <p><strong>Last updated:</strong> December 20, 2026</p>
         <p>
           TypeMatchup operates the website at typematchup.org. This Privacy Policy explains what information may be
           collected when you use the site, why it is used, and the choices available to you. By using TypeMatchup, you
@@ -85,9 +85,11 @@ export default function PrivacyPolicyPage() {
         <p>
           When advertising is disabled, TypeMatchup uses local storage to remember your optional analytics choice.
           If you accept, Google Analytics and Vercel Analytics may set measurement cookies or similar identifiers.
-          When advertising is enabled, the Google consent management platform (CMP) manages applicable consent
-          choices instead of our separate analytics prompt. Google Analytics loads only after the CMP reports
-          analytics consent granted; Vercel Analytics is disabled in this mode. Google
+          When advertising is enabled, Google manages applicable consent choices. We load Google Analytics only
+          with permission. If Google reports that its analytics consent setting does not apply, we offer a separate
+          Google Analytics choice near the footer. We save this choice in local storage for 180 days.
+          Choose Change analytics choice there to withdraw permission or change your preference.
+          This option does not change your advertising settings. Vercel Analytics is disabled in this mode. Google
           AdSense and its advertising partners may set advertising cookies for ad delivery, fraud prevention, frequency
           capping, personalization where permitted, and performance measurement. Essential hosting and security
           providers may process technical information needed to deliver their services.

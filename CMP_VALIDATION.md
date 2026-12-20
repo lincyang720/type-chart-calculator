@@ -2,9 +2,9 @@
 
 ## Behavior
 
-- **Both AdSense flags false (production today):** the existing optional analytics prompt remains in place. Visitors can accept or reject GA4 and Vercel Analytics.
-- **Both flags true (future rollout):** Google Privacy & messaging CMP becomes the sole source of consent signals. The custom analytics prompt is **not shown**.
-- Under CMP control, GA4 is loaded **only when** Google `googlefc` reports `analyticsStoragePurposeConsentStatus === GRANTED` (Google's documented numeric value `1`). All other states fail closed.
+- **Both AdSense flags false (standalone):** the existing optional analytics prompt remains in place. Visitors can accept or reject GA4 and Vercel Analytics.
+- **Both flags true (ad-enabled build):** Google Privacy & messaging CMP controls applicable choices. Only the explicit analytics status NOT_APPLICABLE (3) can expose the separate analytics-only preference above the footer.
+- Under CMP control, GA4 can load after a Google grant (1) or a separate, unexpired user opt-in when analytics is not applicable (3). Unknown, denied, not configured and missing signals fail closed. No override of Google's consent or ad settings is sent. The optional preference expires after 180 days. Browser privacy signals suspend that option.
 - Vercel Analytics is disabled in CMP mode, because Google's Consent Mode does not automatically govern Vercel's independent analytics SDK. A separate policy-aware integration is required before restoring it.
 - The footer Privacy choices button uses Google's revocation-message API when available; otherwise opens the site's privacy page. US state-specific controls are rendered separately by Google when applicable.
 - No code ever translates the standalone `typematchup-analytics-consent` localStorage choice into Google's CMP consent. This prevents the old opt-in from overriding a later CMP rejection.

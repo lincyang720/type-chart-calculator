@@ -1,5 +1,7 @@
 'use client';
 
+import { sender } from '@/lib/analyticsConsent';
+
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import typesData from '@/data/types.json';
@@ -76,10 +78,7 @@ function getAnswer(text: string) {
 }
 
 function trackAssistantEvent(name: string, params: Record<string, string>) {
-  const analyticsWindow = window as typeof window & {
-    gtag?: (...args: unknown[]) => void;
-  };
-  analyticsWindow.gtag?.('event', name, params);
+  sender()?.('event', name, params);
 }
 
 function classifyQuestion(text: string) {
