@@ -1,13 +1,12 @@
 'use client';
 
+import { sender } from '@/lib/analyticsConsent';
+
 import Link from 'next/link';
 
 export default function AssistantEntryCta({ compact = false }: { compact?: boolean }) {
   const trackEntry = () => {
-    const analyticsWindow = window as typeof window & {
-      gtag?: (...args: unknown[]) => void;
-    };
-    analyticsWindow.gtag?.('event', 'assistant_entry_click', {
+  sender()?.('event', 'assistant_entry_click', {
       entry_location: window.location.pathname,
     });
   };
