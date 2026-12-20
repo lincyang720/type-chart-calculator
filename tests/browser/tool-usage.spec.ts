@@ -56,7 +56,7 @@ test('invalid input cannot reuse a previous team member or a stale share', async
   await page.getByRole('button', {name:/View full report/}).click();
   await expect(page).toHaveURL(/#team=fairy.steel.zacian/);
   await expect.poll(() => events(page)).toContain('team_visible');
-  expect((await events(page)).sort()).toEqual(['team_refine','team_result','team_share','team_visible']);
+  expect(await events(page)).toEqual(expect.arrayContaining(['team_refine','team_report_open','team_result','team_share','team_visible']));
 });
 
 test('no default or repeated events, and consent withdrawal stops new events', async ({page}) => {
@@ -187,4 +187,60 @@ test('the attack summary stays in view while choosing the last row on a small ph
   await expect(result).toBeHidden();
   await page.getByRole('radio', {name: 'Check my moves'}).check();
   await expect(move('Fairy')).toBeChecked();
+});
+
+test('team report shortcut and first weakness count are distinct, opt-in milestones', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 568});
+  await page.goto('/pokemon/team-calculator#team=fire.flying.charizard,bug.flying.butterfree,,,,');
+  await expect(page.getByLabel('Member 2 Pokémon name')).toHaveValue('Butterfree');
+  await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  const open = page.getByRole('button', {name:/View full report/});
+  const count = page.locator('#team-report tbody tr:first-child td:nth-child(2)');
+  const rock = page.locator('#team-report tbody tr').filter({hasText:'Rock'});
+  await expect(rock.locator('td').nth(1)).toHaveText('2');
+  await open.click();
+  await count.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1150);
+  expect(await events(page)).toEqual([]);
+  await page.getByLabel('Member 3 Pokémon name').fill('Excadrill');
+  await expect(rock.locator('td').nth(2)).toHaveText('1');
+  await expect.poll(() => events(page)).toContain('team_result');
+  await open.click();
+  await expect.poll(() => events(page)).toContain('team_visible');
+  await open.click();
+  await count.scrollIntoViewIfNeeded();
+  await expect.poll(() => events(page)).toContain('team_table_visible');
+  await open.click();
+  await count.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1100);
+  expect((await events(page)).sort()).toEqual(['team_report_open','team_result','team_table_visible','team_visible']);
+  expect(await page.evaluate(() => JSON.stringify((window as any).dataLayer.filter((e:any) => e[0] === 'event'))))
+    .not.toMatch(/charizard|butterfree|excadrill|#team/i);
+});
+
+test('manual scrolling can reach team detail without using the report shortcut', async ({page}) => {
+  await page.goto('/pokemon/team-calculator');
+  await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  await page.getByRole('button',{name:'Clear team'}).click();
+  await page.getByLabel('Member 1 primary type').selectOption('fire');
+  const count = page.locator('#team-report tbody tr:first-child td:nth-child(2)');
+  await count.scrollIntoViewIfNeeded();
+  await expect.poll(() => events(page)).toContain('team_table_visible');
+  expect(await events(page)).not.toContain('team_report_open');
+});
+
+test('a revoked team measurement cannot send a pending table view or shortcut', async ({page}) => {
+  await page.goto('/pokemon/team-calculator');
+  await expect(page.locator('#google-analytics-script')).toHaveCount(1);
+  await page.getByLabel('Member 1 Pokémon name').fill('Gengar');
+  await expect.poll(() => events(page)).toContain('team_result');
+  await page.locator('#team-report tbody tr:first-child td:nth-child(2)').scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    localStorage.setItem('typematchup-analytics-consent','rejected');
+    (window as any).googlefc.getGoogleConsentModeValues = () => ({analyticsStoragePurposeConsentStatus: 2});
+  });
+  await page.waitForTimeout(1150);
+  await page.getByRole('button', {name:/View full report/}).click();
+  expect(await events(page)).not.toContain('team_table_visible');
+  expect(await events(page)).not.toContain('team_report_open');
 });

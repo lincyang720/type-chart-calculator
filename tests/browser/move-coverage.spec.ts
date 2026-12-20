@@ -4,6 +4,11 @@ import attackChart from '../../data/typeChart.json';
 
 const path = '/type-coverage-calculator';
 
+// The production build contains advertising and analytics. Keep local checks local.
+test.beforeEach(async ({ context }) => {
+  await context.route('https://**/*', route => route.abort());
+});
+
 test('groups each defender once by the best of the selected moves', async ({ page }) => {
   await page.goto(path);
   await expect(page).toHaveTitle('Pokemon Type Coverage Calculator — Team Weakness Checker');

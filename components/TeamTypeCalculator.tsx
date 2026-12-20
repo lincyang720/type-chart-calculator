@@ -209,6 +209,7 @@ export default function TeamTypeCalculator({ onRestore }: { onRestore?: () => vo
         {activeTeam.length > 0 && (
           <button type="button" onClick={() => {
             const report = document.getElementById('team-report');
+            if (report && !onRestore) usage.reportOpened();
             report?.focus({ preventScroll: true });
             report?.scrollIntoView({ block: 'start' });
           }} className={onRestore ? 'tm-defense-summary' : 'mb-3 flex w-full text-left min-h-11 flex-wrap items-center justify-between gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700'}>
@@ -352,10 +353,10 @@ export default function TeamTypeCalculator({ onRestore }: { onRestore?: () => vo
                   </tr>
                 </thead>
                 <tbody>
-                  {analysis.map(result => (
+                  {analysis.map((result, index) => (
                     <tr key={result.attackingType} className="border-b border-gray-100">
                       <td className="py-3 pr-3"><TypeBadge typeId={result.attackingType} size="sm" /></td>
-                      <td className={`py-3 px-3 font-semibold ${result.weak > 1 ? 'text-red-700' : 'text-gray-800'}`}>{result.weak}</td>
+                      <td ref={!onRestore && index === 0 ? usage.firstWeakCount : undefined} className={`py-3 px-3 font-semibold ${result.weak > 1 ? 'text-red-700' : 'text-gray-800'}`}>{result.weak}</td>
                       <td className="py-3 px-3 text-green-700 font-semibold">{result.resistant}</td>
                       <td className="py-3 pl-3 text-blue-700 font-semibold">{result.immune}</td>
                     </tr>
