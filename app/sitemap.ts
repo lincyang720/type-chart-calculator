@@ -204,7 +204,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/types/steel-fairy': '2026-12-17',
     '/types/water-electric': '2026-12-17',
     '/types/bug-steel': '2026-12-17',
-    '/privacy': '2026-12-19',
+    '/privacy': '2026-12-20',
     '/support': '2026-12-19',
     '/': '2026-12-17',
     '/calculator': '2026-12-17',
