@@ -274,3 +274,33 @@ Windsor/GSC 取 www 资源、美国、Web，关闭 fresh data。12-02 至 12-06 
 | pokemon team type calculator | 队伍页 4 / 129 / 7.8 | 2 / 102 / 9.5 | 2 / 43 / 7.9 | 未返回 |
 
 **技术与决策。** 12-15 查阅 GSC 网址检查报告，显示已收录，Google 选择所检查的网址为规范网址。报告所列手机 Googlebot 最近成功抓取时间为 12-01 22:14:03。按当前主分支的用例验收正式域名，桌面和手机宽度共 6 项通过，涵盖最高倍率与四项上限、模式切换、六成员防守分享还原和招式推荐。12-14 的进攻默认入口及推荐功能更新晚于数据截止日，12-15 的队伍页标题变更也影响后续参照解释。继续观察，现有数据无法隔离功能、搜索需求或本月外链的独立贡献。[索引报告](https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&id=G6XUoZuZDCSH3RZ9-0nzpw)
+
+### 2026-12-22 · 覆盖计算器第三周复核（EXP-20261201-01）
+
+**最近一周三词点击从 12 降至 3，曝光从 513 降至 502。** 12-14 至 12-20 的 3 次点击全部来自 pokemon type coverage calculator。另两词共 310 次曝光、0 次点击。其中 pokemon coverage calculator 的均排由 7.4 改善到 6.4，点击仍从 4 降至 0。同期两个队伍参照词合计点击从 2 增至 5。
+
+Windsor 的搜索表现读取受账户配额限制。以下直接取自 Google Search Console 的 https://www.typematchup.org/ URL 前缀资源，固定美国、网页搜索、全部设备。标准 28 天报告的日期表止于 12-20，本轮截至该日，未纳入 12-21 和 12-22。按包含 calculator 的查询表读取各精确行，均排为界面显示的一位小数。表格每格依次为点击 / 曝光 / 平均排名。
+
+| 查询 | [11-11 至 11-29](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&country=usa&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION&start_date=20261111&end_date=20261129&query=*calculator) | [12-02 至 12-20](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&country=usa&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION&start_date=20261202&end_date=20261220&query=*calculator) | [12-07 至 12-13](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&country=usa&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION&start_date=20261207&end_date=20261213&query=*calculator) | [12-14 至 12-20](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&country=usa&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION&start_date=20261214&end_date=20261220&query=*calculator) |
+| --- | --- | --- | --- | --- |
+| type coverage calculator | 5 / 409 / 6.5 | 10 / 390 / 5.8 | 3 / 137 / 5.5 | 0 / 130 / 6.6 |
+| pokemon type coverage calculator | 7 / 416 / 7.2 | 14 / 587 / 6.6 | 5 / 223 / 6.8 | 3 / 192 / 7.0 |
+| pokemon coverage calculator | 2 / 123 / 9.1 | 7 / 489 / 6.6 | 4 / 153 / 7.4 | 0 / 180 / 6.4 |
+| pokemon team weakness calculator（参照） | 6 / 271 / 7.7 | 5 / 298 / 6.7 | 0 / 100 / 7.3 | 4 / 84 / 6.4 |
+| pokemon team type calculator（参照） | 11 / 297 / 6.9 | 5 / 220 / 8.5 | 2 / 78 / 10.1 | 1 / 75 / 7.6 |
+
+**累计 19 天。** 两个等长窗口的星期构成一致，前窗含美国感恩节。目标三词点击 14 → 31（净增 17），曝光 948 → 1,466，均排 ≤3 的词数 0 → 0。队伍参照词点击 17 → 10。原定 11-02 至 11-29 的 28 天基线为 32 次点击、1,438 次曝光、0 个前三词。12-02 至 12-29 仍缺 9 天，待全窗终版数据齐备后再计算 28 天净增。
+
+**12-02 至 12-20 的承接页与设备。** 在每个精确查询下分别读取网页和设备。覆盖页为 `/type-coverage-calculator`，队伍页为 `/pokemon/team-calculator`。三词 31 次点击均由覆盖页承接（桌面 18、移动 13）。两参照词 10 次点击均由队伍页承接。参照词在覆盖页分别有 2 次和 1 次曝光，均无点击。设备按资源聚合，网页曝光与资源曝光单独统计。
+
+| 查询 | 主承接页 | 桌面 | 移动 | 平板 |
+| --- | --- | --- | --- | --- |
+| type coverage calculator | 覆盖页 10 / 389 / 5.8 | 5 / 223 / 6.3 | 5 / 161 / 5.2 | 0 / 6 / 3.0 |
+| pokemon type coverage calculator | 覆盖页 14 / 585 / 6.6 | 10 / 382 / 7.0 | 4 / 201 / 6.0 | 0 / 4 / 5.8 |
+| pokemon coverage calculator | 覆盖页 7 / 489 / 6.6 | 3 / 258 / 7.2 | 4 / 229 / 5.9 | 0 / 2 / 6.0 |
+| pokemon team weakness calculator | 队伍页 5 / 297 / 6.7 | 3 / 159 / 6.8 | 2 / 134 / 6.6 | 0 / 5 / 6.2 |
+| pokemon team type calculator | 队伍页 5 / 196 / 7.8 | 2 / 144 / 8.8 | 3 / 76 / 7.9 | 未返回 |
+
+**线上核验。** [网址检查](https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&id=zv3EOZ5aCBdMtiR44TAmjQ) 显示已提交并收录，最近成功抓取为 12-21 08:16:24 UTC，robots 允许，Google 与站点均选定 www 覆盖页为规范网址。无头浏览器遇到 Cloudflare 验证页，14 项自动化用例未完成有效验收。普通 Chrome 直接访问正式站，确认 Normal 对 Ghost 为 0×，加入 Dark 后为 2×，推荐 Fighting 新增 5 个克制目标。选满四项后第五项禁用，18 个单属性分为 9 个克制、9 个普通。切换模式保留四招和六成员队伍。Ice + Electric 示例切换 Ground、Grass 可独立更新结果。本轮未复验移动端及分享链接还原。
+
+**继续观察。** 12-14 的入口和防守摘要、12-16 的小屏布局及 12-18 的招式示例均处于后窗内，队伍页也有同期变更。短期点击数小，无法拆分各项更新、需求波动或外链的影响。12-29 复查两个零点击词的设备表现和全窗数据完整性。本轮只更新运营记录。
