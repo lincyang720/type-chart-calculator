@@ -304,3 +304,35 @@ Windsor 的搜索表现读取受账户配额限制。以下直接取自 Google S
 **线上核验。** [网址检查](https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&id=zv3EOZ5aCBdMtiR44TAmjQ) 显示已提交并收录，最近成功抓取为 12-21 08:16:24 UTC，robots 允许，Google 与站点均选定 www 覆盖页为规范网址。无头浏览器遇到 Cloudflare 验证页，14 项自动化用例未完成有效验收。普通 Chrome 直接访问正式站，确认 Normal 对 Ghost 为 0×，加入 Dark 后为 2×，推荐 Fighting 新增 5 个克制目标。选满四项后第五项禁用，18 个单属性分为 9 个克制、9 个普通。切换模式保留四招和六成员队伍。Ice + Electric 示例切换 Ground、Grass 可独立更新结果。本轮未复验移动端及分享链接还原。
 
 **继续观察。** 12-14 的入口和防守摘要、12-16 的小屏布局及 12-18 的招式示例均处于后窗内，队伍页也有同期变更。短期点击数小，无法拆分各项更新、需求波动或外链的影响。12-29 复查两个零点击词的设备表现和全窗数据完整性。本轮只更新运营记录。
+
+### 2026-12-29 · 覆盖计算器第四周复核（EXP-20261201-01）
+
+**美国三词周点击从 3 回升至 16，曝光从 502 增至 533。** 12-21 至 12-27，前一周零点击的 type coverage calculator 和 pokemon coverage calculator 分别获得 6 次和 3 次点击。同期两个队伍参照词的点击从 5 降至 2。
+
+**上线后 26 天获得 47 次点击，比上线前等长窗口多 17 次，均排前三仍为 0/3。** 三词合计曝光 1,409 → 1,999。pokemon type coverage calculator 贡献 11 次净增，pokemon coverage calculator 贡献 7 次，type coverage calculator 减少 1 次。参照词合计点击 17 → 12。
+
+Windsor 的效果数据读取受配额限制。直接查看 GSC 原生 https://www.typematchup.org/ 资源，固定美国、Web、全部设备，取表中精确查询行。标准 28 天日表为 11-30 至 12-27，最后一周七天均有数据。本次比较星期构成相同的两个 26 天窗口，分别包含感恩节和圣诞节。下表各格为点击 / 曝光 / 平均排名，排名按界面显示保留一位小数。
+
+| 查询 | [11-04 至 11-29](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&country=usa&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION&start_date=20261104&end_date=20261129&query=*calculator) | [12-02 至 12-27](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&country=usa&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION&start_date=20261202&end_date=20261227&query=*calculator) | [12-21 至 12-27](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&country=usa&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION&start_date=20261221&end_date=20261227&query=*calculator) |
+| --- | --- | --- | --- |
+| type coverage calculator | 17 / 561 / 5.7 | 16 / 529 / 5.9 | 6 / 139 / 6.1 |
+| pokemon type coverage calculator | 10 / 572 / 6.8 | 21 / 789 / 6.5 | 7 / 202 / 6.0 |
+| pokemon coverage calculator | 3 / 276 / 8.3 | 10 / 681 / 6.5 | 3 / 192 / 6.1 |
+| pokemon team weakness calculator（参照） | 6 / 372 / 7.6 | 5 / 400 / 6.4 | 0 / 102 / 5.5 |
+| pokemon team type calculator（参照） | 11 / 378 / 7.0 | 7 / 316 / 8.3 | 2 / 96 / 7.9 |
+
+**12-02 至 12-27 的承接页和设备。** 各精确查询分别切换网页及设备维度。三词的 47 次点击均由 `/type-coverage-calculator` 承接，桌面 27 次、移动 20 次。两参照词的 12 次点击均由 `/pokemon/team-calculator` 承接，在覆盖页分别有 5 和 1 次曝光、均无点击。设备按资源汇总，页面曝光独立聚合。
+
+| 查询 | 主承接页 | 桌面 | 移动 | 平板 |
+| --- | --- | --- | --- | --- |
+| type coverage calculator | 覆盖页 16 / 528 / 5.8 | 9 / 301 / 6.3 | 7 / 218 / 5.4 | 0 / 10 / 4.2 |
+| pokemon type coverage calculator | 覆盖页 21 / 787 / 6.5 | 14 / 494 / 6.9 | 7 / 291 / 5.8 | 0 / 4 / 5.8 |
+| pokemon coverage calculator | 覆盖页 10 / 681 / 6.5 | 4 / 346 / 7.1 | 6 / 332 / 5.9 | 0 / 3 / 5.3 |
+| pokemon team weakness calculator | 队伍页 5 / 399 / 6.4 | 3 / 209 / 6.5 | 2 / 186 / 6.4 | 0 / 5 / 6.2 |
+| pokemon team type calculator | 队伍页 7 / 292 / 7.9 | 4 / 191 / 8.7 | 3 / 125 / 7.9 | 未返回 |
+
+单看 12-21 至 12-27，三词的桌面 / 移动点击按上表顺序为 4 / 2、4 / 3、1 / 2。两个上周零点击的词在桌面和移动端都有恢复。
+
+**线上核验。** [GSC 网址检查](https://search.google.com/search-console/inspect?resource_id=https%3A%2F%2Fwww.typematchup.org%2F&id=Ka9KbuzCVUJp1e1qmt_YNg) 显示已提交并收录，最近抓取成功于 12-28 21:27:33 UTC，允许抓取，Google 和站点声明的规范网址一致。正式站 Chrome 中 Normal 对 Ghost 为 0×，加入 Dark 后为 2×。选满四招后第五项禁用，18 个单属性分为 9 个克制和 9 个普通。切换模式后进攻选择和示例队伍防守表均保留。另以 390 × 844 视口重新加载，手选 Normal、Dark 后屏内可见 2/18 的摘要，往返切换后防守表一致。手机宽度复核使用桌面 Chrome 模拟。
+
+**等待全窗定稿。** 原定 11-02 至 11-29 基线为 32 次点击、1,438 次曝光、0 个均排前三词。12-02 至 12-29 尚缺 12-28 和 12-29，完整 28 天净增待 2027-01-05 周检时核对终版。节日需求波动、12-14 至 12-18 的入口、布局及内容调整均影响比较，现有观察无法单独归因于进攻模式或外链。此次仅更新运营记录。
